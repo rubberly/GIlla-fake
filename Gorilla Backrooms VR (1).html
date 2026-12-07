@@ -42,7 +42,7 @@ html,body,canvas{touch-action:none;-webkit-user-select:none;user-select:none}
 <p>Friendly tag in a big maze. One gorilla starts as lava (red). Touch someone to pass it on. The red tagger can’t go through walls and always takes the shortest way around, so use corners, crates and ledges to lose it. Bounce off walls to fly across rooms. Some walls have windows up high: jump up the ledges and wall-jump through to the next room. Every room also has a doorway. The round ends when everyone’s lava or time runs out.</p>
 <p><b>VR:</b> Push your hands against the carpet, walls and crates and swing your arms like a gorilla to run, climb and leap.</p>
 <p><b>Desktop:</b> W A S D to move, mouse to look (click and drag), Space to jump.</p><p><b>Phone:</b> left stick to move, drag anywhere else to look, tap JUMP (tap it again against a wall to wall-jump). Landscape works best.</p><p><b>Talk:</b> press Enter (or tap Talk) and type. The gorillas answer you, and friends see what you say. The mic turns on when you press Play (tap the mic button or press V to turn it off). What you say is turned into text that friends in the room see and hear, and nearby gorillas answer. Try saying “follow me” or “dance”.</p>
-<p style="font-size:13px">Play with friends: invite them from the Share menu and have them open this page. Everyone shows up as a gorilla, and the bots stay.</p><input id="nm" maxlength="14" placeholder="Your name" style="font:inherit;padding:8px 12px;border-radius:8px;border:0;margin:6px"><p id="mp" style="font-size:13px;opacity:.8">Solo</p>
+<p style="font-size:13px" id="inviteTxt">Play with friends: invite them from the Share menu and have them open this page. Everyone shows up as a gorilla, and the bots stay.</p><input id="nm" maxlength="14" placeholder="Your name" style="font:inherit;padding:8px 12px;border-radius:8px;border:0;margin:6px"><p id="mp" style="font-size:13px;opacity:.8">Solo</p><button id="copyBtn" style="display:none;font-size:13px;padding:8px 14px">Copy invite link</button>
 <button id="playBtn">Play on screen</button><button id="vrBtn">Enter VR</button>
 </div></div>
 <div id="touch"><div id="joy"><div id="knob"></div></div><button id="jump">JUMP</button></div>
@@ -282,56 +282,92 @@ function say(b,s,ms){if(!b.bub){const c=document.createElement('canvas');c.width
   const x=b.bubc.getContext('2d');x.clearRect(0,0,256,64);x.fillStyle='rgba(255,255,255,.92)';x.fillRect(0,0,256,64);x.fillStyle='#222';let fs=30;x.font='bold '+fs+'px sans-serif';while(x.measureText(s).width>240&&fs>11){fs--;x.font='bold '+fs+'px sans-serif'}x.textAlign='center';x.fillText(s,128,43);b.bubt.needsUpdate=true;b.bub.visible=true;clearTimeout(b.bt);b.bt=setTimeout(()=>{b.bub.visible=false},ms||1800)}
 function syncPeer(p){if(p.isMe||p.kind!=='viewer')return;const pr=p.presence||{};if(typeof pr.x!=='number'||typeof pr.z!=='number')return;
   let g=friends.get(p.peer);
-  if(!g){g=makeGorilla();g.isFriend=true;g.col=colorFor(p.peer);g.userData.fur.color.setHex(g.col);g.it=false;g.nm='';g.mid=pr.mid;g.position.set(pr.x,typeof pr.y==='number'?pr.y:0,pr.z);friends.set(p.peer,g)}
+  if(!g){g=makeGorilla();g.isFriend=true;g.pid=p.peer;g.col=colorFor(p.peer);g.userData.fur.color.setHex(g.col);g.it=false;g.nm='';g.mid=pr.mid;g.position.set(pr.x,typeof pr.y==='number'?pr.y:0,pr.z);friends.set(p.peer,g)}
   g.tx=pr.x;g.tz=pr.z;g.ty=typeof pr.y==='number'?pr.y:0;
   const nm=clean(pr.name)||'Friend';if(nm!==g.nm){g.nm=nm;if(g.tag)g.remove(g.tag);g.tag=nameTag(nm);g.add(g.tag)}
   const it=!!pr.it;if(it!==g.it)setIt(g,it);
-  if(pr.mid!==g.mid){g.mid=pr.mid;if(typeof pr.msg==='string'&&pr.msg){const m=pr.msg.replace(/[<>]/g,'').slice(0,100);say(g,m,4500);addLog(g.nm,m);speak(m,9)}}}
+  if(pr.mid!==g.mid){g.mid=pr.mid;if(typeof pr.msg==='string'&&pr.msg){const m=pr.msg.replace(/[<>]/g,'').slice(0,100);say(g,m,4500);addLog(g.nm,m);if(!(pr.v&&voiceIn.has(p.peer)))speak(m,9)}}}
 function updFriends(dt,t){
   const now=performance.now();
-  if(roomApi&&now-lastSend>70){lastSend=now;try{roomApi.presence({x:+rig.position.x.toFixed(2),y:+rig.position.y.toFixed(2),z:+rig.position.z.toFixed(2),it:me.it,name:myName,msg:myMsg,mid:myMid}).catch(()=>{})}catch(e){}}
+  if(roomApi&&now-lastSend>70){lastSend=now;try{roomApi.presence({x:+rig.position.x.toFixed(2),y:+rig.position.y.toFixed(2),z:+rig.position.z.toFixed(2),it:me.it,name:myName,msg:myMsg,mid:myMid,v:myMsgVoice}).catch(()=>{})}catch(e){}}
   friends.forEach(g=>{const px=g.position.x,pz=g.position.z,k=Math.min(1,dt*12);
     g.position.x+=(g.tx-px)*k;g.position.y+=(g.ty-g.position.y)*k;g.position.z+=(g.tz-pz)*k;
     const vx=g.position.x-px,vz=g.position.z-pz,sp=Math.hypot(vx,vz)/Math.max(dt,.001);
     if(sp>.5)g.rotation.y=Math.atan2(vx,vz);
     const w=Math.sin(t*(6+Math.min(sp,12)*.6))*Math.min(1,sp/4);g.userData.l.rotation.x=w;g.userData.r.rotation.x=-w;
     const hd=Math.hypot(rig.position.x-g.position.x,rig.position.z-g.position.z);
+    const au=voiceIn.get(g.pid);if(au)au.volume=Math.max(.08,Math.min(1,1.25-hd/28));
     if(g.it&&!me.it&&me.cool<=0&&hd<.9&&Math.abs(rig.position.y-g.position.y)<1.6){setIt(me,true);me.cool=1.2;note('Tagged by '+g.nm+'!')}})}
 if(window.claude&&claude.use)claude.use('room').then(r=>{if(!r)return;roomApi=r;r.onPeers(ch=>{ch.joined.forEach(syncPeer);ch.updated.forEach(syncPeer);ch.left.forEach(p=>{const g=friends.get(p.peer);if(g){scene.remove(g);friends.delete(p.peer)}});
   const n=ch.peers.filter(p=>!p.isMe&&p.kind==='viewer').length;$('mp').textContent=n?'Friends online: '+n:'Solo. Invite friends with the Share menu.';$('fr').textContent=n?'Friends: '+n:''})}).catch(()=>{});
+
+// standalone multiplayer (GitHub Pages etc.): serverless WebRTC via Trystero, plus real voice chat
+const standalone=!(window.claude&&claude.use);let p2p=null,voiceStream=null,myMsgVoice=false;const voiceIn=new Map();
+const roomName=(new URLSearchParams(location.search).get('room')||'lobby').toLowerCase().replace(/[^a-z0-9-]/g,'').slice(0,24)||'lobby';
+function inviteLink(){const u=new URL(location.href);u.hash='';u.search='';if(roomName!=='lobby')u.searchParams.set('room',roomName);return u.toString()}
+function p2pCount(){if(!p2p)return;const n=p2p.peers.size;$('mp').textContent=(n?'Friends online: '+n:'Waiting for friends…')+' · room “'+roomName+'”';$('fr').textContent=n?'Friends: '+n:''}
+function dropPeer(id){const g=friends.get(id);if(g){scene.remove(g);friends.delete(id)}const a=voiceIn.get(id);if(a){a.srcObject=null;a.remove();voiceIn.delete(id)}if(p2p)p2p.peers.delete(id);p2pCount()}
+function startP2P(){
+  $('inviteTxt').textContent='Play with friends: send them the invite link. Everyone on the same link shows up as a gorilla and you can talk with your voice (allow the mic). The bots stay.';
+  $('copyBtn').style.display='inline-block';$('mp').textContent='Connecting…';
+  $('copyBtn').onclick=()=>{const l=inviteLink();(navigator.clipboard?navigator.clipboard.writeText(l):Promise.reject()).then(()=>{$('copyBtn').textContent='Copied!'},()=>{prompt('Copy this link:',l)});setTimeout(()=>{$('copyBtn').textContent='Copy invite link'},1800)};
+  import('https://cdn.jsdelivr.net/npm/trystero@0.27.0/+esm').then(({joinRoom})=>{
+    const room=joinRoom({appId:'gorilla-backrooms-vr-game',identity:'none'},'room-'+roomName);
+    const st=room.makeAction('st');p2p={room,st,peers:new Map()};
+    roomApi={presence:o=>st.send(o)};
+    st.onMessage((d,{peerId})=>{if(!d||typeof d!=='object')return;const isNew=!p2p.peers.has(peerId);p2p.peers.set(peerId,performance.now());syncPeer({peer:peerId,kind:'viewer',presence:d});if(isNew)p2pCount()});
+    room.onPeerJoin(()=>p2pCount());room.onPeerLeave(({peerId})=>dropPeer(peerId));
+    room.onPeerStream((stream,{peerId})=>{let a=voiceIn.get(peerId);if(!a){a=document.createElement('audio');a.autoplay=true;a.playsInline=true;document.body.appendChild(a);voiceIn.set(peerId,a)}a.srcObject=stream;a.play().catch(()=>{})});
+    room.onPeerJoin(({peerId})=>{if(voiceStream)room.addStream(voiceStream,{target:peerId}).catch(()=>{})});
+    room.onError&&room.onError(()=>{});
+    setInterval(()=>{const now=performance.now();p2p.peers.forEach((t,id)=>{if(now-t>15000)dropPeer(id)})},3000);
+    p2pCount();
+  }).catch(()=>{$('mp').textContent='Couldn’t reach the multiplayer network. Check your connection and reload.'})}
+function startVoice(){if(!p2p&&!standalone)return;voiceIn.forEach(a=>a.play().catch(()=>{}));if(voiceStream||!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)return;
+  navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}}).then(s=>{voiceStream=s;s.getAudioTracks().forEach(t=>t.enabled=micOn);if(p2p)p2p.room.addStream(s).catch(()=>{});addLog('Voice',micOn?'Your mic is on. Friends nearby can hear you (V or 🎤 to mute).':'Voice ready. Press V or 🎤 to unmute.')}).catch(()=>addLog('Voice','Mic blocked, so friends can’t hear you. You can still type (Enter).'))}
+function setVoice(on){if(voiceStream)voiceStream.getAudioTracks().forEach(t=>t.enabled=on)}
+if(standalone)startP2P();
 
 // chat and touch
 var joy={x:0,y:0},myMid=0,myMsg='',micOn=false,speaking=false,pend='',pendT=0,rec=null;let sampleFn=null,dict=null,lastAsk=0;
 function addLog(who,t){const d=document.createElement('div');d.textContent=who+': '+t;const L=$('log');L.appendChild(d);while(L.children.length>6)L.firstChild.remove();setTimeout(()=>d.remove(),9000)}
 function openChat(){try{document.exitPointerLock()}catch(e){}$('chat').style.display='flex';$('ci').focus()}
-function askBots(v){if(!sampleFn)return;const now=Date.now();if(now-lastAsk<2500)return;lastAsk=now;
+function localReply(v){const t=v.toLowerCase(),pick=a=>a[Math.floor(Math.random()*a.length)];
+  if(/follow|come( here)?|this way/.test(t))return{say:pick(['right behind you!','okay, lead the way','coming!']),act:'follow'};
+  if(/dance|party/.test(t))return{say:pick(['dance party!','watch my moves','yeah!']),act:'dance'};
+  if(/jump|hop/.test(t))return{say:pick(['boing!','how high?','wheee']),act:'hop'};
+  if(/chase|catch me|tag me/.test(t))return{say:pick(['oh you are so on','here I come!','run!']),act:'chase'};
+  if(/\b(hi|hello|hey|sup|yo)\b/.test(t))return{say:pick(['hey!','hi friend','sup gorilla']),act:'none'};
+  if(/\?$/.test(t))return{say:pick(['maybe!','no idea lol','hmm, good question','ask the lava guy']),act:'none'};
+  return{say:pick(['lol','nice','ok!','haha true','gg','you got this']),act:'none'}}
+function askBots(v){if(!sampleFn)sampleFn=(p,o)=>Promise.resolve({text:JSON.stringify(localReply(JSON.parse(p.slice(p.lastIndexOf('The player says: ')+17))))});const now=Date.now();if(now-lastAsk<2500)return;lastAsk=now;
   let bd=1e9,b=bots.find((x,i)=>v.toLowerCase().includes(nm[i].toLowerCase()));const named=!!b;
   if(!b){bots.forEach(x=>{const d=Math.hypot(x.position.x-rig.position.x,x.position.z-rig.position.z);if(d<bd){bd=d;b=x}});if(bd>16)return}else bd=Math.hypot(b.position.x-rig.position.x,b.position.z-rig.position.z);
   const name=nm[bots.indexOf(b)];say(b,'...',4000);
   const sit=b.it?'You are the red lava tagger right now and chasing players.':'You are a runner trying not to get tagged.';
   sampleFn('You are '+name+', a friendly, playful gorilla player in a kid-friendly VR tag game set in a big yellow maze with ledges and windows. '+sit+' Context: the player is '+Math.round(bd)+' meters away'+(me.it?' and is the lava tagger':'')+'; '+Math.round(roundT)+' seconds are left in the round. Reply ONLY with JSON like {"say":"one short casual line, max 12 words, no emojis, kid-friendly","act":"none"} where act is one of none, follow, chase, dance, hop. Choose act to match what the player asked (follow me or come here means follow, dance means dance, jump means hop), otherwise none, or sometimes dance or hop just for fun. The player says: '+JSON.stringify(v),{modelTier:'quick'}).then(r=>{let o={},raw=String(r.text||'');try{o=JSON.parse(raw.match(/\{[\s\S]*\}/)[0])}catch(e){o={say:raw}}const t=String(o.say||'').replace(/[<>]/g,'').slice(0,90);if(!t)return;say(b,t,4500);addLog(name,t);speak(t,bots.indexOf(b));const a=o.act;if(a==='follow'||a==='chase'||a==='dance'||a==='hop'){b.mode=a;b.modeT=a==='follow'?12:a==='chase'?8:a==='dance'?5:.2;if(a==='hop')b.hv=10}}).catch(()=>{say(b,'...',1200)})}
-function sendChat(){const v=$('ci').value.trim().slice(0,140);if(!v)return;$('ci').value='';myMsg=v;myMid++;addLog('You',v);askBots(v);$('ci').blur();$('chat').style.display='none'}
+function sendChat(fromMic){const v=$('ci').value.trim().slice(0,140);if(!v)return;$('ci').value='';myMsg=v;myMid++;myMsgVoice=!!fromMic&&!!voiceStream;addLog('You',v);askBots(v);$('ci').blur();$('chat').style.display='none'}
 if(window.claude&&claude.use){claude.use('sample').then(s=>{sampleFn=s}).catch(()=>{});
   claude.use('dictation').then(d=>{dict=d;if(d){$('mic').style.display='inline-block';d.onState(e=>{if(e.state==='idle'){micOn=false;setMicUI()}});d.onFinal(({text})=>heard(text))}}).catch(()=>{})}
-$('send').onclick=sendChat;$('chatBtn').onclick=openChat;function startMic(){
+$('send').onclick=()=>sendChat();$('chatBtn').onclick=openChat;function startMic(){
   if(dict){dict.start().catch(()=>{});return}
   const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
   if(!SR){addLog('Mic','Speech input isn’t available in this browser. Type instead.');return}
-  const r=new SR();r.lang='en-US';r.interimResults=false;r.onresult=e=>{$('ci').value=e.results[0][0].transcript;sendChat()};
+  const r=new SR();r.lang='en-US';r.interimResults=false;r.onresult=e=>{$('ci').value=e.results[0][0].transcript;sendChat(true)};
   r.onerror=()=>addLog('Mic','Couldn’t hear you. Check that the mic is allowed.');r.onend=()=>{$('micBtn').textContent='🎤 Speak'};
   $('micBtn').textContent='🔴 Listening…';try{r.start()}catch(e){}}
 function speak(t,i){try{const u=new SpeechSynthesisUtterance(t);u.pitch=[.6,1.6,1][i]||1;u.rate=1.1;u.onstart=()=>{speaking=true};u.onend=u.onerror=()=>{setTimeout(()=>{speaking=false},500)};speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
 function setMicUI(){$('micBtn').textContent=micOn?'🔴 Mic on':'🎤 Mic off'}
-function heard(text){if(!micOn||speaking)return;pend=(pend+' '+text).trim();clearTimeout(pendT);pendT=setTimeout(()=>{const v=pend;pend='';if(v.length>1){$('ci').value=v;sendChat()}},1100)}
-function listenOn(){if(micOn)return;micOn=true;setMicUI();
+function heard(text){if(!micOn||speaking)return;pend=(pend+' '+text).trim();clearTimeout(pendT);pendT=setTimeout(()=>{const v=pend;pend='';if(v.length>1){$('ci').value=v;sendChat(true)}},1100)}
+function listenOn(){if(micOn)return;micOn=true;setMicUI();setVoice(true);
   if(dict){dict.start().catch(e=>{micOn=false;setMicUI();addLog('Mic','Mic is off ('+((e&&e.code)||'error')+'). Tap the mic button to try again.')});return}
   const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-  if(!SR){micOn=false;setMicUI();addLog('Mic','Speech input isn’t available here. Type instead.');return}
+  if(!SR){if(!standalone){micOn=false;setMicUI();addLog('Mic','Speech input isn’t available here. Type instead.')}return}
   rec=new SR();rec.lang='en-US';rec.continuous=true;rec.interimResults=false;
   rec.onresult=e=>{for(let i=e.resultIndex;i<e.results.length;i++)if(e.results[i].isFinal)heard(e.results[i][0].transcript)};
   rec.onerror=ev=>{if(ev.error==='not-allowed'||ev.error==='service-not-allowed'){micOn=false;setMicUI();addLog('Mic','The mic is blocked. Allow it in your browser, then tap the mic button.')}};
   rec.onend=()=>{if(micOn){try{rec.start()}catch(e){}}};try{rec.start()}catch(e){}}
-function listenOff(){micOn=false;try{if(dict)dict.stop();else if(rec)rec.stop()}catch(e){}setMicUI()}
+function listenOff(){micOn=false;setVoice(false);try{if(dict)dict.stop();else if(rec)rec.stop()}catch(e){}setMicUI()}
 $('micBtn').onclick=()=>{micOn?listenOff():listenOn()};$('mic').onclick=$('micBtn').onclick;
 const touchy=matchMedia('(pointer:coarse)').matches||'ontouchstart' in window;
 const joyEl=$('joy'),knob=$('knob');let joyId=null;
@@ -352,9 +388,9 @@ addEventListener('keyup',e=>{if(e.target.tagName!=='INPUT')keys[e.code]=false});
 let drag=false;renderer.domElement.addEventListener('mousedown',()=>drag=true);addEventListener('mouseup',()=>drag=false);
 addEventListener('mousemove',e=>{if(!started||!(drag||document.pointerLockElement))return;yaw-=e.movementX*.0035;pitch=Math.max(-1.4,Math.min(1.4,pitch-e.movementY*.0035))});
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
-$('playBtn').onclick=()=>{listenOn();setName();hum();started=true;$('chatBtn').style.display='block';$('micBtn').style.display='block';if(touchy)$('touch').style.display='block';$('menu').style.display='none';try{renderer.domElement.requestPointerLock()}catch(e){}};
+$('playBtn').onclick=()=>{startVoice();listenOn();setName();hum();started=true;$('chatBtn').style.display='block';$('micBtn').style.display='block';if(touchy)$('touch').style.display='block';$('menu').style.display='none';try{renderer.domElement.requestPointerLock()}catch(e){}};
 if(navigator.xr)navigator.xr.isSessionSupported('immersive-vr').then(ok=>{if(ok)$('vrBtn').style.display='inline-block'}).catch(()=>{});
-$('vrBtn').onclick=async()=>{listenOn();try{const ss=await navigator.xr.requestSession('immersive-vr',{optionalFeatures:['local-floor','bounded-floor']});await renderer.xr.setSession(ss);
+$('vrBtn').onclick=async()=>{startVoice();listenOn();try{const ss=await navigator.xr.requestSession('immersive-vr',{optionalFeatures:['local-floor','bounded-floor']});await renderer.xr.setSession(ss);
   setName();hum();started=true;$('menu').style.display='none';rig.rotation.y=0;camera.rotation.x=0;hands.forEach(h=>h.has=false);vel.set(0,0,0);
   ss.addEventListener('end',()=>{camera.position.set(0,1.6,0);$('menu').style.display='flex';started=false})}catch(e){alert('Could not start VR: '+e.message)}};
 </script></body></html>
