@@ -56,7 +56,7 @@ html,body,canvas{touch-action:none;-webkit-user-select:none;user-select:none}
 <h1>🦍 Gorilla Backrooms</h1>
 <p>Friendly tag in a big maze. One gorilla starts as lava (red). Touch someone to pass it on. The red tagger can’t go through walls and always takes the shortest way around, so use corners, crates and ledges to lose it. Bounce off walls to fly across rooms. Some walls have windows up high: jump up the ledges and wall-jump through to the next room. Every room also has a doorway. The round ends when everyone’s lava or time runs out.</p>
 <p><b>VR:</b> Push your hands against the carpet, walls and crates and swing your arms like a gorilla to run, climb and leap.</p>
-<p><b>Desktop:</b> W A S D to move, mouse to look (click and drag), Space to jump.</p><p><b>Phone:</b> left stick to move, drag anywhere else to look, tap JUMP (tap it again against a wall to wall-jump). Landscape works best.</p><p><b>Talk:</b> press Enter (or tap Talk) and type. The gorillas answer you, and friends see what you say. The mic turns on when you press Play (tap the mic button or press V to turn it off). What you say is turned into text that friends in the room see and hear, and nearby gorillas answer. Try saying “follow me” or “dance”.</p>
+<p><b>Desktop:</b> W A S D or arrow keys to move, mouse to look (click and drag), Space to jump.</p><p><b>Phone:</b> left stick to move, drag anywhere else to look, tap JUMP (tap it again against a wall to wall-jump). Landscape works best.</p><p><b>Talk:</b> press Enter (or tap Talk) and type. The gorillas answer you, and friends see what you say. The mic turns on when you press Play (tap the mic button or press V to turn it off). What you say is turned into text that friends in the room see and hear, and nearby gorillas answer. Try saying “follow me” or “dance”.</p>
 <p style="font-size:13px" id="inviteTxt">Play with friends: invite them from the Share menu and have them open this page. Everyone shows up as a gorilla, and the bots stay.</p><input id="nm" maxlength="14" placeholder="Your name" style="font:inherit;padding:8px 12px;border-radius:8px;border:0;margin:6px"><p id="mp" style="font-size:13px;opacity:.8">Solo</p><p style="font-size:13px;margin:6px 0 2px"><b>Map</b> (rotates every 2 min, or pick one)</p><div id="maps" style="display:flex;flex-wrap:wrap;justify-content:center;gap:4px;max-width:420px"></div><button id="copyBtn" style="display:none;font-size:14px;padding:10px 16px">👥 Host a game · Join with code · Friends</button>
 <button id="playBtn">Play on screen</button><button id="vrBtn">Enter VR</button>
 </div></div>
@@ -112,7 +112,7 @@ const MAPS=[
 const ROUND_MS=120000,mapLock=(()=>{try{const v=new URLSearchParams(location.search).get('map');return MAPS.findIndex(m=>m.id===v)}catch(e){return -1}})();
 let lockedMap=mapLock,TH=MAPS[0],curMap=-1,pads=[],matCache={};
 const mapNow=()=>lockedMap>=0?lockedMap:Math.floor(Date.now()/ROUND_MS)%MAPS.length;
-const msToNext=()=>lockedMap>=0?ROUND_MS:ROUND_MS-Date.now()%ROUND_MS;
+const msToNext=()=>ROUND_MS-Date.now()%ROUND_MS;
 function themeMats(t){if(matCache[t.id])return matCache[t.id];const fT=ttex(t.floor),wT=ttex(t.wall);
   const mk=(tx)=>t.glow?new THREE.MeshLambertMaterial({map:tx,emissive:0xffffff,emissiveMap:tx,emissiveIntensity:.9}):new THREE.MeshLambertMaterial({map:tx});
   return matCache[t.id]={floor:mk(fT),fT,wall:mk(wT)}}
@@ -276,7 +276,8 @@ function makeGorillaOld(){
   part(.3,.5,.3,-.28,.25,0,dark);part(.3,.5,.3,.28,.25,0,dark);
   const mk=x=>{const p=new THREE.Group();p.position.set(x,1.4,0);g.add(p);part(.28,1,.28,0,-.45,0,dark,p);return p};
   g.userData.l=mk(-.65);g.userData.r=mk(.65);g.scale.setScalar(1.2);scene.add(g);return g}
-const bots=[makeGorilla(),makeGorilla(),makeGorilla()];
+const bots=[makeGorilla(),makeGorilla(),makeGorilla()],allBots=bots.slice();let botsOn=true;
+function setBots(on){botsOn=on;bots.length=0;allBots.forEach(b=>{b.visible=on;if(on)bots.push(b);else setIt(b,false)})}
 function respawnBots(){bots.forEach((b,i)=>{const a=i*2.1+rnd()*2;b.position.set(Math.cos(a)*half*.63,0,Math.sin(a)*half*.63)})}respawnBots();
 
 // bananas
@@ -291,7 +292,7 @@ function pushOut(){const p=rig.position;for(const k of cols){if(p.y>=k.top-.4)co
     if(m===o[0]){p.x=k.a-.3;wallHit=.3;wallNx=-1;wallNz=0;if(vel.x>0)vel.x*=-.9}else if(m===o[1]){p.x=k.b+.3;wallHit=.3;wallNx=1;wallNz=0;if(vel.x<0)vel.x*=-.9}else if(m===o[2]){p.z=k.c-.3;wallHit=.3;wallNx=0;wallNz=-1;if(vel.z>0)vel.z*=-.9}else{p.z=k.e+.3;wallHit=.3;wallNx=0;wallNz=1;if(vel.z<0)vel.z*=-.9}}}
   const lim=half-.8;p.x=Math.max(-lim,Math.min(lim,p.x));p.z=Math.max(-lim,Math.min(lim,p.z));const capY=TH.cap||5.9;if(p.y>capY){p.y=capY;if(vel.y>0)vel.y=0}}
 function moveDesk(dt){
-  const f=Math.max(-1,Math.min(1,(keys.KeyW?1:0)-(keys.KeyS?1:0)-joy.y)),r=Math.max(-1,Math.min(1,(keys.KeyD?1:0)-(keys.KeyA?1:0)+joy.x)),sn=Math.sin(yaw),cs=Math.cos(yaw);
+  const f=Math.max(-1,Math.min(1,(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0)-joy.y)),r=Math.max(-1,Math.min(1,(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0)+joy.x)),sn=Math.sin(yaw),cs=Math.cos(yaw);
   const tx=(-sn*f+cs*r)*10,tz=(-cs*f-sn*r)*10,kk=grounded?(TH.grip>=1?1:Math.min(1,dt*TH.grip*14)):Math.min(1,dt*3);vel.x+=(tx-vel.x)*kk;vel.z+=(tz-vel.z)*kk;
   wallHit-=dt;if(keys.Space&&(grounded||wallHit>0)){if(grounded)vel.y=14;else{vel.x=wallNx*16;vel.z=wallNz*16;vel.y=18}grounded=false;wallHit=0}
   vel.y-=TH.g*dt;rig.position.addScaledVector(vel,dt);rig.rotation.y=yaw;camera.rotation.x=pitch}
@@ -345,8 +346,7 @@ function updBots(dt,t){
     bots.forEach(b=>{if(b.it)return;const hd=Math.hypot(P.x-b.position.x,P.z-b.position.z);
       const hit=(hd<1&&Math.abs(P.y-b.position.y)<1.6)||pts.some(p=>p.distanceTo(tmp.set(b.position.x,b.position.y+1,b.position.z))<.7);
       if(hit){setIt(b,true);b.cool=1.2;note('Tagged one!',900)}})}
-  if(ents.every(e=>e.it)){if(!ending){ending=true;note('Round over!');setTimeout(startRound,2500)}}
-  else if(roundT<=0&&!ending)startRound()}
+  roundCheck(ents)}
 function updBotsOld2(dt,t){
   me.cool=Math.max(0,me.cool-dt);roundT-=dt;
   if(!me.it){survived+=dt;const v=Math.floor(survived);if(v!==score)setScore(v)}
@@ -402,16 +402,29 @@ bots.forEach((b,i)=>{b.col=fc[i];b.cool=0;b.spd=[1.75,1.65,1.7][i];b.userData.fu
 function paintMe(){const c=me.it?0xff3b1a:0xd9822b;armMat.color.setHex(c);hands.forEach(h=>h.c.children[0].material.color.setHex(c))}
 function setIt(e,v){e.it=v;if(e===me){paintMe();drawPanel();return}const u=e.userData;if(v&&started&&!e.isFriend)say(e,['nooo','ugh','oh no','my turn!'][Math.floor(Math.random()*4)]);u.fur.color.setHex(v?0xff3b1a:e.col);u.fur.emissive.setHex(v?0x771100:0);u.dk.color.setHex(v?0x7a1a0a:0x1c1815)}
 function note(s,ms){const m=$('msg');m.textContent=s;m.style.opacity=1;clearTimeout(note.t);note.t=setTimeout(()=>m.style.opacity=0,ms||2000)}
-function startRound(){ending=false;setIt(me,false);bots.forEach(b=>setIt(b,false));const r=Math.floor(rnd()*4);if(r===3)setIt(me,true);else setIt(bots[r],true);
-  roundT=msToNext()/1000;survived=0;setScore(0);rig.position.set(0,0,8);vel.set(0,0,0);respawnBots();me.cool=1.5;bots.forEach(b=>b.cool=1.5);
+let roundSeq=0,seenSeq=0,roundItu='';
+const mpOn=()=>!botsOn&&friends.size>0;
+function spawnMe(){if(!mpOn()){rig.position.set(0,0,8);return}const ids=[myUid,...[...friends.values()].map(g=>g.uid).filter(Boolean)].sort(),a=ids.indexOf(myUid)/ids.length*Math.PI*2;rig.position.set(Math.cos(a)*5,0,8+Math.sin(a)*5)}
+function leaderUid(){let l=myUid;friends.forEach(g=>{if(g.uid&&g.uid<l)l=g.uid});return l}
+let roundStart=0;
+function startRound(itMe){ending=false;roundStart=performance.now();setIt(me,false);bots.forEach(b=>setIt(b,false));
+  if(mpOn()){if(itMe===undefined){if(leaderUid()!==myUid){roundT=msToNext()/1000;spawnMe();vel.set(0,0,0);note('Get ready…',1500);return}
+      const ids=[myUid,...[...friends.values()].map(g=>g.uid).filter(Boolean)];roundSeq=Math.max(roundSeq,seenSeq)+1;roundItu=ids[Math.floor(Math.random()*ids.length)];itMe=roundItu===myUid}
+    if(itMe)setIt(me,true)}
+  else{const r=Math.floor(rnd()*(bots.length+1));if(r===bots.length)setIt(me,true);else setIt(bots[r],true)}
+  roundT=msToNext()/1000;survived=0;setScore(0);spawnMe();vel.set(0,0,0);respawnBots();me.cool=1.5;bots.forEach(b=>b.cool=1.5);
   note(me.it?'You’re IT! Tag everyone!':'Run! Red gorilla is lava!',2500)}
+function roundCheck(ents){const all=mpOn()?[me,...friends.values()]:ents;if(mpOn()&&(leaderUid()!==myUid||performance.now()-roundStart<3000))return;
+  if(all.every(e=>e.it)){if(!ending){ending=true;note('Round over!');setTimeout(()=>startRound(),2500)}}else if(roundT<=0&&!ending)startRound()}
 startRound();
 
 // map size follows player count
 let mapT=0,curPlayers=1;
-function playersChanged(n){curPlayers=n;clearTimeout(mapT);if(sizeFor(n)===N)return;
-  mapT=setTimeout(()=>{const w=sizeFor(curPlayers);if(w===N)return;const grow=w>N;buildWorld(w);bots.forEach(b=>{b.dest=null;b.mode=null});startRound();
-    note((grow?'Map got bigger':'Map got smaller')+' for '+curPlayers+(curPlayers===1?' player':' players')+'!',3000)},4000)}
+function playersChanged(n){curPlayers=n;clearTimeout(mapT);if(sizeFor(n)===N&&(n<2)===botsOn)return;
+  mapT=setTimeout(()=>{const w=sizeFor(curPlayers),wb=curPlayers<2,rs=w!==N,bc=wb!==botsOn;if(!rs&&!bc)return;const grow=w>N;
+    if(bc)setBots(wb);if(rs)buildWorld(w);bots.forEach(b=>{b.dest=null;b.mode=null});startRound();
+    const m=rs?(grow?'Map got bigger':'Map got smaller')+' for '+curPlayers+(curPlayers===1?' player':' players')+'!':'';
+    note(bc?(wb?'Bots are back!'+(m?' '+m:''):'Bots left: just you and your friends now!'):m,3500)},4000)}
 
 // map rotation (shared clock, so every player in a room is on the same map)
 let lastLbl='';
@@ -437,13 +450,14 @@ function say(b,s,ms){if(!b.bub){const c=document.createElement('canvas');c.width
 function syncPeer(p){if(p.isMe||p.kind!=='viewer')return;const pr=p.presence||{};if(typeof pr.x!=='number'||typeof pr.z!=='number')return;
   let g=friends.get(p.peer);
   if(!g){g=makeGorilla();g.isFriend=true;g.pid=p.peer;g.col=colorFor(p.peer);g.userData.fur.color.setHex(g.col);g.it=false;g.nm='';g.mid=pr.mid;g.position.set(pr.x,typeof pr.y==='number'?pr.y:0,pr.z);friends.set(p.peer,g)}
-  if(typeof pr.uid==='string')g.uid=pr.uid.slice(0,9);g.tx=pr.x;g.tz=pr.z;g.ty=typeof pr.y==='number'?pr.y:0;
+  if(typeof pr.uid==='string')g.uid=pr.uid.slice(0,9);
+  if(typeof pr.rs==='number'){seenSeq=Math.max(seenSeq,pr.rs);if(pr.rs>roundSeq&&mpOn()&&g.uid===leaderUid()){roundSeq=pr.rs;roundItu=String(pr.itu||'');startRound(roundItu===myUid)}}g.tx=pr.x;g.tz=pr.z;g.ty=typeof pr.y==='number'?pr.y:0;
   const nm=clean(pr.name)||'Friend';if(nm!==g.nm){g.nm=nm;if(g.tag)g.remove(g.tag);g.tag=nameTag(nm);g.add(g.tag)}
   const it=!!pr.it;if(it!==g.it)setIt(g,it);
   if(pr.mid!==g.mid){g.mid=pr.mid;if(typeof pr.msg==='string'&&pr.msg){const m=pr.msg.replace(/[<>]/g,'').slice(0,100);say(g,m,4500);addLog(g.nm,m);if(!(pr.v&&voiceIn.has(p.peer)))speak(m,9)}}}
 function updFriends(dt,t){
   const now=performance.now();
-  if(roomApi&&now-lastSend>70){lastSend=now;try{roomApi.presence({x:+rig.position.x.toFixed(2),y:+rig.position.y.toFixed(2),z:+rig.position.z.toFixed(2),it:me.it,name:myName,msg:myMsg,mid:myMid,v:myMsgVoice,uid:myUid}).catch(()=>{})}catch(e){}}
+  if(roomApi&&now-lastSend>70){lastSend=now;try{roomApi.presence({x:+rig.position.x.toFixed(2),y:+rig.position.y.toFixed(2),z:+rig.position.z.toFixed(2),it:me.it,name:myName,msg:myMsg,mid:myMid,v:myMsgVoice,uid:myUid,rs:roundSeq,itu:roundItu}).catch(()=>{})}catch(e){}}
   friends.forEach(g=>{const px=g.position.x,pz=g.position.z,k=Math.min(1,dt*12);
     g.position.x+=(g.tx-px)*k;g.position.y+=(g.ty-g.position.y)*k;g.position.z+=(g.tz-pz)*k;
     const vx=g.position.x-px,vz=g.position.z-pz,sp=Math.hypot(vx,vz)/Math.max(dt,.001);
@@ -489,7 +503,7 @@ function joinGame(code){
     room.onError&&room.onError(()=>{});
     if(voiceStream)room.addStream(voiceStream).catch(()=>{});
     me2.t1=setInterval(()=>{const now=performance.now();me2.peers.forEach((t,id)=>{if(now-t>15000)dropPeer(id)})},3000);
-    me2.t2=setInterval(()=>{if(started&&document.hidden)st.send({x:+rig.position.x.toFixed(2),y:+rig.position.y.toFixed(2),z:+rig.position.z.toFixed(2),it:me.it,name:myName,msg:myMsg,mid:myMid,v:myMsgVoice,uid:myUid}).catch(()=>{})},2000);
+    me2.t2=setInterval(()=>{if(started&&document.hidden)st.send({x:+rig.position.x.toFixed(2),y:+rig.position.y.toFixed(2),z:+rig.position.z.toFixed(2),it:me.it,name:myName,msg:myMsg,mid:myMid,v:myMsgVoice,uid:myUid,rs:roundSeq,itu:roundItu}).catch(()=>{})},2000);
     p2pCount()}).catch(()=>{$('mp').textContent='Couldn’t reach the multiplayer network. Check your connection and reload.'})}
 function sendBall(){if(p2p&&ball)p2p.bl.send({m:curMap,x:+ball.x.toFixed(2),y:+ball.y.toFixed(2),z:+ball.z.toFixed(2),vx:+ball.vx.toFixed(2),vy:+ball.vy.toFixed(2),vz:+ball.vz.toFixed(2)}).catch(()=>{})}
 // who is online (so you can invite friends)
@@ -605,7 +619,7 @@ cv.addEventListener('touchmove',e=>{for(const t of e.changedTouches)if(t.identif
 const lookEnd=e=>{for(const t of e.changedTouches)if(t.identifier===lookId)lookId=null};cv.addEventListener('touchend',lookEnd);cv.addEventListener('touchcancel',lookEnd);
 
 // input and menu
-addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'){if(e.code==='Enter')sendChat();if(e.code==='Escape'){$('ci').blur();$('chat').style.display='none'}return}if(e.code==='KeyJ'&&pendingInvite){acceptInvite();return}if(e.code==='KeyF'&&started&&standalone){openSocial();return}if(e.code==='KeyV'&&started){micOn?listenOff():listenOn();return}if(e.code==='Enter'&&started){openChat();e.preventDefault();return}keys[e.code]=true;if(e.code==='Space')e.preventDefault()});
+addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'){if(e.code==='Enter')sendChat();if(e.code==='Escape'){$('ci').blur();$('chat').style.display='none'}return}if(e.code==='KeyJ'&&pendingInvite){acceptInvite();return}if(e.code==='KeyF'&&started&&standalone){openSocial();return}if(e.code==='KeyV'&&started){micOn?listenOff():listenOn();return}if(e.code==='Enter'&&started){openChat();e.preventDefault();return}keys[e.code]=true;if(e.code==='Space'||e.code.startsWith('Arrow'))e.preventDefault()});
 addEventListener('keyup',e=>{if(e.target.tagName!=='INPUT')keys[e.code]=false});
 let drag=false;renderer.domElement.addEventListener('mousedown',()=>drag=true);addEventListener('mouseup',()=>drag=false);
 addEventListener('mousemove',e=>{if(!started||!(drag||document.pointerLockElement))return;yaw-=e.movementX*.0035;pitch=Math.max(-1.4,Math.min(1.4,pitch-e.movementY*.0035))});
