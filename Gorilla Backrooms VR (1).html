@@ -68,43 +68,44 @@ const carpetT=tex('#a89850');carpetT.repeat.set(30,30);
 const ground=new THREE.Mesh(new THREE.PlaneGeometry(90,90),new THREE.MeshLambertMaterial({map:carpetT}));ground.rotation.x=-Math.PI/2;scene.add(ground);
 
 // world
-const cols=[];
+const cols=[],worldObjs=[];
 function addBox(cx,cz,w,h,d,color,round){
   const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),color.isMaterial?color:M(color));
-  m.position.set(cx,h/2,cz);scene.add(m);
+  m.position.set(cx,h/2,cz);scene.add(m);worldObjs.push(m);
   const col={a:cx-w/2,b:cx+w/2,c:cz-d/2,e:cz+d/2,top:h};cols.push(col);m.col=col;return m;
 }
-for(let i=0;i<0;i++){let x,z;do{x=(rnd()-.5)*76;z=(rnd()-.5)*76}while(Math.hypot(x,z-8)<6);
-  addBox(x,z,1.5+rnd()*2.5,.5+rnd()*2.5,1.5+rnd()*2.5,0x8a8a82);}
-for(let i=0;i<3;i++)addBox(-10+i*1.6,-12,1.6,.7+i*.6,4,0x9a8a70); // stairs
-for(let i=0;i<0;i++){let x,z;do{x=(rnd()-.5)*90;z=(rnd()-.5)*90}while(Math.hypot(x,z-8)<5);
-  addBox(x,z,.7,5,.7,0x6b4a2b,true);
-  const cn=new THREE.Mesh(new THREE.SphereGeometry(2.3,10,8),M(0x2f7d32));cn.position.set(x,6.2,z);scene.add(cn);}
 const topAt=(x,z,y,step,pad)=>{let g=0;for(const k of cols)if(x>k.a-pad&&x<k.b+pad&&z>k.c-pad&&z<k.e+pad&&k.top<=y+step)g=Math.max(g,k.top);return g};
 function touching(p){if(p.y<.1)return true;for(const k of cols)if(p.x>k.a-.08&&p.x<k.b+.08&&p.z>k.c-.08&&p.z<k.e+.08&&p.y<k.top+.08)return true;return false}
 
-// backrooms maze
+// backrooms maze: its size follows how many players are in the room (same seed, so everyone gets the same map)
 const wallMat=new THREE.MeshLambertMaterial({map:tex('#e0c860','#d0b84e')});
-const N=5,cell=14,half=N*cell/2,ok=(x,z)=>Math.hypot(x,z-8)>6,WH={},WV={};
-for(let i=0;i<=N;i++)for(let j=0;j<N;j++){const edge=i===0||i===N;
-  const cx=-half+j*cell+cell/2,cz=-half+i*cell;if(edge||(rnd()<.45&&ok(cx,cz))){WH[i+','+j]=addBox(cx,cz,cell+.4,10,.4,wallMat)}
-  const ox=-half+i*cell,oz=-half+j*cell+cell/2;if(edge||(rnd()<.45&&ok(ox,oz))){WV[i+','+j]=addBox(ox,oz,.4,10,cell+.4,wallMat)}}
+let N=5;const cell=14;let half=N*cell/2;const ok=(x,z)=>Math.hypot(x,z-8)>6,WH={},WV={};
 function dropWall(W,key){const w=W[key];if(w){scene.remove(w);cols.splice(cols.indexOf(w.col),1);delete W[key]}}
-for(let g=0;g<200;g++){const res=bfs(Math.floor((8+half)/cell),Math.floor(half/cell));let done=true;
-  outer:for(let r=0;r<N;r++)for(let c=0;c<N;c++){if(res.d[r*N+c]>=0)continue;
-    for(const [a,b,tp,i1,i2] of [[r-1,c,'H',r,c],[r+1,c,'H',r+1,c],[r,c-1,'V',c,r],[r,c+1,'V',c+1,r]]){if(a<0||b<0||a>=N||b>=N)continue;if(res.d[a*N+b]>=0){dropWall(tp==='H'?WH:WV,i1+','+i2);done=false;break outer}}}
-  if(done)break}
 function windowize(W,tp){for(const key in W){const i=+key.split(',')[0];if(i<1||i>N-1||rnd()>.4)continue;const w=W[key];w.win=true;w.scale.y=.45;w.position.y=2.25;w.col.top=4.5;
-  const l=w.clone();l.scale.y=.25;l.position.y=8.75;scene.add(l);const sg=rnd()<.5?1:-1,x=w.position.x,z=w.position.z;
+  const l=w.clone();l.scale.y=.25;l.position.y=8.75;scene.add(l);worldObjs.push(l);const sg=rnd()<.5?1:-1,x=w.position.x,z=w.position.z;
   if(tp==='H'){addBox(x,z+sg*1.4,2.4,3.4,2.4,0xc9b56a);addBox(x,z+sg*3.8,2.4,1.8,2.4,0xc9b56a)}else{addBox(x+sg*1.4,z,2.4,3.4,2.4,0xc9b56a);addBox(x+sg*3.8,z,2.4,1.8,2.4,0xc9b56a)}}}
-windowize(WH,'H');windowize(WV,'V');
-for(let i=0;i<12;i++){const x=(rnd()-.5)*66,z=(rnd()-.5)*66;if(ok(x,z))addBox(x,z,1,10,1,wallMat);}
-for(let i=0;i<16;i++){const x=(rnd()-.5)*66,z=(rnd()-.5)*66;if(ok(x,z))addBox(x,z,1.2,.6+rnd()*.5,1.2,0x7a6a4a);}
-for(let i=0;i<20;i++){const x=(rnd()-.5)*64,z=(rnd()-.5)*64;if(ok(x,z))addBox(x,z,2.5+rnd()*2,1.4+rnd()*4,2.5+rnd()*2,0xc9b56a);}
-for(let i=0;i<3;i++)addBox(8+i*2.4,-6,2.4,1.5*(i+1),4,0xc9b56a);
 const ceil=new THREE.Mesh(new THREE.PlaneGeometry(90,90),new THREE.MeshLambertMaterial({color:0xb5ad82,side:THREE.DoubleSide}));ceil.rotation.x=Math.PI/2;ceil.position.y=10;scene.add(ceil);
 const panelMat=new THREE.MeshBasicMaterial({color:0xfff7c0});
-for(let gx=-30;gx<=30;gx+=10)for(let gz=-30;gz<=30;gz+=10){const p=new THREE.Mesh(new THREE.BoxGeometry(1.4,.06,.7),panelMat);p.position.set(gx,9.97,gz);scene.add(p)}
+const sizeFor=n=>n<=1?4:n===2?5:n<=4?6:n<=6?7:8;
+function buildWorld(n){
+  worldObjs.forEach(o=>scene.remove(o));worldObjs.length=0;cols.length=0;for(const k in WH)delete WH[k];for(const k in WV)delete WV[k];
+  N=n;half=N*cell/2;s=7;const A=2*half-4,k2=(N/5)**2,sc=(2*half+20)/90;
+  ground.scale.set(sc,sc,1);ceil.scale.set(sc,sc,1);carpetT.repeat.set(30*sc,30*sc);
+  for(let i=0;i<3;i++)addBox(-10+i*1.6,-12,1.6,.7+i*.6,4,0x9a8a70); // stairs
+  for(let i=0;i<=N;i++)for(let j=0;j<N;j++){const edge=i===0||i===N;
+    const cx=-half+j*cell+cell/2,cz=-half+i*cell;if(edge||(rnd()<.45&&ok(cx,cz))){WH[i+','+j]=addBox(cx,cz,cell+.4,10,.4,wallMat)}
+    const ox=-half+i*cell,oz=-half+j*cell+cell/2;if(edge||(rnd()<.45&&ok(ox,oz))){WV[i+','+j]=addBox(ox,oz,.4,10,cell+.4,wallMat)}}
+  for(let g=0;g<200;g++){const res=bfs(Math.floor((8+half)/cell),Math.floor(half/cell));let done=true;
+    outer:for(let r=0;r<N;r++)for(let c=0;c<N;c++){if(res.d[r*N+c]>=0)continue;
+      for(const [a,b,tp,i1,i2] of [[r-1,c,'H',r,c],[r+1,c,'H',r+1,c],[r,c-1,'V',c,r],[r,c+1,'V',c+1,r]]){if(a<0||b<0||a>=N||b>=N)continue;if(res.d[a*N+b]>=0){dropWall(tp==='H'?WH:WV,i1+','+i2);done=false;break outer}}}
+    if(done)break}
+  windowize(WH,'H');windowize(WV,'V');
+  for(let i=0;i<Math.round(12*k2);i++){const x=(rnd()-.5)*(A-4),z=(rnd()-.5)*(A-4);if(ok(x,z))addBox(x,z,1,10,1,wallMat);}
+  for(let i=0;i<Math.round(16*k2);i++){const x=(rnd()-.5)*(A-4),z=(rnd()-.5)*(A-4);if(ok(x,z))addBox(x,z,1.2,.6+rnd()*.5,1.2,0x7a6a4a);}
+  for(let i=0;i<Math.round(20*k2);i++){const x=(rnd()-.5)*(A-6),z=(rnd()-.5)*(A-6);if(ok(x,z))addBox(x,z,2.5+rnd()*2,1.4+rnd()*4,2.5+rnd()*2,0xc9b56a);}
+  for(let i=0;i<3;i++)addBox(8+i*2.4,-6,2.4,1.5*(i+1),4,0xc9b56a);
+  const pl=Math.floor((half-5)/10)*10;for(let gx=-pl;gx<=pl;gx+=10)for(let gz=-pl;gz<=pl;gz+=10){const p=new THREE.Mesh(new THREE.BoxGeometry(1.4,.06,.7),panelMat);p.position.set(gx,9.97,gz);scene.add(p);worldObjs.push(p)}}
+buildWorld(sizeFor(1));
 let humOn=true;function hum(){if(humOn)return;humOn=true;try{const a=new AudioContext(),o=a.createOscillator(),g=a.createGain();o.type='sawtooth';o.frequency.value=60;g.gain.value=.012;o.connect(g);g.connect(a.destination);o.start()}catch(e){}}
 const armMat=M(0xd9822b),arms=[0,1].map(()=>{const m=new THREE.Mesh(new THREE.CylinderGeometry(.06,.11,1,8),armMat);m.visible=false;scene.add(m);return m});
 const fp=new THREE.Group(),fpA=[-1,1].map(s=>{const p=new THREE.Group();p.position.set(s*.4,-.3,-.25);p.rotation.x=1.1;const a=new THREE.Mesh(new THREE.CylinderGeometry(.07,.11,.8,10),armMat);a.position.y=-.4;const f=new THREE.Mesh(new THREE.SphereGeometry(.14,12,10),armMat);f.position.y=-.85;p.add(a,f);fp.add(p);return p});camera.add(fp);fp.visible=false;
@@ -143,7 +144,7 @@ function makeGorillaOld(){
   const mk=x=>{const p=new THREE.Group();p.position.set(x,1.4,0);g.add(p);part(.28,1,.28,0,-.45,0,dark,p);return p};
   g.userData.l=mk(-.65);g.userData.r=mk(.65);g.scale.setScalar(1.2);scene.add(g);return g}
 const bots=[makeGorilla(),makeGorilla(),makeGorilla()];
-function respawnBots(){bots.forEach((b,i)=>{const a=i*2.1+rnd()*2;b.position.set(Math.cos(a)*22,0,Math.sin(a)*22)})}respawnBots();
+function respawnBots(){bots.forEach((b,i)=>{const a=i*2.1+rnd()*2;b.position.set(Math.cos(a)*half*.63,0,Math.sin(a)*half*.63)})}respawnBots();
 
 // bananas
 const bans=[];
@@ -155,7 +156,7 @@ function settle(){const g=topAt(rig.position.x,rig.position.z,rig.position.y,.4,
 function pushOut(){const p=rig.position;for(const k of cols){if(p.y>=k.top-.4)continue;
   if(p.x>k.a-.3&&p.x<k.b+.3&&p.z>k.c-.3&&p.z<k.e+.3){const o=[p.x-(k.a-.3),(k.b+.3)-p.x,p.z-(k.c-.3),(k.e+.3)-p.z];const m=Math.min(...o);
     if(m===o[0]){p.x=k.a-.3;wallHit=.3;wallNx=-1;wallNz=0;if(vel.x>0)vel.x*=-.9}else if(m===o[1]){p.x=k.b+.3;wallHit=.3;wallNx=1;wallNz=0;if(vel.x<0)vel.x*=-.9}else if(m===o[2]){p.z=k.c-.3;wallHit=.3;wallNx=0;wallNz=-1;if(vel.z>0)vel.z*=-.9}else{p.z=k.e+.3;wallHit=.3;wallNx=0;wallNz=1;if(vel.z<0)vel.z*=-.9}}}
-  p.x=Math.max(-34.2,Math.min(34.2,p.x));p.z=Math.max(-34.2,Math.min(34.2,p.z));if(p.y>5.9){p.y=5.9;if(vel.y>0)vel.y=0}}
+  const lim=half-.8;p.x=Math.max(-lim,Math.min(lim,p.x));p.z=Math.max(-lim,Math.min(lim,p.z));if(p.y>5.9){p.y=5.9;if(vel.y>0)vel.y=0}}
 function moveDesk(dt){
   const f=Math.max(-1,Math.min(1,(keys.KeyW?1:0)-(keys.KeyS?1:0)-joy.y)),r=Math.max(-1,Math.min(1,(keys.KeyD?1:0)-(keys.KeyA?1:0)+joy.x)),sn=Math.sin(yaw),cs=Math.cos(yaw);
   const tx=(-sn*f+cs*r)*10,tz=(-cs*f-sn*r)*10,kk=grounded?1:Math.min(1,dt*3);vel.x+=(tx-vel.x)*kk;vel.z+=(tz-vel.z)*kk;
@@ -272,6 +273,12 @@ function startRound(){ending=false;setIt(me,false);bots.forEach(b=>setIt(b,false
   note(me.it?'You’re IT! Tag everyone!':'Run! Red gorilla is lava!',2500)}
 startRound();
 
+// map size follows player count
+let mapT=0,curPlayers=1;
+function playersChanged(n){curPlayers=n;clearTimeout(mapT);if(sizeFor(n)===N)return;
+  mapT=setTimeout(()=>{const w=sizeFor(curPlayers);if(w===N)return;const grow=w>N;buildWorld(w);bots.forEach(b=>{b.dest=null;b.mode=null});startRound();
+    note((grow?'Map got bigger':'Map got smaller')+' for '+curPlayers+(curPlayers===1?' player':' players')+'!',3000)},4000)}
+
 // multiplayer
 const friends=new Map(),palette=[0xe84a8a,0x4ad1c4,0xf0c040,0x8a6bff,0x6bd36b,0xff8a3d];let roomApi=null,lastSend=0,myName='Player'+Math.floor(Math.random()*900+100);
 const colorFor=p=>{let h=0;for(const ch of p)h=(h*31+ch.charCodeAt(0))|0;return palette[Math.abs(h)%palette.length]};
@@ -299,16 +306,16 @@ function updFriends(dt,t){
     const au=voiceIn.get(g.pid);if(au)au.volume=Math.max(.08,Math.min(1,1.25-hd/28));
     if(g.it&&!me.it&&me.cool<=0&&hd<.9&&Math.abs(rig.position.y-g.position.y)<1.6){setIt(me,true);me.cool=1.2;note('Tagged by '+g.nm+'!')}})}
 if(window.claude&&claude.use)claude.use('room').then(r=>{if(!r)return;roomApi=r;r.onPeers(ch=>{ch.joined.forEach(syncPeer);ch.updated.forEach(syncPeer);ch.left.forEach(p=>{const g=friends.get(p.peer);if(g){scene.remove(g);friends.delete(p.peer)}});
-  const n=ch.peers.filter(p=>!p.isMe&&p.kind==='viewer').length;$('mp').textContent=n?'Friends online: '+n:'Solo. Invite friends with the Share menu.';$('fr').textContent=n?'Friends: '+n:''})}).catch(()=>{});
+  const n=ch.peers.filter(p=>!p.isMe&&p.kind==='viewer').length;$('mp').textContent=n?'Friends online: '+n:'Solo. Invite friends with the Share menu.';$('fr').textContent=n?'Friends: '+n:'';playersChanged(n+1)})}).catch(()=>{});
 
 // standalone multiplayer (GitHub Pages etc.): serverless WebRTC via Trystero, plus real voice chat
 const standalone=!(window.claude&&claude.use);let p2p=null,voiceStream=null,myMsgVoice=false;const voiceIn=new Map();
 const roomName=(new URLSearchParams(location.search).get('room')||'lobby').toLowerCase().replace(/[^a-z0-9-]/g,'').slice(0,24)||'lobby';
 function inviteLink(){const u=new URL(location.href);u.hash='';u.search='';if(roomName!=='lobby')u.searchParams.set('room',roomName);return u.toString()}
-function p2pCount(){if(!p2p)return;const n=p2p.peers.size;$('mp').textContent=(n?'Friends online: '+n:'Waiting for friends…')+' · room “'+roomName+'”';$('fr').textContent=n?'Friends: '+n:''}
+function p2pCount(){if(!p2p)return;const n=p2p.peers.size;playersChanged(n+1);$('mp').textContent=(n?'Friends online: '+n:'Waiting for friends…')+' · room “'+roomName+'”';$('fr').textContent=n?'Friends: '+n:''}
 function dropPeer(id){const g=friends.get(id);if(g){scene.remove(g);friends.delete(id)}const a=voiceIn.get(id);if(a){a.srcObject=null;a.remove();voiceIn.delete(id)}if(p2p)p2p.peers.delete(id);p2pCount()}
 function startP2P(){
-  $('inviteTxt').textContent='Play with friends: send them the invite link. Everyone on the same link shows up as a gorilla and you can talk with your voice (allow the mic). The bots stay.';
+  $('inviteTxt').textContent='Play with friends: send them the invite link. Everyone on the same link shows up as a gorilla, and the maze grows as more friends join and you can talk with your voice (allow the mic). The bots stay.';
   $('copyBtn').style.display='inline-block';$('mp').textContent='Connecting…';
   $('copyBtn').onclick=()=>{const l=inviteLink();(navigator.clipboard?navigator.clipboard.writeText(l):Promise.reject()).then(()=>{$('copyBtn').textContent='Copied!'},()=>{prompt('Copy this link:',l)});setTimeout(()=>{$('copyBtn').textContent='Copy invite link'},1800)};
   import('https://cdn.jsdelivr.net/npm/trystero@0.27.0/+esm').then(({joinRoom})=>{
@@ -321,6 +328,8 @@ function startP2P(){
     room.onPeerJoin(({peerId})=>{if(voiceStream)room.addStream(voiceStream,{target:peerId}).catch(()=>{})});
     room.onError&&room.onError(()=>{});
     setInterval(()=>{const now=performance.now();p2p.peers.forEach((t,id)=>{if(now-t>15000)dropPeer(id)})},3000);
+    setInterval(()=>{if(started&&document.hidden)st.send({x:+rig.position.x.toFixed(2),y:+rig.position.y.toFixed(2),z:+rig.position.z.toFixed(2),it:me.it,name:myName,msg:myMsg,mid:myMid,v:myMsgVoice}).catch(()=>{})},2000);
+    addEventListener('pagehide',()=>{try{room.leave()}catch(e){}});
     p2pCount();
   }).catch(()=>{$('mp').textContent='Couldn’t reach the multiplayer network. Check your connection and reload.'})}
 function startVoice(){if(!p2p&&!standalone)return;voiceIn.forEach(a=>a.play().catch(()=>{}));if(voiceStream||!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)return;
