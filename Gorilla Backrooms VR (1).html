@@ -11,7 +11,7 @@ html,body{height:100%;margin:0;background:var(--bg);color:var(--fg);font-family:
 canvas{display:block}
 #hud{position:fixed;top:calc(12px + env(safe-area-inset-top,0px));left:12px;background:var(--panel);padding:8px 14px;border-radius:10px;font-weight:700;pointer-events:none}
 #hud b{color:var(--accent)}
-#msg{position:fixed;top:30%;width:100%;text-align:center;font-size:42px;font-weight:800;color:#ff5a4d;pointer-events:none;opacity:0;transition:opacity .3s}
+#msg,#msg2{position:fixed;top:30%;width:100%;text-align:center;font-size:42px;font-weight:800;color:#ff5a4d;pointer-events:none;opacity:0;transition:opacity .3s}
 #menu{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(5,15,9,.78)}
 #card{max-width:440px;margin:16px;padding:24px;background:var(--panel);border:1px solid rgba(255,255,255,.15);border-radius:16px;text-align:center}
 h1{margin:0 0 8px;font-size:30px;color:var(--accent)}
@@ -55,7 +55,7 @@ html,body,canvas{touch-action:none;-webkit-user-select:none;user-select:none}
 #camC{width:200px;height:150px;border-radius:6px;background:#000}#camS{font-size:12px;margin-top:4px;line-height:1.3}
 #styleBtn2{position:fixed;top:calc(150px + env(safe-area-inset-top,0px));right:calc(12px + env(safe-area-inset-right,0px));display:none;margin:0;padding:8px 14px;z-index:4}
 #camBtn2{position:fixed;top:calc(196px + env(safe-area-inset-top,0px));right:calc(12px + env(safe-area-inset-right,0px));display:none;margin:0;padding:8px 14px;z-index:4}
-#camBtn,#styleBtn,#handBtn{order:-1}#camBtn{background:#7cff4f}
+#camBtn,#styleBtn,#handBtn,#sbsBtn{order:-1}#camBtn{background:#7cff4f}
 #style{position:fixed;inset:0;display:none;align-items:flex-start;justify-content:center;background:rgba(5,15,9,.72);z-index:8;overflow-y:auto;padding:16px;box-sizing:border-box;touch-action:pan-y}
 #style .box{background:#0f2418;border:1px solid rgba(255,255,255,.15);border-radius:16px;padding:16px;width:min(520px,100%);margin:auto;box-sizing:border-box}
 #style h2{margin:0;font-size:20px;color:var(--accent)}#style h3{font-size:14px;margin:14px 0 6px;opacity:.85}
@@ -66,19 +66,29 @@ html,body,canvas{touch-action:none;-webkit-user-select:none;user-select:none}
 #style .it small{font-size:11px;opacity:.8;font-weight:600}#style .sw{width:100%;height:10px;border-radius:4px;display:block;margin-bottom:3px}
 #style .fr{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.06);padding:6px 8px;border-radius:8px;margin:4px 0}#style .fr .n{flex:1;min-width:0}
 #style .mut{font-size:13px;opacity:.75}#prevC{width:170px;height:190px;background:radial-gradient(circle,#2a4a36,#0f2418);border-radius:12px;flex:none}
+
+#sbsBtn{order:-1;background:#ff8ad8}
+#sbsBtn2{position:fixed;top:calc(242px + env(safe-area-inset-top,0px));right:calc(12px + env(safe-area-inset-right,0px));display:none;margin:0;padding:8px 14px;z-index:4}
+#msg2{display:none}
+body.sbs #hud,body.sbs #log,body.sbs #chatBtn,body.sbs #micBtn,body.sbs #socBtn,body.sbs #styleBtn2,body.sbs #camBtn2,body.sbs #sbsBtn2,body.sbs #touch,body.sbs #camBox,body.sbs #invite{display:none!important}
+body.sbs #msg,body.sbs #msg2{display:block;width:50%;font-size:22px;top:38%;padding:0 6%;box-sizing:border-box}
+body.sbs #msg2{left:50%}
+#sbsExit{display:none;position:fixed;top:6px;left:50%;transform:translateX(-50%);margin:0;padding:6px 12px;font-size:13px;z-index:9;opacity:.7}
+body.sbs #sbsExit{display:block}
+body.sbs::after{content:"";position:fixed;top:0;bottom:0;left:50%;width:2px;margin-left:-1px;background:#000;z-index:8;pointer-events:none}
 </style></head><body>
 <div id="hud">Survived <b id="sc">0</b>s &nbsp;·&nbsp; Best <b id="bs">0</b> &nbsp;<span id="fr"></span> <span id="mapLbl" style="opacity:.85"></span></div>
-<div id="msg">TAGGED!</div>
+<div id="msg">TAGGED!</div><div id="msg2" class="msg2"></div><button id="sbsExit">✕ Exit headset view</button>
 <div id="menu"><div id="card">
 <h1>🦍 Gorilla Backrooms</h1>
 <p>Friendly tag in a big maze. One gorilla starts as lava (red). Touch someone to pass it on. The red tagger can’t go through walls and always takes the shortest way around, so use corners, crates and ledges to lose it. Bounce off walls to fly across rooms. Some walls have windows up high: jump up the ledges and wall-jump through to the next room. Every room also has a doorway. The round ends when everyone’s lava or time runs out.</p>
 <p><b>VR:</b> Push your hands against the carpet, walls and crates and swing your arms like a gorilla to run, climb and leap.</p>
-<p><b>Camera arms (no headset):</b> tap the 📷 button and stand back so the webcam sees your shoulders and arms. Your gorilla arms copy your real arms. Pump your arms or run in place to run, turn your shoulders (or lean) left or right to turn, and hop (or push both hands down fast) to jump. Your on-screen arms are extra long so you can see your elbows bend, and all five fingers on each hand copy your real fingers. In VR, the trigger and grip curl your gorilla fingers. In VR and camera mode, other players see your real arm moves.</p><p><b>Desktop:</b> W A S D or arrow keys to move, mouse to look (click and drag), Space to jump.</p><p><b>Phone hand mode:</b> tap ✋ and hold your hands behind the phone (prop it up, or hold it in one hand and use the other). The back camera watches your hands but nothing is shown on screen. Your gorilla hands copy yours. Make a fist or pump your hands to run, move your hands to the left or right to turn, and flick your hand up to jump.</p><p><b>Phone:</b> left stick to move, drag anywhere else to look, tap JUMP (tap it again against a wall to wall-jump). Landscape works best.</p><p><b>Talk:</b> press Enter (or tap Talk) and type. The gorillas answer you, and friends see what you say. The mic turns on when you press Play (tap the mic button or press V to turn it off). What you say is turned into text that friends in the room see and hear, and nearby gorillas answer. Try saying “follow me” or “dance”.</p>
+<p><b>Camera arms (no headset):</b> tap the 📷 button and stand back so the webcam sees your shoulders and arms. Your gorilla arms copy your real arms. Pump your arms or run in place to run, turn your shoulders (or lean) left or right to turn, and hop (or push both hands down fast) to jump. Your on-screen arms are extra long so you can see your elbows bend, and all five fingers on each hand copy your real fingers. In VR, the trigger and grip curl your gorilla fingers. In VR and camera mode, other players see your real arm moves.</p><p><b>Desktop:</b> W A S D or arrow keys to move, mouse to look (click and drag), Space to jump.</p><p><b>Phone headset (split screen):</b> tap 🥽 to split the screen into two pictures, one per eye, for a phone headset like Cardboard. Turn your head to look around. Hand mode turns on too, so the back camera sees your hands in front of you. Take the phone out and tap ✕ at the top to exit.</p><p><b>Phone hand mode:</b> tap ✋ and hold your hands behind the phone (prop it up, or hold it in one hand and use the other). The back camera watches your hands but nothing is shown on screen. Your gorilla hands copy yours. Make a fist or pump your hands to run, move your hands to the left or right to turn, and flick your hand up to jump.</p><p><b>Phone:</b> left stick to move, drag anywhere else to look, tap JUMP (tap it again against a wall to wall-jump). Landscape works best.</p><p><b>Talk:</b> press Enter (or tap Talk) and type. The gorillas answer you, and friends see what you say. The mic turns on when you press Play (tap the mic button or press V to turn it off). What you say is turned into text that friends in the room see and hear, and nearby gorillas answer. Try saying “follow me” or “dance”.</p>
 <p style="font-size:13px" id="inviteTxt">Play with friends: invite them from the Share menu and have them open this page. Everyone shows up as a gorilla, and the bots stay.</p><input id="nm" maxlength="14" placeholder="Your name" style="font:inherit;padding:8px 12px;border-radius:8px;border:0;margin:6px"><p id="mp" style="font-size:13px;opacity:.8">Solo</p><p style="font-size:13px;margin:6px 0 2px"><b>Map</b> (rotates every 2 min, or pick one)</p><div id="maps" style="display:flex;flex-wrap:wrap;justify-content:center;gap:4px;max-width:420px"></div><button id="copyBtn" style="display:none;font-size:14px;padding:10px 16px">👥 Host a game · Join with code · Friends</button>
-<button id="playBtn">Play on screen</button><button id="vrBtn">Enter VR</button><button id="camBtn">📷 Play with camera arms (no headset)</button><button id="handBtn" style="display:none;background:#21e6ff">✋ Phone: play with your hands (back camera)</button><button id="styleBtn" class="sec" style="background:rgba(255,255,255,.14);color:var(--fg)">🎩 Style</button>
+<button id="playBtn">Play on screen</button><button id="vrBtn">Enter VR</button><button id="camBtn">📷 Play with camera arms (no headset)</button><button id="sbsBtn" style="display:none">🥽 Phone headset view (split screen)</button><button id="handBtn" style="display:none;background:#21e6ff">✋ Phone: play with your hands (back camera)</button><button id="styleBtn" class="sec" style="background:rgba(255,255,255,.14);color:var(--fg)">🎩 Style</button>
 </div></div>
 <div id="touch"><div id="joy"><div id="knob"></div></div><button id="jump">JUMP</button></div>
-<button id="chatBtn">💬 Talk</button><button id="micBtn">🎤 Speak</button><button id="socBtn">👥 Friends</button><button id="styleBtn2">🎩 Style</button><button id="camBtn2">📷 Cam</button>
+<button id="chatBtn">💬 Talk</button><button id="micBtn">🎤 Speak</button><button id="socBtn">👥 Friends</button><button id="styleBtn2">🎩 Style</button><button id="camBtn2">📷 Cam</button><button id="sbsBtn2">🥽 Headset</button>
 <div id="social"></div><div id="invite"></div>
 <div id="chat"><input id="ci" maxlength="140" placeholder="Say something to the gorillas…"><button id="mic">🎤</button><button id="send">Send</button></div>
 <div id="log"></div>
@@ -340,7 +350,7 @@ function moveDesk(dt){
   let f=Math.max(-1,Math.min(1,(camOn?cam.fwd:0)+(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0)-joy.y));let r=Math.max(-1,Math.min(1,(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0)+joy.x));const sn=Math.sin(yaw),cs=Math.cos(yaw);
   const tx=(-sn*f+cs*r)*10,tz=(-cs*f-sn*r)*10,kk=grounded?(TH.grip>=1?1:Math.min(1,dt*TH.grip*14)):Math.min(1,dt*3);vel.x+=(tx-vel.x)*kk;vel.z+=(tz-vel.z)*kk;
   wallHit-=dt;const cj=camOn&&performance.now()-(cam.jumpT||0)<300;if((keys.Space||cj)&&(grounded||wallHit>0)){if(cj)cam.jumpT=0;if(grounded)vel.y=14;else{vel.x=wallNx*16;vel.z=wallNz*16;vel.y=18}grounded=false;wallHit=0}
-  vel.y-=TH.g*dt;rig.position.addScaledVector(vel,dt);rig.rotation.y=yaw;camera.rotation.x=pitch}
+  vel.y-=TH.g*dt;rig.position.addScaledVector(vel,dt);rig.rotation.y=yaw;camera.rotation.x=pitch;camera.rotation.z=sbs.on?sbs.roll:0}
 function moveVR(dt){
   const d=new THREE.Vector3();let n=0;
   hands.forEach(h=>{const lp=h.c.position;
@@ -364,7 +374,7 @@ renderer.setAnimationLoop(()=>{
   if(started){if(flash>0){flash-=dt;if(flash<=0)drawPanel()}
     renderer.xr.isPresenting?moveVR(dt):moveDesk(dt);
     pushOut();settle();if(grounded&&onPad(rig.position)){vel.y=TH.g<15?13:21;grounded=false;rig.position.y+=.05}updBots(dt,t);updStyle(dt,t);if(renderer.xr.isPresenting){updArms();updVRHands()}updFp(t);updFriends(dt,t);updBall(dt)}
-  {const k=1+Math.sin(clock.elapsedTime*6)*.12;for(const d of pads){d.r.scale.setScalar(k);d.r.position.y=.14+(k-1)*.8}}tickMap();renderer.render(scene,camera)});
+  {const k=1+Math.sin(clock.elapsedTime*6)*.12;for(const d of pads){d.r.scale.setScalar(k);d.r.position.y=.14+(k-1)*.8}}tickMap();renderView()});
 drawPanel();
 
 // tag mode
@@ -376,7 +386,7 @@ bots.forEach((b,i)=>{b.col=fc[i];b.cool=0;b.spd=[1.75,1.65,1.7][i];b.userData.fu
   const c=document.createElement('canvas');c.width=256;c.height=64;const x=c.getContext('2d');x.fillStyle='rgba(0,0,0,.55)';x.fillRect(0,0,256,64);x.fillStyle='#fff';x.font='bold 34px sans-serif';x.textAlign='center';x.fillText(nm[i],128,44);
   const tag=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c)}));tag.scale.set(1.3,.33,1);tag.position.y=2.1;b.add(tag)});
 function setIt(e,v){e.it=v;if(e===me){paintMe();drawPanel();return}const u=e.userData;if(v&&started&&!e.isFriend)say(e,['nooo','ugh','oh no','my turn!'][Math.floor(Math.random()*4)]);u.fur.color.setHex(v?0xff3b1a:e.col);u.fur.emissive.setHex(v?0x771100:0);u.dk.color.setHex(v?0x7a1a0a:0x1c1815)}
-function note(s,ms){const m=$('msg');m.textContent=s;m.style.opacity=1;clearTimeout(note.t);note.t=setTimeout(()=>m.style.opacity=0,ms||2000)}
+function note(s,ms){const m=$('msg'),m2=$('msg2');m.textContent=m2.textContent=s;m.style.opacity=m2.style.opacity=1;clearTimeout(note.t);note.t=setTimeout(()=>m.style.opacity=m2.style.opacity=0,ms||2000)}
 let roundSeq=0,seenSeq=0,roundItu='';
 const mpOn=()=>!botsOn&&friends.size>0;
 let roundStart=0;
@@ -894,7 +904,7 @@ joyEl.addEventListener('touchend',joyEnd);joyEl.addEventListener('touchcancel',j
 const jb=$('jump');jb.addEventListener('touchstart',e=>{e.preventDefault();keys.Space=true},{passive:false});jb.addEventListener('touchend',()=>{keys.Space=false});jb.addEventListener('touchcancel',()=>{keys.Space=false});
 let lookId=null,lx=0,ly=0;const cv=renderer.domElement;
 cv.addEventListener('touchstart',e=>{if(lookId!==null)return;const t=e.changedTouches[0];lookId=t.identifier;lx=t.clientX;ly=t.clientY},{passive:true});
-cv.addEventListener('touchmove',e=>{for(const t of e.changedTouches)if(t.identifier===lookId){yaw-=(t.clientX-lx)*.006;pitch=Math.max(-1.4,Math.min(1.4,pitch-(t.clientY-ly)*.006));lx=t.clientX;ly=t.clientY}},{passive:true});
+cv.addEventListener('touchmove',e=>{if(sbs.on)return;for(const t of e.changedTouches)if(t.identifier===lookId){yaw-=(t.clientX-lx)*.006;pitch=Math.max(-1.4,Math.min(1.4,pitch-(t.clientY-ly)*.006));lx=t.clientX;ly=t.clientY}},{passive:true});
 const lookEnd=e=>{for(const t of e.changedTouches)if(t.identifier===lookId)lookId=null};cv.addEventListener('touchend',lookEnd);cv.addEventListener('touchcancel',lookEnd);
 
 // input and menu
@@ -903,12 +913,42 @@ addEventListener('keyup',e=>{if(e.target.tagName!=='INPUT')keys[e.code]=false});
 let drag=false;renderer.domElement.addEventListener('mousedown',()=>drag=true);addEventListener('mouseup',()=>drag=false);
 addEventListener('mousemove',e=>{if(!started||!(drag||document.pointerLockElement))return;yaw-=e.movementX*.0035;pitch=Math.max(-1.4,Math.min(1.4,pitch-e.movementY*.0035))});
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
-$('playBtn').onclick=()=>{startVoice();listenOn();setName();hum();const was=started;started=true;if(!was)note(me.it?'You’re IT! Tag everyone!':'Run! Red gorilla is lava!',2500);['chatBtn','micBtn','styleBtn2','camBtn2'].forEach(i=>$(i).style.display='block');if(standalone)$('socBtn').style.display='block';if(touchy)$('touch').style.display='block';$('menu').style.display='none';try{renderer.domElement.requestPointerLock()}catch(e){}};
+$('playBtn').onclick=()=>{startVoice();listenOn();setName();hum();const was=started;started=true;if(!was)note(me.it?'You’re IT! Tag everyone!':'Run! Red gorilla is lava!',2500);['chatBtn','micBtn','styleBtn2','camBtn2'].concat(isTouch()?['sbsBtn2']:[]).forEach(i=>$(i).style.display='block');if(standalone)$('socBtn').style.display='block';if(touchy)$('touch').style.display='block';$('menu').style.display='none';try{const pl=renderer.domElement.requestPointerLock();if(pl&&pl.catch)pl.catch(()=>{})}catch(e){}};
 if(navigator.xr)navigator.xr.isSessionSupported('immersive-vr').then(ok=>{if(ok)$('vrBtn').style.display='inline-block'}).catch(()=>{});
 $('vrBtn').onclick=async()=>{startVoice();listenOn();try{const ss=await navigator.xr.requestSession('immersive-vr',{optionalFeatures:['local-floor','bounded-floor']});await renderer.xr.setSession(ss);
   setName();hum();started=true;$('menu').style.display='none';rig.rotation.y=0;camera.rotation.x=0;hands.forEach(h=>h.has=false);vel.set(0,0,0);
   ss.addEventListener('end',()=>{camera.position.set(0,1.6,0);$('menu').style.display='flex';started=false})}catch(e){alert('Could not start VR: '+e.message)}};
 $('camBtn').onclick=()=>{if(!(cam.on&&cam.mode==='body'))startCam('body');if(!started)$('playBtn').click()};$('camBtn2').onclick=()=>startCam(touchy?'hands':'body');
+
+// ---------- phone headset view: split screen (one picture per eye) + look around by turning your head ----------
+var sbs={on:false,ipd:.064,roll:0,gyro:null,lastYaw:null,eyes:[new THREE.PerspectiveCamera(85,1,.05,200),new THREE.PerspectiveCamera(85,1,.05,200)],T:new THREE.Matrix4()};
+sbs.eyes.forEach(e=>e.matrixAutoUpdate=false);
+function renderView(){if(!sbs.on||renderer.xr.isPresenting){renderer.render(scene,camera);return}
+  const W=innerWidth,H=innerHeight,hw=Math.floor(W/2);camera.updateMatrixWorld();renderer.setScissorTest(true);
+  sbs.eyes.forEach((e,i)=>{e.aspect=hw/H;e.updateProjectionMatrix();e.matrix.copy(camera.matrixWorld).multiply(sbs.T.makeTranslation((i?1:-1)*sbs.ipd/2,0,0));e.matrixWorldNeedsUpdate=true;e.updateMatrixWorld(true);
+    renderer.setViewport(i*hw,0,hw,H);renderer.setScissor(i*hw,0,hw,H);renderer.render(scene,e)});
+  renderer.setScissorTest(false);renderer.setViewport(0,0,W,H)}
+// head tracking from the phone's motion sensors (same maths as three.js DeviceOrientationControls)
+const _zee=new THREE.Vector3(0,0,1),_eu=new THREE.Euler(),_q0=new THREE.Quaternion(),_q1=new THREE.Quaternion(-Math.sqrt(.5),0,0,Math.sqrt(.5)),_gq=new THREE.Quaternion(),_ge=new THREE.Euler();
+function onGyro(ev){if(!sbs.on||ev.alpha==null)return;const d=Math.PI/180,or=((screen.orientation&&screen.orientation.angle)||window.orientation||0)*d;
+  _eu.set(ev.beta*d,ev.alpha*d,-ev.gamma*d,'YXZ');_gq.setFromEuler(_eu);_gq.multiply(_q1);_gq.multiply(_q0.setFromAxisAngle(_zee,-or));_ge.setFromQuaternion(_gq,'YXZ');
+  // turning your head adds to the yaw (so hands/joystick turning still works); pitch and tilt follow your head directly
+  if(sbs.lastYaw!=null){let dy=_ge.y-sbs.lastYaw;dy=Math.atan2(Math.sin(dy),Math.cos(dy));yaw+=dy}sbs.lastYaw=_ge.y;
+  pitch=Math.max(-1.4,Math.min(1.4,_ge.x));sbs.roll=_ge.z;sbs.gyro=true}
+async function startSBS(){if(sbs.on){stopSBS();return}
+  // everything that needs the tap (sensor permission, full screen, camera) starts right away, before any waiting
+  const perm=(window.DeviceOrientationEvent&&typeof DeviceOrientationEvent.requestPermission==='function')?DeviceOrientationEvent.requestPermission().catch(()=>{}):null;
+  let fs=null;try{fs=document.documentElement.requestFullscreen?document.documentElement.requestFullscreen().catch(()=>{}):null}catch(e){}
+  sbs.on=true;sbs.lastYaw=null;sbs.gyro=null;document.body.classList.add('sbs');addEventListener('deviceorientation',onGyro);
+  if(!started)$('playBtn').click();
+  if(!cam.on&&isTouch())startCam('hands');
+  await perm;await fs;try{screen.orientation&&screen.orientation.lock&&await screen.orientation.lock('landscape')}catch(e){}
+  note('🥽 Put the phone in your headset. Turn your head to look around.',4000);
+  setTimeout(()=>{if(sbs.on&&!sbs.gyro)addLog('Headset','No motion sensor data, so turning your head won’t look around. Use your hands or the joystick to turn.')},2500);setSbsBtns()}
+function stopSBS(){sbs.on=false;sbs.roll=0;document.body.classList.remove('sbs');removeEventListener('deviceorientation',onGyro);try{document.fullscreenElement&&document.exitFullscreen()}catch(e){}try{screen.orientation&&screen.orientation.unlock&&screen.orientation.unlock()}catch(e){}renderer.setViewport(0,0,innerWidth,innerHeight);setSbsBtns()}
+function setSbsBtns(){$('sbsBtn').textContent=sbs.on?'🥽 Headset view: ON':'🥽 Phone headset view (split screen)';$('sbsBtn2').textContent=sbs.on?'🥽 On':'🥽 Headset'}
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&sbs.on)stopSBS()});
+$('sbsBtn').onclick=()=>startSBS();$('sbsBtn2').onclick=()=>startSBS();$('sbsExit').onclick=()=>stopSBS();if(isTouch())$('sbsBtn').style.display='inline-block';
 $('handBtn').onclick=()=>{if(!(cam.on&&cam.mode==='hands'))startCam('hands');if(!started)$('playBtn').click()};if(touchy)$('handBtn').style.display='inline-block';setCamBtns();
 $('styleBtn').onclick=()=>openStyle();$('styleBtn2').onclick=()=>openStyle();
 </script></body></html>
