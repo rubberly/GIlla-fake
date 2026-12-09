@@ -88,7 +88,7 @@ html,body,canvas{touch-action:none;-webkit-user-select:none;user-select:none}
 <h1>🦍 Gorilla Backrooms</h1>
 <p>Friendly tag in a big maze. One gorilla starts as lava (red). Touch someone to pass it on. The red tagger can’t go through walls and always takes the shortest way around, so use corners, crates and ledges to lose it. Bounce off walls to fly across rooms. Some walls have windows up high: jump up the ledges and wall-jump through to the next room. Every room also has a doorway. The round ends when everyone’s lava or time runs out.</p>
 <p><b>VR:</b> Push your hands against the carpet, walls and crates and swing your arms like a gorilla to run, climb and leap.</p>
-<p><b>Camera arms (no headset):</b> tap the 📷 button and stand back so the webcam sees your shoulders and arms. Your gorilla arms copy your real arms. Swing your arms to run, lean left or right to turn, and push both hands down fast to jump. In VR and camera mode, other players see your real arm moves.</p><p><b>Modes:</b> Infection, Freeze tag, Hide &amp; seek, Floor is lava and team Ball matches rotate each round (a host can pick one). Grab 🍌 to buy hats, fur, glasses and capes. Emotes: keys 1–4.</p>
+<p><b>Camera arms (no headset):</b> tap the 📷 button and stand back so the webcam sees your shoulders and arms. Your gorilla arms copy your real arms. Pump your arms to run, lean left or right to turn, and push both hands down fast to jump. Your on-screen arms are extra long so you can see your elbows bend. In VR and camera mode, other players see your real arm moves.</p><p><b>Modes:</b> Infection, Freeze tag, Hide &amp; seek, Floor is lava and team Ball matches rotate each round (a host can pick one). Grab 🍌 to buy hats, fur, glasses and capes. Emotes: keys 1–4.</p>
 <p><b>Desktop:</b> W A S D or arrow keys to move, mouse to look (click and drag), Space to jump.</p><p><b>Phone:</b> left stick to move, drag anywhere else to look, tap JUMP (tap it again against a wall to wall-jump). Landscape works best.</p><p><b>Talk:</b> press Enter (or tap Talk) and type. The gorillas answer you, and friends see what you say. The mic turns on when you press Play (tap the mic button or press V to turn it off). What you say is turned into text that friends in the room see and hear, and nearby gorillas answer. Try saying “follow me” or “dance”.</p>
 <p style="font-size:13px" id="inviteTxt">Play with friends: invite them from the Share menu and have them open this page. Everyone shows up as a gorilla, and the bots stay.</p><input id="nm" maxlength="14" placeholder="Your name" style="font:inherit;padding:8px 12px;border-radius:8px;border:0;margin:6px"><p id="mp" style="font-size:13px;opacity:.8">Solo</p><p style="font-size:13px;margin:6px 0 2px"><b>Map</b> (rotates every 2 min, or pick one)</p><div id="maps" style="display:flex;flex-wrap:wrap;justify-content:center;gap:4px;max-width:420px"></div><button id="copyBtn" style="display:none;font-size:14px;padding:10px 16px">👥 Host a game · Join with code · Friends</button>
 <button id="playBtn">Play on screen</button><button id="vrBtn">Enter VR</button><button id="camBtn">📷 Play with camera arms (no headset)</button><button id="styleBtn" class="sec" style="background:rgba(255,255,255,.14);color:var(--fg)">🎩 Style, bananas & challenges</button>
@@ -602,7 +602,7 @@ function hostAction(a,v){if(!amHost||!['hm','hr','hb','kick'].includes(a))return
 function leaderUid(){const h=hostUid();if(h)return h;let l=myUid;friends.forEach(g=>{if(g.uid&&g.uid<l)l=g.uid});return l}
 function myYaw(){camera.getWorldDirection(tmp);return Math.atan2(tmp.x,tmp.z)}
 function myHandsWorld(){if(renderer.xr.isPresenting){const o=hands.map(h=>h.c.getWorldPosition(new THREE.Vector3()));if(hands[0].hand==='right'||hands[1].hand==='left')o.reverse();return o}
-  if(cam.on&&cam.tracked){camera.updateMatrixWorld();return cam.hands.map(v=>camera.localToWorld(v.clone()))}return null}
+  if(cam.on&&cam.tracked){camera.updateMatrixWorld();return cam.hands.map((v,k)=>camera.localToWorld(v.clone().sub(CAM_SH[k]).multiplyScalar(1.3/ARM_S).add(CAM_SH[k])))}return null}
 function myArmsLocal(){const hw=myHandsWorld();if(!hw)return null;const a=myYaw(),c=Math.cos(a),s=Math.sin(a),P=rig.position,o=[];
   hw.forEach(w=>{const dx=w.x-P.x,dz=w.z-P.z;o.push(+(dx*c-dz*s).toFixed(2),+(w.y-P.y).toFixed(2),+(dx*s+dz*c).toFixed(2))});return o}
 function extraPresence(){const o={ry:+myYaw().toFixed(2),fz:me.fz?1:0,out:me.out?1:0,sv:Math.floor(me.sv||0),tg:me.tg||0,lv:level(),cs:cosIdx(),em:[emId,emSeq]};
@@ -841,45 +841,78 @@ function updFeatures(dt,t){const P=rig.position,el=elapsed();
   paintModeHUD()}
 
 // ---------- first-person arms: camera tracking, emotes, swing ----------
-function updFp(t){const vr=renderer.xr.isPresenting;fp.visible=!vr&&started&&!me.out;if(vr)return;
-  if(cam.on&&cam.tracked){fpA.forEach((p,k)=>{dv.copy(cam.hands[k]).sub(p.position);const L=dv.length()||.01;p.quaternion.setFromUnitVectors(DOWN,dv.normalize());p.scale.set(1,Math.max(.6,Math.min(1.6,L/.85)),1)});return}
+// camera mode draws a jointed arm (shoulder -> elbow -> fist), longer than real life so the elbow shows on screen
+const ARM_S=1.85,CAM_SH=[new THREE.Vector3(-.3,-.35,-.4),new THREE.Vector3(.3,-.35,-.4)];
+const camArm=[0,1].map(k=>{const G=new THREE.Group(),cyl=r=>{const m=new THREE.Mesh(new THREE.CylinderGeometry(1,1,1,12),armMat);m.userData.r=r;return m},ball=r=>new THREE.Mesh(new THREE.SphereGeometry(r,12,10),armMat);
+  const o={G,up:cyl(.085),fo:cyl(.07),sh:ball(.1),el:ball(.09),fi:ball(.14)};G.add(o.up,o.fo,o.sh,o.el,o.fi);G.visible=false;camera.add(G);return o});
+function seg(m,a,b){dv.copy(b).sub(a);const L=dv.length()||.001,r=m.userData.r;m.position.copy(a).addScaledVector(dv,.5);m.scale.set(r,L,r);m.quaternion.setFromUnitVectors(Yv,dv.normalize())}
+function updFp(t){const vr=renderer.xr.isPresenting,show=!vr&&started&&!me.out,camOn=cam.on&&cam.tracked;
+  fp.visible=show&&!camOn;camArm.forEach(a=>a.G.visible=show&&camOn);if(vr||!show)return;
+  if(camOn){camArm.forEach((a,k)=>{a.sh.position.copy(CAM_SH[k]);a.el.position.copy(cam.el[k]);a.fi.position.copy(cam.hands[k]);seg(a.up,CAM_SH[k],cam.el[k]);seg(a.fo,cam.el[k],cam.hands[k])});return}
   fpA.forEach(p=>p.scale.set(1,1,1));
   if(emT>0){const w=Math.sin(t*12);if(emId===1){fpA[0].rotation.set(1.1,0,0);fpA[1].rotation.set(2.7,0,.5+w*.5)}else if(emId===2){fpA[0].rotation.set(1.6,0,-.6-w*.3);fpA[1].rotation.set(1.6,0,.6-w*.3)}
     else if(emId===3){fpA[0].rotation.set(2.5+w*.5,0,-.3);fpA[1].rotation.set(2.5-w*.5,0,.3)}else{fpA[0].rotation.set(2.2,0,-.9);fpA[1].rotation.set(2.2,0,.9)}return}
   const sp=Math.min(1,Math.hypot(vel.x,vel.z)/6),ph=t*11,lift=grounded?0:.5;fpA[0].rotation.set(1.1+Math.sin(ph)*.6*sp-lift,0,0);fpA[1].rotation.set(1.1-Math.sin(ph)*.6*sp-lift,0,0)}
 
 // ---------- camera arms (no headset): MediaPipe pose tracking ----------
-var cam={on:false,loading:false,lm:null,video:null,stream:null,tracked:false,lastT:0,hands:[new THREE.Vector3(-.3,-.45,-.45),new THREE.Vector3(.3,-.45,-.45)],prevY:[0,0],vy:[0,0],swing:0,fwd:0,turn:0,jump:false,jumpCd:0,lost:0};
-const MP_VER='1.2.2';
+// One-euro filter: smooth when you hold still, fast when you move (kills jitter without lag)
+class OneEuro{constructor(mc,b){this.mc=mc;this.b=b;this.x=null;this.dx=new THREE.Vector3()}
+  al(c,dt){const r=2*Math.PI*c*dt;return r/(r+1)}
+  f(v,dt){if(!this.x){this.x=v.clone();return this.x}const d=v.clone().sub(this.x).divideScalar(Math.max(dt,.001));this.dx.lerp(d,this.al(1,dt));this.x.lerp(v,this.al(this.mc+this.b*this.dx.length(),dt));return this.x}
+  reset(){this.x=null;this.dx.set(0,0,0)}}
+const REST_E=[new THREE.Vector3(-.33,-.85,-.05),new THREE.Vector3(.33,-.85,-.05)],REST_H=[new THREE.Vector3(-.35,-1.3,-.15),new THREE.Vector3(.35,-1.3,-.15)];
+var cam={on:false,loading:false,lm:null,video:null,stream:null,tracked:false,lastT:0,lastVT:-1,
+  hands:REST_H.map(v=>v.clone()),el:REST_E.map(v=>v.clone()),tH:REST_H.map(v=>v.clone()),tE:REST_E.map(v=>v.clone()),
+  fH:[new OneEuro(1.4,4),new OneEuro(1.4,4)],fE:[new OneEuro(1.2,3),new OneEuro(1.2,3)],armLost:[0,0],
+  prevH:[null,null],vy:[0,0],spd:[0,0],swing:0,fwd:0,turn:0,jump:false,jumpCd:0,lost:0,neutral:null,calib:[],q:0,fps:0};
+const MP_VER='1.2.2',MP_MODEL=n=>'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_'+n+'/float16/1/pose_landmarker_'+n+'.task';
 async function startCam(){if(cam.loading)return;if(cam.on){stopCam();return}
   if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){addLog('Camera','This browser can’t use the camera.');return}
   cam.loading=true;$('camBox').style.display='block';$('camS').textContent='Starting camera…';
-  try{cam.stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:640},height:{ideal:480}},audio:false});
+  try{cam.stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:960},height:{ideal:540},frameRate:{ideal:30,min:15}},audio:false});
     cam.video=document.createElement('video');cam.video.muted=true;cam.video.playsInline=true;cam.video.srcObject=cam.stream;await cam.video.play();
     $('camS').textContent='Loading body tracking (first time takes a few seconds)…';
     const V=await import('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@'+MP_VER+'/vision_bundle.mjs');
     const fs=await V.FilesetResolver.forVisionTasks('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@'+MP_VER+'/wasm');
-    const opt=d=>({baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task',delegate:d},runningMode:'VIDEO',numPoses:1});
-    try{cam.lm=await V.PoseLandmarker.createFromOptions(fs,opt('GPU'))}catch(e){cam.lm=await V.PoseLandmarker.createFromOptions(fs,opt('CPU'))}
-    cam.on=true;cam.loading=false;$('camS').textContent='Step back so your shoulders and arms are in view';
-    note('📷 Camera arms on! Swing your arms to run, lean to turn, push both hands down fast to jump.',4200);setCamBtns()
+    const opt=(n,d)=>({baseOptions:{modelAssetPath:MP_MODEL(n),delegate:d},runningMode:'VIDEO',numPoses:1,minPoseDetectionConfidence:.5,minPosePresenceConfidence:.5,minTrackingConfidence:.6});
+    // the "full" model is much more accurate than "lite"; fall back if the GPU path isn't available
+    try{cam.lm=await V.PoseLandmarker.createFromOptions(fs,opt('full','GPU'));cam.model='full'}catch(e){try{cam.lm=await V.PoseLandmarker.createFromOptions(fs,opt('full','CPU'));cam.model='full (CPU)'}catch(e2){cam.lm=await V.PoseLandmarker.createFromOptions(fs,opt('lite','CPU'));cam.model='lite'}}
+    cam.on=true;cam.loading=false;cam.neutral=null;cam.calib=[];$('camS').textContent='Step back so your shoulders, elbows and hands are in view';
+    note('📷 Camera arms on! Stand straight for a second. Pump your arms to run, lean to turn, push both hands down fast to jump.',4500);setCamBtns()
   }catch(e){cam.loading=false;stopCam();addLog('Camera','Couldn’t start the camera ('+((e&&e.name)||'error')+'). Allow camera access and try again.')}}
-function stopCam(){cam.on=false;cam.tracked=false;try{cam.stream&&cam.stream.getTracks().forEach(t=>t.stop())}catch(e){}cam.stream=null;try{cam.lm&&cam.lm.close()}catch(e){}cam.lm=null;$('camBox').style.display='none';setCamBtns()}
+function stopCam(){cam.on=false;cam.tracked=false;cam.fwd=0;cam.turn=0;try{cam.stream&&cam.stream.getTracks().forEach(t=>t.stop())}catch(e){}cam.stream=null;try{cam.lm&&cam.lm.close()}catch(e){}cam.lm=null;$('camBox').style.display='none';setCamBtns()}
 function setCamBtns(){const t=cam.on?'📷 Camera arms: ON':'📷 Play with camera arms (no headset)';$('camBtn').textContent=t;$('camBtn2').textContent=cam.on?'📷 On':'📷 Cam'}
-function camTick(){if(!cam.on||!cam.lm||!cam.video||cam.video.readyState<2)return;const now=performance.now();if(now-cam.lastT<33)return;const dtc=Math.min(.2,(now-cam.lastT)/1000)||.033;cam.lastT=now;
+const vis=p=>p&&p.visibility!==undefined?p.visibility:1;
+function camTick(){if(!cam.on||!cam.lm||!cam.video||cam.video.readyState<2)return;
+  // ease the drawn arms toward the latest tracked pose every frame (tracking runs at camera speed, the game at screen speed)
+  for(let k=0;k<2;k++){cam.hands[k].lerp(cam.tH[k],.5);cam.el[k].lerp(cam.tE[k],.5)}
+  const vt=cam.video.currentTime;if(vt===cam.lastVT)return;cam.lastVT=vt;
+  const now=performance.now(),dtc=Math.min(.2,Math.max(.008,(now-cam.lastT)/1000));cam.fps+=(1/dtc-cam.fps)*.1;cam.lastT=now;
   let r;try{r=cam.lm.detectForVideo(cam.video,now)}catch(e){return}
   const w=r&&r.worldLandmarks&&r.worldLandmarks[0],l=r&&r.landmarks&&r.landmarks[0];
-  if(!w||!l||(l[11].visibility||1)<.5||(l[12].visibility||1)<.5){cam.lost+=dtc;if(cam.lost>.4){cam.tracked=false;cam.fwd=0;cam.turn=0}drawCam(l);$('camS').textContent='Can’t see you. Step back so your shoulders are in view';return}
-  cam.lost=0;cam.tracked=true;$('camS').textContent='Tracking ✔  swing = run · lean = turn · push down = jump';
-  for(let k=0;k<2;k++){const S=w[11+k],W=w[15+k],vis=(l[15+k].visibility||1)>.35;
-    const tg=vis?new THREE.Vector3((k?.22:-.22)-(W.x-S.x)*1.25,-.32-(W.y-S.y)*1.25,-.12+(W.z-S.z)*1.25):new THREE.Vector3(k?.3:-.3,-.75,-.25);
-    const vy=(tg.y-cam.prevY[k])/dtc;cam.prevY[k]=tg.y;cam.vy[k]+=(vy-cam.vy[k])*.5;cam.hands[k].lerp(tg,.55)}
-  cam.swing+=((Math.abs(cam.vy[0])+Math.abs(cam.vy[1]))-cam.swing)*.25;cam.fwd=Math.max(0,Math.min(1,(cam.swing-.7)*.7));
-  const sw=Math.abs(l[11].x-l[12].x)||.2,mid=(l[11].x+l[12].x)/2,lean=(mid-l[0].x)/sw;cam.turn=Math.abs(lean)>.18?Math.max(-1,Math.min(1,(lean-Math.sign(lean)*.18)*2.2)):0;
-  cam.jumpCd-=dtc;if(cam.jumpCd<=0&&cam.vy[0]<-2&&cam.vy[1]<-2){cam.jump=true;cam.jumpCd=.6}
+  if(!w||!l||vis(l[11])<.5||vis(l[12])<.5){cam.lost+=dtc;if(cam.lost>.5){cam.tracked=false;cam.fwd=0;cam.turn=0;cam.swing=0}if(cam.lost>2){cam.neutral=null;cam.calib=[]}
+    drawCam(l);$('camS').textContent='Can’t see you. Step back so your shoulders are in view';return}
+  cam.lost=0;cam.tracked=true;
+  let q=0;
+  for(let k=0;k<2;k++){const S=w[11+k],E=w[13+k],W=w[15+k],ve=vis(l[13+k]),vw=vis(l[15+k]);q+=Math.min(ve,vw);
+    const map=P=>new THREE.Vector3(CAM_SH[k].x-(P.x-S.x)*ARM_S*.85,CAM_SH[k].y-(P.y-S.y)*ARM_S,CAM_SH[k].z+(P.z-S.z)*ARM_S*.8);
+    if(ve>.3&&vw>.3){cam.armLost[k]=0;const e=map(E),wr=map(W),fist=wr.clone().addScaledVector(wr.clone().sub(e),.22);
+      cam.tE[k].copy(cam.fE[k].f(e,dtc));cam.tH[k].copy(cam.fH[k].f(fist,dtc))}
+    else{cam.armLost[k]+=dtc;if(cam.armLost[k]>.8){cam.tE[k].lerp(REST_E[k],.2);cam.tH[k].lerp(REST_H[k],.2);cam.fE[k].reset();cam.fH[k].reset()}}
+    const h=cam.tH[k];if(cam.prevH[k]){const v=h.clone().sub(cam.prevH[k]).divideScalar(dtc);cam.vy[k]+=(v.y-cam.vy[k])*.5;cam.spd[k]+=(v.length()-cam.spd[k])*.4}cam.prevH[k]=h.clone()}
+  cam.q=q/2;
+  // run: pumping arms (hands moving in opposite directions) counts fully, both moving together counts less
+  const opp=cam.vy[0]*cam.vy[1]<0?1:.35,sw=(cam.spd[0]+cam.spd[1])/2*opp;cam.swing+=(sw-cam.swing)*.3;cam.fwd=Math.max(0,Math.min(1,(cam.swing-.9)*.55));
+  // turn: lean sideways (shoulder tilt + head offset), measured against your own standing pose
+  const sw2=Math.abs(l[11].x-l[12].x)||.2,tilt=(l[12].y-l[11].y)/sw2,lean=((l[11].x+l[12].x)/2-l[0].x)/sw2,raw=tilt+lean*.5;
+  if(!cam.neutral){cam.calib.push(raw);if(cam.calib.length>=20){cam.neutral=cam.calib.reduce((a,b)=>a+b,0)/cam.calib.length;toast('📷 Calibrated! Lean to turn',1500)}}
+  const tv=cam.neutral==null?0:raw-cam.neutral,dz=.14;cam.turn=Math.abs(tv)>dz?Math.max(-1,Math.min(1,(tv-Math.sign(tv)*dz)*2.4)):0;
+  cam.jumpCd-=dtc;if(cam.jumpCd<=0&&cam.vy[0]<-2.6&&cam.vy[1]<-2.6){cam.jump=true;cam.jumpCd=.6}
+  $('camS').textContent=(cam.neutral==null?'Hold still: calibrating…':'Tracking '+(cam.q>.7?'✔ great':cam.q>.45?'✔ ok':'⚠ weak: show your elbows and hands'))+' · '+Math.round(cam.fps)+' fps · '+cam.model;
   drawCam(l)}
 function drawCam(l){const c=$('camC'),x=c.getContext('2d');x.save();x.translate(c.width,0);x.scale(-1,1);if(cam.video)x.drawImage(cam.video,0,0,c.width,c.height);
-  if(l){x.strokeStyle='#7cff4f';x.lineWidth=3;x.fillStyle='#ffd23f';const P=i=>[l[i].x*c.width,l[i].y*c.height];[[11,12],[11,13],[13,15],[12,14],[14,16],[11,23],[12,24]].forEach(([a,b])=>{const A=P(a),B=P(b);x.beginPath();x.moveTo(A[0],A[1]);x.lineTo(B[0],B[1]);x.stroke()});[0,15,16].forEach(i=>{const A=P(i);x.beginPath();x.arc(A[0],A[1],4,0,7);x.fill()})}x.restore()}
+  if(l){x.lineWidth=3;x.lineCap='round';const P=i=>[l[i].x*c.width,l[i].y*c.height];[[11,12,'#7cff4f'],[11,13,'#ffd23f'],[13,15,'#ff8a3d'],[12,14,'#ffd23f'],[14,16,'#ff8a3d'],[11,23,'#7cff4f'],[12,24,'#7cff4f']].forEach(([a,b,col])=>{if(vis(l[a])<.3||vis(l[b])<.3)return;const A=P(a),B=P(b);x.strokeStyle=col;x.beginPath();x.moveTo(A[0],A[1]);x.lineTo(B[0],B[1]);x.stroke()});
+    [0,13,14,15,16].forEach(i=>{if(vis(l[i])<.3)return;const A=P(i);x.fillStyle=i===13||i===14?'#ffd23f':'#fff';x.beginPath();x.arc(A[0],A[1],i===13||i===14?5:4,0,7);x.fill()})}x.restore()}
 
 // ---------- Style & challenges panel ----------
 var previewG=null,prevR=null,prevS=null,prevC=null,styleTab='fur';
