@@ -290,14 +290,14 @@ const UPPER=lathe([[0,0],[.065,.01],[.094,.07],[.108,.3],[.11,.48],[.098,.72],[.
 const FORE=lathe([[0,0],[.06,.01],[.095,.08],[.105,.25],[.092,.5],[.07,.8],[.055,.95],[.04,.995],[0,1]]);
 const FING=[{x:.05,y:.03,len:[.042,.034,.028],r:.017,thumb:true},{x:.032,y:.106,len:[.05,.032,.026],r:.0145},{x:.011,y:.112,len:[.055,.035,.028],r:.015},{x:-.011,y:.108,len:[.051,.033,.026],r:.0145},{x:-.032,y:.099,len:[.04,.027,.022],r:.0125}];
 // sgn: +1 right hand, -1 left. Hand frame: +y toward the fingers, +x toward the thumb, palm faces sgn*+z
-function makeHand(sgn){const H=new THREE.Group();
-  const palm=new THREE.Mesh(new THREE.SphereGeometry(1,16,12),skinMat);palm.scale.set(.05,.064,.024);palm.position.y=.056;H.add(palm);
-  const back=new THREE.Mesh(new THREE.SphereGeometry(1,14,10),armMat);back.scale.set(.049,.058,.02);back.position.set(0,.045,-.011*sgn);H.add(back);
-  const wrist=new THREE.Mesh(new THREE.SphereGeometry(1,12,10),armMat);wrist.scale.set(.045,.03,.035);H.add(wrist);
+function makeHand(sgn,fur,skin){fur=fur||armMat;skin=skin||skinMat;const H=new THREE.Group();
+  const palm=new THREE.Mesh(new THREE.SphereGeometry(1,16,12),skin);palm.scale.set(.05,.064,.024);palm.position.y=.056;H.add(palm);
+  const back=new THREE.Mesh(new THREE.SphereGeometry(1,14,10),fur);back.scale.set(.049,.058,.02);back.position.set(0,.045,-.011*sgn);H.add(back);
+  const wrist=new THREE.Mesh(new THREE.SphereGeometry(1,12,10),fur);wrist.scale.set(.045,.03,.035);H.add(wrist);
   const f=FING.map(d=>{const base=new THREE.Group();base.position.set(d.x,d.y,d.thumb?.012*sgn:0);if(d.thumb)base.rotation.set(.45*sgn,0,-.85);H.add(base);
     const js=[];let par=base;d.len.forEach((L,j)=>{const g=new THREE.Group();if(j)g.position.y=d.len[j-1];par.add(g);const r=d.r*(1-j*.13);
-      const s=new THREE.Mesh(new THREE.CylinderGeometry(r*.9,r,L,8),skinMat);s.position.y=L/2;g.add(s);g.add(new THREE.Mesh(new THREE.SphereGeometry(r*1.04,8,6),skinMat));
-      if(j===2){const tip=new THREE.Mesh(new THREE.SphereGeometry(r*.9,8,6),skinMat);tip.position.y=L;g.add(tip);const nail=new THREE.Mesh(new THREE.SphereGeometry(1,6,4),new THREE.MeshLambertMaterial({color:0x6b5a50}));nail.scale.set(r*.7,r*.9,r*.25);nail.position.set(0,L*.8,-r*.75*sgn);g.add(nail)}
+      const s=new THREE.Mesh(new THREE.CylinderGeometry(r*.9,r,L,8),skin);s.position.y=L/2;g.add(s);g.add(new THREE.Mesh(new THREE.SphereGeometry(r*1.04,8,6),skin));
+      if(j===2){const tip=new THREE.Mesh(new THREE.SphereGeometry(r*.9,8,6),skin);tip.position.y=L;g.add(tip);const nail=new THREE.Mesh(new THREE.SphereGeometry(1,6,4),new THREE.MeshLambertMaterial({color:0x6b5a50}));nail.scale.set(r*.7,r*.9,r*.25);nail.position.set(0,L*.8,-r*.75*sgn);g.add(nail)}
       js.push(g);par=g});return js});
   return {H,f,sgn}}
 // curls[i][j]: finger i (thumb, index, middle, ring, pinky), joint j (0 = knuckle), radians of bend toward the palm
@@ -360,7 +360,7 @@ function moveDesk(dt){
   const camOn=cam.on&&cam.tracked;if(camOn){cam.turnS+=(cam.turn-cam.turnS)*Math.min(1,dt*7);yaw-=cam.turnS*2.4*dt}const lock=stuckMe();
   let f=lock?0:Math.max(-1,Math.min(1,(camOn?cam.fwd:0)+(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0)-joy.y));let r=Math.max(-1,Math.min(1,(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0)+joy.x));if(lock)r=0;const sn=Math.sin(yaw),cs=Math.cos(yaw);
   const boost=performance.now()-lastWJ<1400?1+wallChain*.12:1;if(boost===1)wallChain=0;const tx=(-sn*f+cs*r)*10*boost,tz=(-cs*f-sn*r)*10*boost,kk=grounded?(TH.grip>=1?1:Math.min(1,dt*TH.grip*14)):Math.min(1,dt*3);vel.x+=(tx-vel.x)*kk;vel.z+=(tz-vel.z)*kk;
-  wallHit-=dt;const jmp=(keys.Space||(camOn&&cam.jump))&&!lock;cam.jump=false;if(jmp&&(grounded||wallHit>0)){if(grounded){vel.y=14;sfx('jump')}else{const now=performance.now();wallChain=now-lastWJ<1400?Math.min(4,wallChain+1):0;lastWJ=now;const bs=16*(1+wallChain*.12);vel.x=wallNx*bs;vel.z=wallNz*bs;vel.y=18;sfx('walljump');stat('wallj');daily('walljump',1);if(wallChain>=2)toast('🔥 Wall-jump chain x'+(wallChain+1),900)}grounded=false;wallHit=0}
+  wallHit-=dt;const cj=camOn&&performance.now()-(cam.jumpT||0)<300,jmp=(keys.Space||cj)&&!lock;if(jmp&&(grounded||wallHit>0)){if(cj)cam.jumpT=0;if(grounded){vel.y=14;sfx('jump')}else{const now=performance.now();wallChain=now-lastWJ<1400?Math.min(4,wallChain+1):0;lastWJ=now;const bs=16*(1+wallChain*.12);vel.x=wallNx*bs;vel.z=wallNz*bs;vel.y=18;sfx('walljump');stat('wallj');daily('walljump',1);if(wallChain>=2)toast('🔥 Wall-jump chain x'+(wallChain+1),900)}grounded=false;wallHit=0}
   vel.y-=TH.g*dt;rig.position.addScaledVector(vel,dt);rig.rotation.y=yaw;camera.rotation.x=pitch}
 function moveVR(dt){
   const d=new THREE.Vector3();let n=0;if(stuckMe()){hands.forEach(h=>{h.prev.copy(h.c.position);h.has=true});vel.x=vel.z=0;vel.y-=TH.g*dt;rig.position.y+=vel.y*dt;return}
@@ -631,24 +631,53 @@ function myHandsWorld(){if(renderer.xr.isPresenting){const o=hands.map(h=>h.c.ge
   if(cam.on&&cam.tracked){camera.updateMatrixWorld();return cam.hands.map((v,k)=>camera.localToWorld(v.clone().sub(CAM_SH[k]).multiplyScalar(1.3/ARM_S).add(CAM_SH[k])))}return null}
 function myArmsLocal(){const hw=myHandsWorld();if(!hw)return null;const a=myYaw(),c=Math.cos(a),s=Math.sin(a),P=rig.position,o=[];
   hw.forEach(w=>{const dx=w.x-P.x,dz=w.z-P.z;o.push(+(dx*c-dz*s).toFixed(2),+(w.y-P.y).toFixed(2),+(dx*s+dz*c).toFixed(2))});return o}
+function ik(S,W,k){const s0=new THREE.Vector3(...S),w0=new THREE.Vector3(...W),d=w0.clone().sub(s0),L=.34,dl=d.length(),m=s0.clone().add(w0).multiplyScalar(.5);if(dl>=2*L-.01)return m.toArray();
+  const h=Math.sqrt(L*L-(dl/2)*(dl/2)),b=new THREE.Vector3(k?-.5:.5,-1,-.3),dn=d.clone().normalize();b.addScaledVector(dn,-b.dot(dn)).normalize();return m.addScaledVector(b,h).toArray()}
+// shoulder/elbow/wrist per arm + hand rotation + 15 finger bends per hand, in a body frame (facing +z), from VR or the camera
+function myArmPose(){const a=myYaw(),c=Math.cos(a),s=Math.sin(a),P=rig.position,bl=w=>{const dx=w.x-P.x,dz=w.z-P.z;return [dx*c-dz*s,w.y-P.y,dx*s+dz*c]};
+  const qy=new THREE.Quaternion().setFromAxisAngle(Yv,-a),ap=[],hq=[],fc=[],V3=()=>new THREE.Vector3();
+  if(renderer.xr.isPresenting){const ord=[hands.find(h=>h.hand==='left')||hands[0],hands.find(h=>h.hand==='right')||hands[1]],head=bl(camera.getWorldPosition(V3()));
+    ord.forEach((h,k)=>{const W=bl(h.c.getWorldPosition(V3())),S=[head[0]+(k?-.2:.2),head[1]-.25,head[2]];ap.push(...S,...ik(S,W,k),...W);
+      const q=h.c.getWorldQuaternion(new THREE.Quaternion());if(h.hm)q.multiply(h.hm.H.quaternion);q.premultiply(qy);hq.push(q.x,q.y,q.z,q.w);fc.push(...(h.curl||RELAX).flat())})}
+  else if(cam.on&&cam.tracked){camera.updateMatrixWorld();const cq=camera.getWorldQuaternion(new THREE.Quaternion());
+    for(let k=0;k<2;k++){ap.push(...bl(camera.localToWorld(CAM_SH[k].clone())),...bl(camera.localToWorld(cam.el[k].clone())),...bl(camera.localToWorld(cam.hands[k].clone())));
+      const q=cq.clone().multiply(cam.hq[k]).premultiply(qy);hq.push(q.x,q.y,q.z,q.w);fc.push(...cam.curl[k].flat())}}
+  else return null;
+  return {ap:ap.map(n=>+n.toFixed(2)),hq:hq.map(n=>+n.toFixed(2)),fc:fc.map(n=>+Math.max(0,Math.min(2,n)).toFixed(1))}}
 function extraPresence(){const o={ry:+myYaw().toFixed(2),fz:me.fz?1:0,out:me.out?1:0,sv:Math.floor(me.sv||0),tg:me.tg||0,lv:level(),cs:cosIdx(),em:[emId,emSeq]};
-  const a=myArmsLocal();if(a)o.ar=a;if(amHost)o.h=effHost();if(MODE==='match'&&leaderUid()===myUid)o.sc=[teamScore.red,teamScore.blue];return o}
+  const a=myArmsLocal();if(a)o.ar=a;const ah=myArmPose();if(ah){o.ap=ah.ap;o.hq=ah.hq;o.fc=ah.fc}if(amHost)o.h=effHost();if(MODE==='match'&&leaderUid()===myUid)o.sc=[teamScore.red,teamScore.blue];return o}
 function syncExtra(g,pr){
   const nowIt=!!pr.it,nowFz=!!pr.fz,dme=Math.hypot(g.position.x-rig.position.x,g.position.z-rig.position.z);
   if(me.it&&dme<3.5&&((MODE!=='freeze'&&!g.it&&nowIt)||(MODE==='freeze'&&!g.fz&&nowFz))){me.tg=(me.tg||0)+1;gainXP(10,'Tag!');stat('tags');daily('tags',1);sfx('tag')}
   if(nowFz!==!!g.fz)setFrozen(g,nowFz);const o=!!pr.out;if(o!==!!g.out)setOut(g,o);
   g.sv=+pr.sv||0;g.tg=+pr.tg||0;if(typeof pr.ry==='number')g.ry=pr.ry;
   g.arm=Array.isArray(pr.ar)&&pr.ar.length===6&&pr.ar.every(v=>Number.isFinite(v)&&Math.abs(v)<4)?pr.ar:null;
+  const okA=(v,n,m)=>Array.isArray(v)&&v.length===n&&v.every(x=>Number.isFinite(x)&&Math.abs(x)<=m);
+  g.ap=okA(pr.ap,18,4)?pr.ap:null;g.hq=g.ap&&okA(pr.hq,8,1.5)?pr.hq:null;g.fc=g.ap&&okA(pr.fc,30,2)?pr.fc:null;
   if(Array.isArray(pr.cs))dress(g,pr.cs);
   if(Array.isArray(pr.em)){if(g.emSeq!==undefined&&pr.em[1]!==g.emSeq&&pr.em[0])playEmote(g,pr.em[0]|0);g.emSeq=pr.em[1]}
   g.host=!!(pr.h&&typeof pr.h==='object');g.h=g.host?pr.h:null;
   if(Array.isArray(pr.sc)&&g.uid===leaderUid()){teamScore.red=pr.sc[0]|0;teamScore.blue=pr.sc[1]|0}}
+// friends' real arms: upper arm, forearm and a five-finger hand, rebuilt at gorilla size from their shoulder/elbow/wrist directions
+function remoteRig(g){if(g.rig)return g.rig;const fur=g.userData.fur,skin=new THREE.MeshLambertMaterial({color:0x3a2f29}),ball=r=>new THREE.Mesh(new THREE.SphereGeometry(r,12,8),fur);
+  g.rig=[0,1].map(k=>{const o={up:new THREE.Mesh(UPPER,fur),fo:new THREE.Mesh(FORE,fur),sh:ball(.14),el:ball(.095),h:makeHand(k?1:-1,fur,skin),q:new THREE.Quaternion(),c:RELAX.map(r=>r.slice())};
+    o.h.H.scale.setScalar(1.55);[o.up,o.fo,o.sh,o.el,o.h.H].forEach(m=>g.add(m));return o});g.apS=null;return g.rig}
+function showRig(g,on){if(!g.rig||g.rigOn===on)return;g.rigOn=on;g.rig.forEach(a=>[a.up,a.fo,a.sh,a.el,a.h.H].forEach(m=>m.visible=on));g.userData.l.visible=g.userData.r.visible=!on;if(!on)g.apS=null}
+const _q=new THREE.Quaternion();
+function poseRig(g,dt){const R=remoteRig(g);showRig(g,true);const k1=Math.min(1,dt*16);if(!g.apS)g.apS=g.ap.slice();else for(let i=0;i<18;i++)g.apS[i]+=(g.ap[i]-g.apS[i])*k1;
+  const A=g.apS,v=i=>new THREE.Vector3(A[i],A[i+1],A[i+2]);
+  for(let k=0;k<2;k++){const o=k*9,S=v(o),E=v(o+3),W=v(o+6),a=R[k],Sg=(k?g.userData.l:g.userData.r).position.clone();
+    const du=E.sub(S),df=W.sub(v(o+3));if(du.lengthSq()<1e-6)du.set(0,-1,0);if(df.lengthSq()<1e-6)df.copy(du);du.normalize();df.normalize();
+    const Eg=Sg.clone().addScaledVector(du,.55),Wg=Eg.clone().addScaledVector(df,.5);a.sh.position.copy(Sg);a.el.position.copy(Eg);seg(a.up,Sg,Eg);seg(a.fo,Eg,Wg);a.h.H.position.copy(Wg);
+    if(g.hq){_q.set(g.hq[k*4],g.hq[k*4+1],g.hq[k*4+2],g.hq[k*4+3]).normalize();a.q.slerp(_q,k1)}a.h.H.quaternion.copy(a.q);
+    if(g.fc)for(let i=0;i<5;i++)for(let j=0;j<3;j++)a.c[i][j]+=(g.fc[k*15+i*3+j]-a.c[i][j])*k1;setCurl(a.h,a.c)}}
 function friendExtra(g,dt,t){
   if(typeof g.ry==='number'){let d=g.ry-g.rotation.y;d=Math.atan2(Math.sin(d),Math.cos(d));g.rotation.y+=d*Math.min(1,dt*10)}
   g.handsW=null;
+  if(g.ap&&!g.out)poseRig(g,dt);else showRig(g,false);
   if(g.arm&&!g.out){g.updateMatrixWorld();const a=g.ry||g.rotation.y,c=Math.cos(a),s=Math.sin(a),hw=[];
     for(let k=0;k<2;k++){const lx=g.arm[k*3],ly=g.arm[k*3+1],lz=g.arm[k*3+2],w=new THREE.Vector3(g.position.x+lx*c+lz*s,g.position.y+ly,g.position.z-lx*s+lz*c);hw.push(w);
-      const piv=k?g.userData.l:g.userData.r,loc=tmp.set(lx-(k?-.2:.2),ly-1.35,lz);if(loc.lengthSq()>.0025)piv.quaternion.setFromUnitVectors(DOWN,loc.normalize())}
+      if(g.ap)continue;const piv=k?g.userData.l:g.userData.r,loc=tmp.set(lx-(k?-.2:.2),ly-1.35,lz);if(loc.lengthSq()>.0025)piv.quaternion.setFromUnitVectors(DOWN,loc.normalize())}
     g.handsW=hw}
   else if(g.emT>0)animEmote(g,t);
   g.emT=(g.emT||0)-dt;
@@ -898,7 +927,7 @@ var cam={on:false,loading:false,lm:null,hl:null,video:null,stream:null,tracked:f
   hands:REST_H.map(v=>v.clone()),el:REST_E.map(v=>v.clone()),tH:REST_H.map(v=>v.clone()),tE:REST_E.map(v=>v.clone()),
   fH:[new OneEuro(1.4,4),new OneEuro(1.4,4)],fE:[new OneEuro(1.2,3),new OneEuro(1.2,3)],armLost:[0,0],
   hq:[new THREE.Quaternion(),new THREE.Quaternion()],hqT:[new THREE.Quaternion(),new THREE.Quaternion()],curl:[RELAX.map(r=>r.slice()),RELAX.map(r=>r.slice())],curlT:[RELAX,RELAX],handSeen:[0,0],fingers:0,
-  prevH:[null,null],vy:[0,0],spd:[0,0],swing:0,fwd:0,turn:0,turnS:0,jump:false,jumpCd:0,lost:0,neutral:null,calib:[],q:0,fps:0,n:0};
+  prevH:[null,null],pumpE:0,bobE:0,bodyV:0,jumpT:0,pD:null,pM:null,vy:[0,0],spd:[0,0],swing:0,fwd:0,turn:0,turnS:0,jump:false,jumpCd:0,lost:0,neutral:null,calib:[],q:0,fps:0,n:0};
 const MP_VER='1.2.2',MP_MODEL=n=>'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_'+n+'/float16/1/pose_landmarker_'+n+'.task',
   HAND_MODEL='https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task';
 async function startCam(){if(cam.loading)return;if(cam.on){stopCam();return}
@@ -939,7 +968,7 @@ function camTick(){if(!cam.on||!cam.lm||!cam.video||cam.video.readyState<2)retur
   const dtc=Math.min(.2,Math.max(.008,(now-cam.lastT)/1000));cam.fps+=(1/dtc-cam.fps)*.1;cam.lastT=now;cam.n++;
   let r;try{r=cam.lm.detectForVideo(cam.video,now)}catch(e){return}
   const w=r&&r.worldLandmarks&&r.worldLandmarks[0],l=r&&r.landmarks&&r.landmarks[0];
-  if(!w||!l||vis(l[11])<.5||vis(l[12])<.5){cam.lost+=dtc;if(cam.lost>.5){cam.tracked=false;cam.fwd=0;cam.turn=0;cam.swing=0}if(cam.lost>2){cam.neutral=null;cam.calib=[]}
+  if(!w||!l||vis(l[11])<.5||vis(l[12])<.5){cam.lost+=dtc;if(cam.lost>.5){cam.tracked=false;cam.fwd=0;cam.turn=0;cam.swing=0;cam.pD=null;cam.pM=null;cam.bodyV=0}if(cam.lost>2){cam.neutral=null;cam.calib=[]}
     drawCam(l,null);$('camS').textContent='Can’t see you. Step back so your shoulders are in view';return}
   cam.lost=0;cam.tracked=true;
   let q=0;
@@ -953,8 +982,16 @@ function camTick(){if(!cam.on||!cam.lm||!cam.video||cam.video.readyState<2)retur
   let hr=null;if(cam.hl&&(cam.fps>22||cam.n%2===0)){try{hr=cam.hl.detectForVideo(cam.video,now)}catch(e){hr=null}}
   if(hr&&hr.landmarks){const used=[false,false];hr.landmarks.forEach((hl,hi)=>{let bk=-1,bd=.18;for(let k=0;k<2;k++){if(used[k])continue;const d=Math.hypot(hl[0].x-l[15+k].x,hl[0].y-l[15+k].y);if(d<bd){bd=d;bk=k}}
     if(bk>=0&&hr.worldLandmarks&&hr.worldLandmarks[hi]){used[bk]=true;cam.handSeen[bk]=now;readHand(bk,hr.worldLandmarks[hi])}});cam.fingers=used.filter(Boolean).length}
-  // run: pumping arms (hands moving in opposite directions) counts fully, both moving together counts less
-  const opp=cam.vy[0]*cam.vy[1]<0?1:.35,sw=(cam.spd[0]+cam.spd[1])/2*opp;cam.swing+=(sw-cam.swing)*.3;cam.fwd=Math.max(0,Math.min(1,(cam.swing-.9)*.55));
+  // run: anti-phase arm pumping (hands AND elbows moving opposite ways, so raising both arms doesn't count) or running in place (body bob)
+  const dH=cam.tH[0].y-cam.tH[1].y,dE=cam.tE[0].y-cam.tE[1].y;
+  if(cam.pD){const vH=(dH-cam.pD[0])/dtc,vE=(dE-cam.pD[1])/dtc;cam.pumpE+=(Math.abs(vH)+.6*Math.abs(vE)-cam.pumpE)*.25}cam.pD=[dH,dE];
+  const swN=Math.abs(l[11].x-l[12].x)||.2,mY=(l[11].y+l[12].y)/2,mpu=.36/swN; // metres per image unit, from your shoulder width
+  if(cam.pM!=null){const bv=-(mY-cam.pM)/dtc*mpu;cam.bodyV+=(bv-cam.bodyV)*.5;cam.bobE+=(Math.abs(cam.bodyV)-cam.bobE)*.2}cam.pM=mY;
+  const ramp=(v,a,b)=>Math.max(0,Math.min(1,(v-a)/(b-a))),runT=Math.max(ramp(cam.pumpE,1.6,5.5),ramp(cam.bobE,.22,.6)*.9);
+  cam.fwd=runT>cam.fwd?cam.fwd+(runT-cam.fwd)*.5:Math.max(runT,cam.fwd-dtc*1.8); // quick to start, keeps going through the top of each swing
+  // jump: a real hop (shoulders shoot up) or both hands pushed down fast together; remembered briefly so it isn't missed mid-air
+  cam.jumpCd-=dtc;const push=cam.vy[0]<-2.4&&cam.vy[1]<-2.4&&Math.abs(cam.vy[0]-cam.vy[1])<3;
+  if(cam.jumpCd<=0&&(cam.bodyV>1||push)){cam.jumpT=performance.now();cam.jumpCd=.45}
   // turn: twist your shoulders (or lean sideways), measured against how you stood when tracking started
   const twist=Math.atan2(w[11].z-w[12].z,w[11].x-w[12].x),sw2=Math.abs(l[11].x-l[12].x)||.2,tilt=(l[12].y-l[11].y)/sw2;
   cam.twF=cam.twF==null?twist:cam.twF+(twist-cam.twF)*.35;cam.tiF=cam.tiF==null?tilt:cam.tiF+(tilt-cam.tiF)*.35;
@@ -965,9 +1002,8 @@ function camTick(){if(!cam.on||!cam.lm||!cam.video||cam.video.readyState<2)retur
     // slowly re-centre while you stand square, so drift never makes you spin
     if(cam.turn===0&&cam.fwd<.2){cam.neutral[0]+=(cam.twF-cam.neutral[0])*.01;cam.neutral[1]+=(cam.tiF-cam.neutral[1])*.01}}
   else cam.turn=0;
-  cam.jumpCd-=dtc;if(cam.jumpCd<=0&&cam.vy[0]<-2.6&&cam.vy[1]<-2.6){cam.jump=true;cam.jumpCd=.6}
   const arrow=cam.turn<-.05?'⟲ turning left':cam.turn>.05?'turning right ⟳':'';
-  $('camS').textContent=(cam.neutral==null?'Hold still: calibrating…':'Tracking '+(cam.q>.7?'✔ great':cam.q>.45?'✔ ok':'⚠ weak: show elbows + hands'))+(cam.hl?' · ✋ '+cam.fingers+'/2':'')+' · '+Math.round(cam.fps)+' fps'+(arrow?' · '+arrow:'');
+  $('camS').textContent=(cam.neutral==null?'Hold still: calibrating…':'Tracking '+(cam.q>.7?'✔ great':cam.q>.45?'✔ ok':'⚠ weak: show elbows + hands'))+(cam.hl?' · ✋ '+cam.fingers+'/2':'')+' · '+Math.round(cam.fps)+' fps · 🏃 '+Math.round(cam.fwd*100)+'%'+(now-cam.jumpT<400?' · ⤴ JUMP':'')+(arrow?' · '+arrow:'');
   drawCam(l,hr)}
 function drawCam(l,hr){const c=$('camC'),x=c.getContext('2d');x.save();x.translate(c.width,0);x.scale(-1,1);if(cam.video)x.drawImage(cam.video,0,0,c.width,c.height);
   if(l){x.lineWidth=3;x.lineCap='round';const P=i=>[l[i].x*c.width,l[i].y*c.height];[[11,12,'#7cff4f'],[11,13,'#ffd23f'],[13,15,'#ff8a3d'],[12,14,'#ffd23f'],[14,16,'#ff8a3d'],[11,23,'#7cff4f'],[12,24,'#7cff4f']].forEach(([a,b,col])=>{if(vis(l[a])<.3||vis(l[b])<.3)return;const A=P(a),B=P(b);x.strokeStyle=col;x.beginPath();x.moveTo(A[0],A[1]);x.lineTo(B[0],B[1]);x.stroke()});
