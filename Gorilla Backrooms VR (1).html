@@ -55,7 +55,7 @@ html,body,canvas{touch-action:none;-webkit-user-select:none;user-select:none}
 #camC{width:200px;height:150px;border-radius:6px;background:#000}#camS{font-size:12px;margin-top:4px;line-height:1.3}
 #styleBtn2{position:fixed;top:calc(150px + env(safe-area-inset-top,0px));right:calc(12px + env(safe-area-inset-right,0px));display:none;margin:0;padding:8px 14px;z-index:4}
 #camBtn2{position:fixed;top:calc(196px + env(safe-area-inset-top,0px));right:calc(12px + env(safe-area-inset-right,0px));display:none;margin:0;padding:8px 14px;z-index:4}
-#camBtn,#styleBtn{order:-1}#camBtn{background:#7cff4f}
+#camBtn,#styleBtn,#handBtn{order:-1}#camBtn{background:#7cff4f}
 #style{position:fixed;inset:0;display:none;align-items:flex-start;justify-content:center;background:rgba(5,15,9,.72);z-index:8;overflow-y:auto;padding:16px;box-sizing:border-box;touch-action:pan-y}
 #style .box{background:#0f2418;border:1px solid rgba(255,255,255,.15);border-radius:16px;padding:16px;width:min(520px,100%);margin:auto;box-sizing:border-box}
 #style h2{margin:0;font-size:20px;color:var(--accent)}#style h3{font-size:14px;margin:14px 0 6px;opacity:.85}
@@ -73,9 +73,9 @@ html,body,canvas{touch-action:none;-webkit-user-select:none;user-select:none}
 <h1>🦍 Gorilla Backrooms</h1>
 <p>Friendly tag in a big maze. One gorilla starts as lava (red). Touch someone to pass it on. The red tagger can’t go through walls and always takes the shortest way around, so use corners, crates and ledges to lose it. Bounce off walls to fly across rooms. Some walls have windows up high: jump up the ledges and wall-jump through to the next room. Every room also has a doorway. The round ends when everyone’s lava or time runs out.</p>
 <p><b>VR:</b> Push your hands against the carpet, walls and crates and swing your arms like a gorilla to run, climb and leap.</p>
-<p><b>Camera arms (no headset):</b> tap the 📷 button and stand back so the webcam sees your shoulders and arms. Your gorilla arms copy your real arms. Pump your arms or run in place to run, turn your shoulders (or lean) left or right to turn, and hop (or push both hands down fast) to jump. Your on-screen arms are extra long so you can see your elbows bend, and all five fingers on each hand copy your real fingers. In VR, the trigger and grip curl your gorilla fingers. In VR and camera mode, other players see your real arm moves.</p><p><b>Desktop:</b> W A S D or arrow keys to move, mouse to look (click and drag), Space to jump.</p><p><b>Phone:</b> left stick to move, drag anywhere else to look, tap JUMP (tap it again against a wall to wall-jump). Landscape works best.</p><p><b>Talk:</b> press Enter (or tap Talk) and type. The gorillas answer you, and friends see what you say. The mic turns on when you press Play (tap the mic button or press V to turn it off). What you say is turned into text that friends in the room see and hear, and nearby gorillas answer. Try saying “follow me” or “dance”.</p>
+<p><b>Camera arms (no headset):</b> tap the 📷 button and stand back so the webcam sees your shoulders and arms. Your gorilla arms copy your real arms. Pump your arms or run in place to run, turn your shoulders (or lean) left or right to turn, and hop (or push both hands down fast) to jump. Your on-screen arms are extra long so you can see your elbows bend, and all five fingers on each hand copy your real fingers. In VR, the trigger and grip curl your gorilla fingers. In VR and camera mode, other players see your real arm moves.</p><p><b>Desktop:</b> W A S D or arrow keys to move, mouse to look (click and drag), Space to jump.</p><p><b>Phone hand mode:</b> tap ✋ and hold your hands behind the phone (prop it up, or hold it in one hand and use the other). The back camera watches your hands but nothing is shown on screen. Your gorilla hands copy yours. Make a fist or pump your hands to run, move your hands to the left or right to turn, and flick your hand up to jump.</p><p><b>Phone:</b> left stick to move, drag anywhere else to look, tap JUMP (tap it again against a wall to wall-jump). Landscape works best.</p><p><b>Talk:</b> press Enter (or tap Talk) and type. The gorillas answer you, and friends see what you say. The mic turns on when you press Play (tap the mic button or press V to turn it off). What you say is turned into text that friends in the room see and hear, and nearby gorillas answer. Try saying “follow me” or “dance”.</p>
 <p style="font-size:13px" id="inviteTxt">Play with friends: invite them from the Share menu and have them open this page. Everyone shows up as a gorilla, and the bots stay.</p><input id="nm" maxlength="14" placeholder="Your name" style="font:inherit;padding:8px 12px;border-radius:8px;border:0;margin:6px"><p id="mp" style="font-size:13px;opacity:.8">Solo</p><p style="font-size:13px;margin:6px 0 2px"><b>Map</b> (rotates every 2 min, or pick one)</p><div id="maps" style="display:flex;flex-wrap:wrap;justify-content:center;gap:4px;max-width:420px"></div><button id="copyBtn" style="display:none;font-size:14px;padding:10px 16px">👥 Host a game · Join with code · Friends</button>
-<button id="playBtn">Play on screen</button><button id="vrBtn">Enter VR</button><button id="camBtn">📷 Play with camera arms (no headset)</button><button id="styleBtn" class="sec" style="background:rgba(255,255,255,.14);color:var(--fg)">🎩 Style</button>
+<button id="playBtn">Play on screen</button><button id="vrBtn">Enter VR</button><button id="camBtn">📷 Play with camera arms (no headset)</button><button id="handBtn" style="display:none;background:#21e6ff">✋ Phone: play with your hands (back camera)</button><button id="styleBtn" class="sec" style="background:rgba(255,255,255,.14);color:var(--fg)">🎩 Style</button>
 </div></div>
 <div id="touch"><div id="joy"><div id="knob"></div></div><button id="jump">JUMP</button></div>
 <button id="chatBtn">💬 Talk</button><button id="micBtn">🎤 Speak</button><button id="socBtn">👥 Friends</button><button id="styleBtn2">🎩 Style</button><button id="camBtn2">📷 Cam</button>
@@ -692,45 +692,80 @@ var cam={on:false,loading:false,lm:null,hl:null,video:null,stream:null,tracked:f
   hands:REST_H.map(v=>v.clone()),el:REST_E.map(v=>v.clone()),tH:REST_H.map(v=>v.clone()),tE:REST_E.map(v=>v.clone()),
   fH:[new OneEuro(1.4,4),new OneEuro(1.4,4)],fE:[new OneEuro(1.2,3),new OneEuro(1.2,3)],armLost:[0,0],
   hq:[new THREE.Quaternion(),new THREE.Quaternion()],hqT:[new THREE.Quaternion(),new THREE.Quaternion()],curl:[RELAX.map(r=>r.slice()),RELAX.map(r=>r.slice())],curlT:[RELAX,RELAX],handSeen:[0,0],fingers:0,
-  prevH:[null,null],pumpE:0,bobE:0,bodyV:0,jumpT:0,pD:null,pM:null,vy:[0,0],spd:[0,0],swing:0,fwd:0,turn:0,turnS:0,jump:false,jumpCd:0,lost:0,neutral:null,calib:[],q:0,fps:0,n:0};
+  mode:'body',hy:[null,null],hv:[0,0],hs:[.1,.1],prevH:[null,null],pumpE:0,bobE:0,bodyV:0,jumpT:0,pD:null,pM:null,vy:[0,0],spd:[0,0],swing:0,fwd:0,turn:0,turnS:0,jump:false,jumpCd:0,lost:0,neutral:null,calib:[],q:0,fps:0,n:0};
 const MP_VER='1.2.2',MP_MODEL=n=>'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_'+n+'/float16/1/pose_landmarker_'+n+'.task',
   HAND_MODEL='https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task';
-async function startCam(){if(cam.loading)return;if(cam.on){stopCam();return}
+async function startCam(mode){mode=mode==='hands'?'hands':'body';if(cam.loading)return;if(cam.on){const was=cam.mode;stopCam();if(was===mode)return}const back=mode==='hands';
   if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){addLog('Camera','This browser can’t use the camera.');return}
-  cam.loading=true;$('camBox').style.display='block';$('camS').textContent='Starting camera…';
-  try{cam.stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:960},height:{ideal:540},frameRate:{ideal:30,min:15}},audio:false});
+  cam.loading=true;cam.mode=mode;$('camBox').style.display='block';$('camC').style.display=back?'none':'block';$('camS').textContent=back?'Starting the back camera…':'Starting camera…';
+  try{cam.stream=await navigator.mediaDevices.getUserMedia({video:back?{facingMode:{ideal:'environment'},width:{ideal:640},height:{ideal:480},frameRate:{ideal:30}}:{facingMode:'user',width:{ideal:960},height:{ideal:540},frameRate:{ideal:30,min:15}},audio:false});
     cam.video=document.createElement('video');cam.video.muted=true;cam.video.playsInline=true;cam.video.srcObject=cam.stream;await cam.video.play();
-    $('camS').textContent='Loading body tracking (first time takes a few seconds)…';
+    $('camS').textContent=(back?'Loading hand tracking':'Loading body tracking')+' (first time takes a few seconds)…';
     const V=await import('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@'+MP_VER+'/vision_bundle.mjs');
     const fs=await V.FilesetResolver.forVisionTasks('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@'+MP_VER+'/wasm');
     const opt=(n,d)=>({baseOptions:{modelAssetPath:MP_MODEL(n),delegate:d},runningMode:'VIDEO',numPoses:1,minPoseDetectionConfidence:.5,minPosePresenceConfidence:.5,minTrackingConfidence:.6});
-    try{cam.lm=await V.PoseLandmarker.createFromOptions(fs,opt('full','GPU'));cam.model='full'}catch(e){try{cam.lm=await V.PoseLandmarker.createFromOptions(fs,opt('full','CPU'));cam.model='full (CPU)'}catch(e2){cam.lm=await V.PoseLandmarker.createFromOptions(fs,opt('lite','CPU'));cam.model='lite'}}
+    if(!back)try{cam.lm=await V.PoseLandmarker.createFromOptions(fs,opt('full','GPU'));cam.model='full'}catch(e){try{cam.lm=await V.PoseLandmarker.createFromOptions(fs,opt('full','CPU'));cam.model='full (CPU)'}catch(e2){cam.lm=await V.PoseLandmarker.createFromOptions(fs,opt('lite','CPU'));cam.model='lite'}}
     // finger tracking is a bonus: if it fails to load, arms still work
     const ho=d=>({baseOptions:{modelAssetPath:HAND_MODEL,delegate:d},runningMode:'VIDEO',numHands:2,minHandDetectionConfidence:.5,minHandPresenceConfidence:.5,minTrackingConfidence:.5});
     try{cam.hl=await V.HandLandmarker.createFromOptions(fs,ho('GPU'))}catch(e){try{cam.hl=await V.HandLandmarker.createFromOptions(fs,ho('CPU'))}catch(e2){cam.hl=null}}
-    cam.on=true;cam.loading=false;cam.neutral=null;cam.calib=[];$('camS').textContent='Step back so your shoulders, elbows and hands are in view';
-    note('📷 Camera arms on! Face the screen and hold still for a second. Pump your arms to run, turn your shoulders to turn, push both hands down fast to jump.',5000);setCamBtns()
+    if(back&&!cam.hl)throw {name:'hand tracking failed to load'};
+    cam.on=true;cam.loading=false;cam.neutral=null;cam.calib=[];
+    if(back){$('camS').textContent='Hold your hands behind the phone so the back camera sees them';note('✋ Hand mode on! Hands behind the phone: make a fist or pump your hands to run, move them left/right to turn, flick up to jump.',5500)}
+    else{$('camS').textContent='Step back so your shoulders, elbows and hands are in view';note('📷 Camera arms on! Face the screen and hold still for a second. Pump your arms to run, turn your shoulders to turn, push both hands down fast to jump.',5000)}setCamBtns()
   }catch(e){cam.loading=false;stopCam();addLog('Camera','Couldn’t start the camera ('+((e&&e.name)||'error')+'). Allow camera access and try again.')}}
 function stopCam(){cam.on=false;cam.tracked=false;cam.fwd=0;cam.turn=0;cam.turnS=0;try{cam.stream&&cam.stream.getTracks().forEach(t=>t.stop())}catch(e){}cam.stream=null;try{cam.lm&&cam.lm.close()}catch(e){}try{cam.hl&&cam.hl.close()}catch(e){}cam.lm=null;cam.hl=null;$('camBox').style.display='none';setCamBtns()}
-function setCamBtns(){const t=cam.on?'📷 Camera arms: ON':'📷 Play with camera arms (no headset)';$('camBtn').textContent=t;$('camBtn2').textContent=cam.on?'📷 On':'📷 Cam'}
+function setCamBtns(){const h=cam.on&&cam.mode==='hands';$('camBtn').textContent=cam.on&&!h?'📷 Camera arms: ON':'📷 Play with camera arms (no headset)';$('handBtn').textContent=h?'✋ Hand mode: ON':'✋ Phone: play with your hands (back camera)';$('camBtn2').textContent=cam.on?(h?'✋ On':'📷 On'):(isTouch()?'✋ Hands':'📷 Cam')}
+function isTouch(){return matchMedia('(pointer:coarse)').matches||'ontouchstart' in window}
 const vis=p=>p&&p.visibility!==undefined?p.visibility:1;
 const _X=new THREE.Vector3(),_Y=new THREE.Vector3(),_Z=new THREE.Vector3(),_M=new THREE.Matrix4();
 function basisQ(q,X,Y,Z){_M.makeBasis(X,Y,Z);q.setFromRotationMatrix(_M);return q}
 // hand pose from the 21 hand landmarks (world, metres): finger bends + palm orientation, in first-person camera space
-const mapH=p=>new THREE.Vector3(-p.x,-p.y,p.z);
-function readHand(k,hw){const P=hw.map(mapH),ang=(a,b,c)=>{const u=P[b].clone().sub(P[a]).normalize(),v=P[c].clone().sub(P[b]).normalize();return Math.acos(Math.max(-1,Math.min(1,u.dot(v))))};
+const mapH=p=>new THREE.Vector3(-p.x,-p.y,p.z),mapB=p=>new THREE.Vector3(p.x,-p.y,-p.z);
+function readHand(k,hw,map){const P=hw.map(map||mapH),ang=(a,b,c)=>{const u=P[b].clone().sub(P[a]).normalize(),v=P[c].clone().sub(P[b]).normalize();return Math.acos(Math.max(-1,Math.min(1,u.dot(v))))};
   const c=[];for(let i=0;i<5;i++){const b=1+i*4;c.push([Math.max(0,Math.min(1.7,ang(0,b,b+1)-(i?0.05:0.45))*(i?1.15:1.3)),Math.min(1.8,ang(b,b+1,b+2)*1.1),Math.min(1.6,ang(b+1,b+2,b+3)*1.1)])}
   cam.curlT[k]=c;
   _Y.copy(P[9]).sub(P[0]).normalize();_X.copy(P[5]).sub(P[17]);_X.addScaledVector(_Y,-_X.dot(_Y)).normalize();_Z.crossVectors(_X,_Y);basisQ(cam.hqT[k],_X,_Y,_Z)}
 // no hand seen: point the hand along the forearm with the palm facing in, fingers relaxed
 function restHand(k){_Y.copy(cam.hands[k]).sub(cam.el[k]).normalize();const pn=new THREE.Vector3(k?-1:1,0,0);pn.addScaledVector(_Y,-pn.dot(_Y));if(pn.lengthSq()<1e-4)pn.set(0,0,1);pn.normalize();
   _Z.copy(pn).multiplyScalar(k?1:-1);_X.crossVectors(_Y,_Z);basisQ(cam.hqT[k],_X,_Y,_Z);cam.curlT[k]=RELAX}
-function camTick(){if(!cam.on||!cam.lm||!cam.video||cam.video.readyState<2)return;const now=performance.now();
+// ---------- phone hand mode: back camera sees your hands (no preview on screen) ----------
+// elbow for an arm whose hand we know but whose elbow we can't see (two-bone IK, elbow out and down)
+function elbowIK(S,W,k){const d=W.clone().sub(S),dl=d.length()||.001,Lu=.55,Lf=.5,dn=d.clone().normalize();if(dl>=Lu+Lf-.01)return S.clone().addScaledVector(d,Lu/(Lu+Lf));
+  const a=(Lu*Lu-Lf*Lf+dl*dl)/(2*dl),h=Math.sqrt(Math.max(0,Lu*Lu-a*a)),b=new THREE.Vector3(k?.6:-.6,-1,.3);b.addScaledVector(dn,-b.dot(dn));if(b.lengthSq()<1e-6)b.set(0,-1,0);b.normalize();return S.clone().addScaledVector(dn,a).addScaledVector(b,h)}
+function handTick(now,dtc){let r;try{r=cam.hl.detectForVideo(cam.video,now)}catch(e){return}
+  const found=[null,null];
+  if(r&&r.landmarks&&r.landmarks.length){const hd=r.handednesses||r.handedness||[];
+    // the back camera isn't mirrored, so MediaPipe's Left/Right labels come out swapped
+    r.landmarks.forEach((l,i)=>{const lab=((hd[i]||[])[0]||{}).categoryName;let k=lab==='Left'?1:lab==='Right'?0:(l[0].x<.5?0:1);if(found[k])k=1-k;if(!found[k])found[k]={l,w:r.worldLandmarks&&r.worldLandmarks[i]}});
+    if(found[0]&&found[1]&&found[0].l[9].x>found[1].l[9].x+.15){const t=found[0];found[0]=found[1];found[1]=t}}
+  let n=0,sx=0,fists=0;const vys=[];
+  for(let k=0;k<2;k++){const h=found[k];
+    if(!h||!h.w){cam.armLost[k]+=dtc;cam.hy[k]=null;if(cam.armLost[k]>.6){cam.tE[k].lerp(REST_E[k],.2);cam.tH[k].lerp(REST_H[k],.2);cam.fH[k].reset();cam.fE[k].reset()}continue}
+    cam.armLost[k]=0;n++;const L=h.l,sz=Math.hypot(L[9].x-L[0].x,L[9].y-L[0].y)||.05;
+    const dist=Math.max(.5,Math.min(1.3,.13/sz)); // a smaller hand in the picture is further away
+    const W=new THREE.Vector3((L[0].x-.5)*1.3*dist,-(L[0].y-.5)*1.0*dist-.08,-dist);
+    cam.tH[k].copy(cam.fH[k].f(W,dtc));cam.tE[k].copy(cam.fE[k].f(elbowIK(CAM_SH[k],cam.tH[k],k),dtc));
+    cam.handSeen[k]=now;readHand(k,h.w,mapB);
+    const c=cam.curlT[k];if((c[1][1]+c[2][1]+c[3][1]+c[4][1])/4>1)fists++;
+    sx+=L[9].x;const cy=L[9].y;if(cam.hy[k]!=null){const v=-(cy-cam.hy[k])/dtc/sz;cam.hv[k]+=(v-cam.hv[k])*.5;vys.push(cam.hv[k])}cam.hy[k]=cy;cam.hs[k]=sz}
+  cam.tracked=n>0;
+  if(!n){cam.fwd=Math.max(0,cam.fwd-dtc*2);cam.turn=0;cam.pD=null;$('camS').textContent='✋ Can’t see your hands. Hold them behind the phone';return}
+  // run: pump your hands up and down (opposite ways), or just make a fist
+  let pump=0;if(cam.hy[0]!=null&&cam.hy[1]!=null){const d=(cam.hy[0]-cam.hy[1])/((cam.hs[0]+cam.hs[1])/2);if(cam.pD!=null)pump=Math.abs(d-cam.pD)/dtc;cam.pD=d}else cam.pD=null;
+  cam.pumpE+=(pump-cam.pumpE)*.25;
+  const ramp=(v,a,b)=>Math.max(0,Math.min(1,(v-a)/(b-a))),runT=Math.max(ramp(cam.pumpE,3,11),fists?.85:0);
+  cam.fwd=runT>cam.fwd?cam.fwd+(runT-cam.fwd)*.5:Math.max(runT,cam.fwd-dtc*1.8);
+  // turn: move your hands toward the left or right side of what the camera sees
+  const dx=sx/n-.5,dz=n>1?.12:.18;cam.turn=Math.abs(dx)<dz?0:Math.sign(dx)*Math.min(1,Math.pow((Math.abs(dx)-dz)/.26,1.3));
+  // jump: flick your hand (or both hands) up fast
+  cam.jumpCd-=dtc;if(cam.jumpCd<=0&&vys.length&&vys.every(v=>v>7)){cam.jumpT=now;cam.jumpCd=.5}
+  $('camS').textContent='✋ '+n+'/2 hands'+(fists?' · ✊ run':'')+' · 🏃 '+Math.round(cam.fwd*100)+'%'+(cam.turn<-.05?' · ⟲ left':cam.turn>.05?' · right ⟳':'')+(now-cam.jumpT<400?' · ⤴ JUMP':'')}
+function camTick(){if(!cam.on||!(cam.lm||cam.hl)||!cam.video||cam.video.readyState<2)return;const now=performance.now();
   // every frame: ease the drawn arms/hands toward the latest tracked pose (tracking runs at camera speed, the game at screen speed)
   for(let k=0;k<2;k++){cam.hands[k].lerp(cam.tH[k],.5);cam.el[k].lerp(cam.tE[k],.5);if(now-cam.handSeen[k]>400)restHand(k);cam.hq[k].slerp(cam.hqT[k],.35);
     const c=cam.curl[k],t=cam.curlT[k];for(let i=0;i<5;i++)for(let j=0;j<3;j++)c[i][j]+=(t[i][j]-c[i][j])*.45}
   const vt=cam.video.currentTime;if(vt===cam.lastVT)return;cam.lastVT=vt;
-  const dtc=Math.min(.2,Math.max(.008,(now-cam.lastT)/1000));cam.fps+=(1/dtc-cam.fps)*.1;cam.lastT=now;cam.n++;
+  const dtc=Math.min(.2,Math.max(.008,(now-cam.lastT)/1000));cam.fps+=(1/dtc-cam.fps)*.1;cam.lastT=now;cam.n++;if(cam.mode==='hands'){handTick(now,dtc);return}
   let r;try{r=cam.lm.detectForVideo(cam.video,now)}catch(e){return}
   const w=r&&r.worldLandmarks&&r.worldLandmarks[0],l=r&&r.landmarks&&r.landmarks[0];
   if(!w||!l||vis(l[11])<.5||vis(l[12])<.5){cam.lost+=dtc;if(cam.lost>.5){cam.tracked=false;cam.fwd=0;cam.turn=0;cam.swing=0;cam.pD=null;cam.pM=null;cam.bodyV=0}if(cam.lost>2){cam.neutral=null;cam.calib=[]}
@@ -873,6 +908,7 @@ if(navigator.xr)navigator.xr.isSessionSupported('immersive-vr').then(ok=>{if(ok)
 $('vrBtn').onclick=async()=>{startVoice();listenOn();try{const ss=await navigator.xr.requestSession('immersive-vr',{optionalFeatures:['local-floor','bounded-floor']});await renderer.xr.setSession(ss);
   setName();hum();started=true;$('menu').style.display='none';rig.rotation.y=0;camera.rotation.x=0;hands.forEach(h=>h.has=false);vel.set(0,0,0);
   ss.addEventListener('end',()=>{camera.position.set(0,1.6,0);$('menu').style.display='flex';started=false})}catch(e){alert('Could not start VR: '+e.message)}};
-$('camBtn').onclick=()=>{if(!cam.on)startCam();if(!started)$('playBtn').click()};$('camBtn2').onclick=()=>startCam();
+$('camBtn').onclick=()=>{if(!(cam.on&&cam.mode==='body'))startCam('body');if(!started)$('playBtn').click()};$('camBtn2').onclick=()=>startCam(touchy?'hands':'body');
+$('handBtn').onclick=()=>{if(!(cam.on&&cam.mode==='hands'))startCam('hands');if(!started)$('playBtn').click()};if(touchy)$('handBtn').style.display='inline-block';setCamBtns();
 $('styleBtn').onclick=()=>openStyle();$('styleBtn2').onclick=()=>openStyle();
 </script></body></html>
