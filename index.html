@@ -226,7 +226,7 @@ function touching(p){if(p.y<.1)return true;for(const k of cols)if(p.x>k.a-.08&&p
 
 // backrooms maze: its size follows how many players are in the room (same seed, so everyone gets the same map)
 let wallMat=null;
-let N=5;const cell=14;let half=N*cell/2;const ok=(x,z)=>Math.hypot(x,z-8)>6,WH={},WV={};
+let N=5,halls=[];const cell=14;let half=N*cell/2;const ok=(x,z)=>Math.hypot(x,z-8)>6,WH={},WV={};
 function dropWall(W,key){const w=W[key];if(w){scene.remove(w);cols.splice(cols.indexOf(w.col),1);delete W[key]}}
 function windowize(W,tp){for(const key in W){const i=+key.split(',')[0];if(i<1||i>N-1||rnd()>TH.winP)continue;const w=W[key];w.win=true;w.scale.y=.45;w.position.y=2.25;w.col.top=4.5;
   const l=w.clone();l.scale.y=.25;l.position.y=8.75;scene.add(l);worldObjs.push(l);const sg=rnd()<.5?1:-1,x=w.position.x,z=w.position.z;
@@ -250,9 +250,16 @@ const A=2*half-4,k2=(N/5)**2,sc=(2*half+20)/90;
       for(const [a,b,tp,i1,i2] of [[r-1,c,'H',r,c],[r+1,c,'H',r+1,c],[r,c-1,'V',c,r],[r,c+1,'V',c+1,r]]){if(a<0||b<0||a>=N||b>=N)continue;if(res.d[a*N+b]>=0){dropWall(tp==='H'?WH:WV,i1+','+i2);done=false;break outer}}}
     if(done)break}
   windowize(WH,'H');windowize(WV,'V');
-  for(let i=0;i<Math.round(TH.pillars*k2);i++){const x=(rnd()-.5)*(A-4),z=(rnd()-.5)*(A-4);if(ok(x,z))addBox(x,z,1,10,1,wallMat);}
-  for(let i=0;i<Math.round((TH.smalls??16)*k2);i++){const x=(rnd()-.5)*(A-4),z=(rnd()-.5)*(A-4);if(ok(x,z))addBox(x,z,1.2,.6+rnd()*.5,1.2,0x7a6a4a);}
-  for(let i=0;i<Math.round(TH.boxes*k2);i++){const x=(rnd()-.5)*(A-6),z=(rnd()-.5)*(A-6);if(ok(x,z))addBox(x,z,2.5+rnd()*2,1.4+rnd()*4,2.5+rnd()*2,crateCol());}
+  // hallways: two long parallel walls through the middle of a room, 3.2 m apart inside (two gorillas side by side), open at both ends
+  halls=[];const HW=1.8,HL=cell-3;const want=Math.round(3*k2)+2;for(let t=0;t<60&&halls.length<want;t++){const i=Math.floor(rnd()*N),j=Math.floor(rnd()*N),cx=-half+j*cell+cell/2,cz=-half+i*cell+cell/2;
+    const along=rnd()<.5,ex=along?HL/2+1.4:HW+.6,ez=along?HW+.6:HL/2+1.4;
+    if(!ok(cx,cz)||Math.hypot(cx,cz-8)<HL/2+3||Math.hypot(cx-10,cz+6)<HL/2+4||halls.some(h=>Math.abs(h.x-cx)<1&&Math.abs(h.z-cz)<1)||cols.some(k=>k.b>cx-ex&&k.a<cx+ex&&k.e>cz-ez&&k.c<cz+ez))continue;
+    if(along){addBox(cx,cz-HW,HL,10,.4,wallMat);addBox(cx,cz+HW,HL,10,.4,wallMat)}else{addBox(cx-HW,cz,.4,10,HL,wallMat);addBox(cx+HW,cz,.4,10,HL,wallMat)}
+    halls.push({x:cx,z:cz,along})}
+  const okH=(x,z)=>ok(x,z)&&!halls.some(h=>Math.abs(x-h.x)<cell/2&&Math.abs(z-h.z)<cell/2&&(h.along?Math.abs(z-h.z)<HW+3:Math.abs(x-h.x)<HW+3));
+  for(let i=0;i<Math.round(TH.pillars*k2);i++){const x=(rnd()-.5)*(A-4),z=(rnd()-.5)*(A-4);if(okH(x,z))addBox(x,z,1,10,1,wallMat);}
+  for(let i=0;i<Math.round((TH.smalls??16)*k2);i++){const x=(rnd()-.5)*(A-4),z=(rnd()-.5)*(A-4);if(okH(x,z))addBox(x,z,1.2,.6+rnd()*.5,1.2,0x7a6a4a);}
+  for(let i=0;i<Math.round(TH.boxes*k2);i++){const x=(rnd()-.5)*(A-6),z=(rnd()-.5)*(A-6);if(okH(x,z))addBox(x,z,2.5+rnd()*2,1.4+rnd()*4,2.5+rnd()*2,crateCol());}
   for(let i=0;i<3;i++)addBox(8+i*2.4,-6,2.4,1.5*(i+1),4,crateCol());
   if(TH.roof){const pl=Math.floor((half-5)/10)*10;for(let gx=-pl;gx<=pl;gx+=10)for(let gz=-pl;gz<=pl;gz+=10){const p=new THREE.Mesh(new THREE.BoxGeometry(1.4,.06,.7),panelMat);p.position.set(gx,9.97,gz);scene.add(p);worldObjs.push(p)}}
   const free=(x,z,pad)=>ok(x,z)&&!cols.some(k=>x>k.a-pad&&x<k.b+pad&&z>k.c-pad&&z<k.e+pad);
@@ -316,12 +323,12 @@ function setScore(v){score=v;best=Math.max(best,v);$('sc').textContent=score;$('
 function makeGorilla(){
   const g=new THREE.Group(),U=new THREE.SphereGeometry(1,14,10),fur=M(0x2b2521),dk=M(0x1c1815),sk=M(0x4a3f38),sv=M(0x85857f),eye=new THREE.MeshBasicMaterial({color:0xffb000});
   const sp=(m,x,y,z,sx,sy,sz,par)=>{const b=new THREE.Mesh(U,m);b.position.set(x,y,z);b.scale.set(sx,sy,sz);(par||g).add(b);return b};
-  sp(fur,0,1.05,0,.58,.55,.45);sp(fur,0,1.42,0,.8,.34,.45);sp(sv,0,1.38,-.12,.55,.25,.4);sp(sk,0,1.1,.3,.35,.3,.2);
+  sp(fur,0,1.05,0,.38,.55,.36);sp(fur,0,1.42,0,.5,.32,.38);sp(sv,0,1.38,-.1,.36,.24,.33);sp(sk,0,1.1,.24,.24,.28,.16);
   sp(dk,0,1.74,.15,.27,.27,.27);sp(dk,0,1.97,.1,.13,.13,.26);sp(dk,0,1.8,.36,.25,.07,.12);
   sp(sk,0,1.66,.38,.17,.13,.12);sp(eye,-.1,1.76,.4,.035,.035,.03);sp(eye,.1,1.76,.4,.035,.035,.03);
-  const lim=x=>{const p=new THREE.Group();p.position.set(x,1.4,0);g.add(p);sp(fur,0,-.45,0,.14,.5,.14,p);sp(dk,0,-.98,.02,.19,.17,.2,p);return p};
+  const lim=x=>{const p=new THREE.Group();p.position.set(x,1.4,0);g.add(p);sp(fur,0,-.45,0,.11,.5,.11,p);sp(dk,0,-.98,.02,.16,.15,.17,p);return p};
   const leg=x=>new THREE.Group();
-  g.userData.fur=fur;g.userData.dk=dk;g.userData.l=lim(-.72);g.userData.r=lim(.72);g.userData.ll=leg(-.25);g.userData.lr=leg(.25);g.children.forEach(c=>c.position.y-=.3);g.scale.setScalar(1.25);scene.add(g);return g}
+  g.userData.fur=fur;g.userData.dk=dk;g.userData.l=lim(-.5);g.userData.r=lim(.5);g.userData.ll=leg(-.25);g.userData.lr=leg(.25);g.children.forEach(c=>c.position.y-=.3);g.scale.setScalar(1.25);scene.add(g);return g}
 function makeGorillaOld(){
   const g=new THREE.Group(),dark=M(0x2a2420),face=M(0x6d5a4a),eye=new THREE.MeshBasicMaterial({color:0xff2a2a});
   const part=(w,h,d,x,y,z,m,par)=>{const b=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);b.position.set(x,y,z);(par||g).add(b);return b};
