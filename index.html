@@ -120,13 +120,13 @@ function ttex(o){const c=document.createElement('canvas');c.width=c.height=128;c
   if(o.draw)o.draw(x);
   const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;return t}
 const MAPS=[
- {id:'backrooms',name:'The Backrooms',sky:0xb8a868,fog:[16,75],hemi:[0xfff4cc,0xb8a870,.95],floor:{base:'#a89850',noise:300,speck:'rgba(60,45,0,.1)'},wall:{base:'#e0c860',line:'#d0b84e',step:16,lw:6,noise:200,speck:'rgba(60,45,0,.08)'},ceil:0xb5ad82,light:0xfff7c0,crates:[0xc9b56a],wallP:.45,winP:.4,pillars:12,boxes:20,pads:0,trees:0,g:22,grip:1,roof:true},
- {id:'pool',name:'Poolrooms',sky:0xd6f3ff,fog:[20,90],hemi:[0xffffff,0x9fdcef,1.1],floor:{base:'#7fd3ea',line:'#c7f0fb',grid:true,step:16,lw:2},wall:{base:'#f4f9fa',line:'#cfe3e8',grid:true,step:16,lw:2},ceil:0xeef8fa,light:0xffffff,crates:[0x7fd0e6,0xffffff,0xffc94d],wallP:.3,winP:.65,pillars:18,boxes:14,pads:6,padCol:0x22aaff,trees:0,water:8,g:22,grip:.55,roof:true},
- {id:'neon',name:'Neon Grid',sky:0x090318,fog:[12,70],hemi:[0x8a5cff,0x220a44,.45],floor:{base:'#0b0618',line:'#ff2bd6',grid:true,step:32,lw:2},wall:{base:'#130a2a',line:'#21e6ff',grid:true,step:32,lw:3},glow:true,ceil:0x0b0618,light:0xff2bd6,crates:[0xff2bd6,0x21e6ff,0xfff23a,0x7cff4f],wallP:.4,winP:.5,pillars:10,boxes:22,pads:10,padCol:0xfff23a,trees:0,g:22,grip:1,roof:true},
+ {id:'backrooms',two:true,name:'The Backrooms',sky:0xb8a868,fog:[16,75],hemi:[0xfff4cc,0xb8a870,.95],floor:{base:'#a89850',noise:300,speck:'rgba(60,45,0,.1)'},wall:{base:'#e0c860',line:'#d0b84e',step:16,lw:6,noise:200,speck:'rgba(60,45,0,.08)'},ceil:0xb5ad82,light:0xfff7c0,crates:[0xc9b56a],wallP:.45,winP:.4,pillars:12,boxes:20,pads:0,trees:0,g:22,grip:1,roof:true},
+ {id:'pool',two:true,name:'Poolrooms',sky:0xd6f3ff,fog:[20,90],hemi:[0xffffff,0x9fdcef,1.1],floor:{base:'#7fd3ea',line:'#c7f0fb',grid:true,step:16,lw:2},wall:{base:'#f4f9fa',line:'#cfe3e8',grid:true,step:16,lw:2},ceil:0xeef8fa,light:0xffffff,crates:[0x7fd0e6,0xffffff,0xffc94d],wallP:.3,winP:.65,pillars:18,boxes:14,pads:6,padCol:0x22aaff,trees:0,water:8,g:22,grip:.55,roof:true},
+ {id:'neon',two:true,name:'Neon Grid',sky:0x090318,fog:[12,70],hemi:[0x8a5cff,0x220a44,.45],floor:{base:'#0b0618',line:'#ff2bd6',grid:true,step:32,lw:2},wall:{base:'#130a2a',line:'#21e6ff',grid:true,step:32,lw:3},glow:true,ceil:0x0b0618,light:0xff2bd6,crates:[0xff2bd6,0x21e6ff,0xfff23a,0x7cff4f],wallP:.4,winP:.5,pillars:10,boxes:22,pads:10,padCol:0xfff23a,trees:0,g:22,grip:1,roof:true},
  {id:'jungle',name:'Jungle Ruins',sky:0x8fd0ff,fog:[22,95],hemi:[0xeaffd8,0x3d6b2a,1],sun:.6,floor:{base:'#4c8a36',noise:500,speck:'rgba(20,60,10,.25)'},wall:{base:'#7d8270',brick:'#5d644f',noise:300,speck:'rgba(40,90,30,.25)'},crates:[0x8a6a40,0x6f7a5a],wallP:.28,winP:.75,pillars:4,boxes:16,pads:0,trees:16,g:22,grip:1,roof:false,cap:8.2},
  {id:'moon',name:'Moon Base',sky:0x03040c,fog:[30,120],hemi:[0xdfe8ff,0x30323a,.9],sun:.5,floor:{base:'#8d8e94',noise:400,speck:'rgba(30,30,40,.35)'},wall:{base:'#dfe4ec',line:'#9aa6b8',grid:true,step:32,lw:3},crates:[0xc0c6d0,0xff8a3d],wallP:.32,winP:.6,pillars:8,boxes:18,pads:4,padCol:0xff8a3d,trees:0,stars:true,g:9,grip:.8,roof:false,cap:8.2},
- {id:'ice',name:'Frozen Caves',sky:0xe4f6ff,fog:[10,60],hemi:[0xffffff,0x9ccfe8,1.05],floor:{base:'#d6f1ff',noise:200,speck:'rgba(120,170,210,.25)'},wall:{base:'#a7d8f2',line:'#d4f0ff',step:22,lw:5,noise:150,speck:'rgba(255,255,255,.4)'},ceil:0xc6e6f5,light:0xe8fbff,crates:[0xe8f8ff,0xbfe6fb],wallP:.42,winP:.4,pillars:10,boxes:18,pads:0,trees:0,icicles:40,g:22,grip:.12,roof:true},
- {id:'school',name:'School Hallways',sky:0xf3efe2,fog:[14,70],hemi:[0xffffff,0xc9c2ad,1.05],floor:{base:'#e9e4d8',draw:x=>{x.fillStyle='#aeb9c4';for(let i=0;i<8;i++)for(let j=0;j<8;j++)if((i+j)%2)x.fillRect(i*16,j*16,16,16)}},
+ {id:'ice',two:true,name:'Frozen Caves',sky:0xe4f6ff,fog:[10,60],hemi:[0xffffff,0x9ccfe8,1.05],floor:{base:'#d6f1ff',noise:200,speck:'rgba(120,170,210,.25)'},wall:{base:'#a7d8f2',line:'#d4f0ff',step:22,lw:5,noise:150,speck:'rgba(255,255,255,.4)'},ceil:0xc6e6f5,light:0xe8fbff,crates:[0xe8f8ff,0xbfe6fb],wallP:.42,winP:.4,pillars:10,boxes:18,pads:0,trees:0,icicles:40,g:22,grip:.12,roof:true},
+ {id:'school',two:true,name:'School Hallways',sky:0xf3efe2,fog:[14,70],hemi:[0xffffff,0xc9c2ad,1.05],floor:{base:'#e9e4d8',draw:x=>{x.fillStyle='#aeb9c4';for(let i=0;i<8;i++)for(let j=0;j<8;j++)if((i+j)%2)x.fillRect(i*16,j*16,16,16)}},
    wall:{base:'#efe6cf',draw:x=>{x.fillStyle='#3a8a5a';x.fillRect(0,84,128,5);x.fillStyle='#2f6fb3';x.fillRect(0,94,128,34);x.fillStyle='#1f4f86';for(let i=0;i<128;i+=7)x.fillRect(i,94,1,34);x.fillStyle='#8fb6e0';for(let i=2;i<128;i+=7){x.fillRect(i,98,3,1);x.fillRect(i,100,3,1);x.fillRect(i+4,110,1,3)}}},
    ceil:0xf1eee6,light:0xffffff,crates:[0xc8a06a,0x3a6ea5,0xd9534f],wallP:.6,winP:.3,pillars:4,boxes:4,pads:0,trees:0,g:22,grip:1,roof:true,props:'school'},
  {id:'gym',name:'Basketball Gym',sky:0xdfe6ee,fog:[20,95],hemi:[0xffffff,0xd9a35f,1.05],floor:{base:'#d9a35f',brick:'#b8833f',noise:120,speck:'rgba(120,70,20,.12)'},
@@ -165,8 +165,8 @@ function chalk(w,txt){const c=document.createElement('canvas');c.width=256;c.hei
 const PROPS={
  school({spot,k2}){
   const T=['GORILLA 101|no running!','2 + 2 = 🍌','HOMEWORK:|climb stuff','PE TODAY|tag, you’re it','BANANA|SCIENCE','QUIET|PLEASE'];let n=0;
-  for(const key in WH){const i=+key.split(',')[0];if(i<1||i>N-1||WH[key].win||rnd()>.55)continue;const w=WH[key];const sd=rnd()<.5?1:-1;const b=chalk(4.4,T[n++%T.length]);b.position.set(w.position.x,3.1,w.position.z+sd*.22);b.rotation.y=sd>0?0:Math.PI}
-  for(const key in WV){const i=+key.split(',')[0];if(i<1||i>N-1||WV[key].win||rnd()>.35)continue;const w=WV[key];const sd=rnd()<.5?1:-1;const b=chalk(4.4,T[n++%T.length]);b.position.set(w.position.x+sd*.22,3.1,w.position.z);b.rotation.y=sd>0?Math.PI/2:-Math.PI/2}
+  for(const key in WH){const i=+key.split(',')[0];if(i<1||i>N-1||WH[key].win||WH[key].tun||rnd()>.55)continue;const w=WH[key];const sd=rnd()<.5?1:-1;const b=chalk(4.4,T[n++%T.length]);b.position.set(w.position.x,3.1,w.position.z+sd*.22);b.rotation.y=sd>0?0:Math.PI}
+  for(const key in WV){const i=+key.split(',')[0];if(i<1||i>N-1||WV[key].win||WV[key].tun||rnd()>.35)continue;const w=WV[key];const sd=rnd()<.5?1:-1;const b=chalk(4.4,T[n++%T.length]);b.position.set(w.position.x+sd*.22,3.1,w.position.z);b.rotation.y=sd>0?Math.PI/2:-Math.PI/2}
   for(let c=0;c<Math.round(5*k2);c++){const q=spot(4.2);if(!q)continue;for(let r=0;r<3;r++)for(let k=0;k<3;k++){const x=q[0]-2+k*2,z=q[1]-2+r*2;addBox(x,z,1,.78,.65,M(0xc8a06a));addBox(x,z+.6,.5,.48,.45,M(0x3a6ea5))}}
   for(let c=0;c<Math.round(3*k2);c++){const q=spot(3);if(!q)continue;addBox(q[0],q[1],4.2,.8,1.2,M(0x9aa5ad));addBox(q[0],q[1]-1.1,4.2,.45,.4,M(0xd9534f));addBox(q[0],q[1]+1.1,4.2,.45,.4,M(0xd9534f))}
   for(let c=0;c<Math.round(6*k2);c++){const q=spot(1.6);if(!q)continue;addBox(q[0],q[1],2.4,2.3,.6,M(0x7a4f2a));for(let r=0;r<3;r++){const bk=deco(new THREE.Mesh(new THREE.BoxGeometry(2.2,.5,.62),M([0xd9534f,0x3a6ea5,0x5cb85c,0xf0ad4e][(c+r)%4])));bk.position.set(q[0],.45+r*.72,q[1])}}},
@@ -202,10 +202,10 @@ function updBall(dt){const b=ball;if(!b)return;
   if(b.reset>0){b.reset-=dt;if(b.reset<=0){b.x=b.hx;b.z=b.hz;b.y=3;b.vx=b.vy=b.vz=0;b.py=3}}
   b.vy-=TH.g*dt;b.x+=b.vx*dt;b.y+=b.vy*dt;b.z+=b.vz*dt;
   const fl=topAt(b.x,b.z,b.y,.2,0);if(b.y-b.r<fl){b.y=fl+b.r;b.vy=b.vy<-1.5?-b.vy*b.bounce:0;const f=Math.pow(b.fric,dt);b.vx*=f;b.vz*=f}
-  for(const k of cols){if(b.y-b.r>=k.top)continue;const r=b.r;if(b.x>k.a-r&&b.x<k.b+r&&b.z>k.c-r&&b.z<k.e+r){const o=[b.x-(k.a-r),(k.b+r)-b.x,b.z-(k.c-r),(k.e+r)-b.z],m=Math.min(...o);
+  for(const k of cols){if(b.y-b.r>=k.top)continue;const r=b.r;if(k.bot&&b.y<k.bot){if(b.y+r>k.bot&&b.x>k.a&&b.x<k.b&&b.z>k.c&&b.z<k.e){b.y=k.bot-r;b.vy=-Math.abs(b.vy)*.5}continue}if(b.x>k.a-r&&b.x<k.b+r&&b.z>k.c-r&&b.z<k.e+r){const o=[b.x-(k.a-r),(k.b+r)-b.x,b.z-(k.c-r),(k.e+r)-b.z],m=Math.min(...o);
     if(m===o[0]){b.x=k.a-r;b.vx=-Math.abs(b.vx)*.7}else if(m===o[1]){b.x=k.b+r;b.vx=Math.abs(b.vx)*.7}else if(m===o[2]){b.z=k.c-r;b.vz=-Math.abs(b.vz)*.7}else{b.z=k.e+r;b.vz=Math.abs(b.vz)*.7}}}
   const lim=half-.5-b.r;if(Math.abs(b.x)>lim){b.x=Math.sign(b.x)*lim;b.vx*=-.7}if(Math.abs(b.z)>lim){b.z=Math.sign(b.z)*lim;b.vz*=-.7}
-  if(b.y>9.6-b.r&&TH.roof){b.y=9.6-b.r;b.vy=-Math.abs(b.vy)*.5}
+  if(b.y>roomH-.4-b.r&&TH.roof){b.y=roomH-.4-b.r;b.vy=-Math.abs(b.vy)*.5}
   if(b.vy<=.5&&onPad({x:b.x,y:b.y-b.r,z:b.z}))b.vy=15;
   b.cd=Math.max(0,b.cd-dt);
   if(b.cd<=0){const K=[{p:rig.position,v:vel,mine:true}];const hw=myHandsWorld();if(hw)hw.forEach(w=>K.push({p:{x:w.x,y:w.y-1,z:w.z},v:vel,mine:true,hand:true}));
@@ -221,54 +221,108 @@ function addBox(cx,cz,w,h,d,color,round){
   m.position.set(cx,h/2,cz);scene.add(m);worldObjs.push(m);
   const col={a:cx-w/2,b:cx+w/2,c:cz-d/2,e:cz+d/2,top:h};cols.push(col);m.col=col;return m;
 }
+// raised box (floor slab / hallway ceiling): its underside is at col.bot
+function addDeck(x0,x1,z0,z1,bot,top,mat){const m=new THREE.Mesh(new THREE.BoxGeometry(x1-x0,top-bot,z1-z0),mat||wallMat);m.position.set((x0+x1)/2,(bot+top)/2,(z0+z1)/2);scene.add(m);worldObjs.push(m);
+  const col={a:x0,b:x1,c:z0,e:z1,top,bot};cols.push(col);m.col=col;return m}
+const HEAD=1.7;
 const topAt=(x,z,y,step,pad)=>{let g=0;for(const k of cols)if(x>k.a-pad&&x<k.b+pad&&z>k.c-pad&&z<k.e+pad&&k.top<=y+step)g=Math.max(g,k.top);return g};
-function touching(p){if(p.y<.1)return true;for(const k of cols)if(p.x>k.a-.08&&p.x<k.b+.08&&p.z>k.c-.08&&p.z<k.e+.08&&p.y<k.top+.08)return true;return false}
+function touching(p){if(p.y<.1)return true;for(const k of cols)if(p.x>k.a-.08&&p.x<k.b+.08&&p.z>k.c-.08&&p.z<k.e+.08&&p.y<k.top+.08&&p.y>(k.bot||0)-1.9)return true;return false}
 
 // backrooms maze: its size follows how many players are in the room (same seed, so everyone gets the same map)
 let wallMat=null;
 let N=5,halls=[];const cell=14;let half=N*cell/2;const ok=(x,z)=>Math.hypot(x,z-8)>6,WH={},WV={};
-function dropWall(W,key){const w=W[key];if(w){scene.remove(w);cols.splice(cols.indexOf(w.col),1);delete W[key]}}
-function windowize(W,tp){for(const key in W){const i=+key.split(',')[0];if(i<1||i>N-1||rnd()>TH.winP)continue;const w=W[key];w.win=true;w.scale.y=.45;w.position.y=2.25;w.col.top=4.5;
-  const l=w.clone();l.scale.y=.25;l.position.y=8.75;scene.add(l);worldObjs.push(l);const sg=rnd()<.5?1:-1,x=w.position.x,z=w.position.z;
+function dropWall(W,key){const w=W[key];if(w){scene.remove(w);if(w.lint)scene.remove(w.lint);cols.splice(cols.indexOf(w.col),1);delete W[key]}}
+function windowize(W,tp){for(const key in W){const i=+key.split(',')[0];if(i<1||i>N-1||W[key].tun||rnd()>TH.winP)continue;const w=W[key];w.win=true;w.scale.y=4.5/roomH;w.position.y=2.25;w.col.top=4.5;
+  const lb=TH.two?L2B:7.5,l=w.clone();l.scale.y=(roomH-lb)/roomH;l.position.y=(roomH+lb)/2;w.lint=l;scene.add(l);worldObjs.push(l);const sg=rnd()<.5?1:-1,x=w.position.x,z=w.position.z;
   if(tp==='H'){addBox(x,z+sg*1.4,2.4,3.4,2.4,crateCol());addBox(x,z+sg*3.8,2.4,1.8,2.4,crateCol())}else{addBox(x+sg*1.4,z,2.4,3.4,2.4,crateCol());addBox(x+sg*3.8,z,2.4,1.8,2.4,crateCol())}}}
 const ceil=new THREE.Mesh(new THREE.PlaneGeometry(90,90),new THREE.MeshLambertMaterial({color:0xb5ad82,side:THREE.DoubleSide}));ceil.rotation.x=Math.PI/2;ceil.position.y=10;scene.add(ceil);
 const panelMat=new THREE.MeshBasicMaterial({color:0xfff7c0});
-const sizeFor=n=>n<=1?4:n===2?5:n<=4?6:n<=6?7:8;
+const sizeFor=n=>TH.size||(n<=1?4:n===2?5:n<=4?6:n<=6?7:8);
+let roomH=10;const L2B=6.9,L2T=7.3; // second floor: underside / walking height
 function buildWorld(n){
   worldObjs.forEach(o=>scene.remove(o));worldObjs.length=0;cols.length=0;for(const k in WH)delete WH[k];for(const k in WV)delete WV[k];
-  N=n;half=N*cell/2;const mt=themeMats(TH);wallMat=mt.wall;ground.material=mt.floor;s=7+curMap*1013;pads=[];ball=null;
+  N=n;half=N*cell/2;roomH=TH.h||(TH.two?2*L2T:10);ceil.position.y=roomH;const mt=themeMats(TH);wallMat=mt.wall;ground.material=mt.floor;s=7+curMap*1013;pads=[];ball=null;
   scene.background.setHex(TH.sky);scene.fog.color.setHex(TH.sky);scene.fog.near=TH.fog[0];scene.fog.far=TH.fog[1];hemi.color.setHex(TH.hemi[0]);hemi.groundColor.setHex(TH.hemi[1]);hemi.intensity=TH.hemi[2];sun.intensity=TH.sun||.25;
   ceil.visible=!!TH.roof;if(TH.roof)ceil.material.color.setHex(TH.ceil);panelMat.color.setHex(TH.light||0xffffff);
 const A=2*half-4,k2=(N/5)**2,sc=(2*half+20)/90;
   ground.scale.set(sc,sc,1);ceil.scale.set(sc,sc,1);mt.fT.repeat.set(30*sc,30*sc);
   for(let i=0;i<3;i++)addBox(-10+i*1.6,-12,1.6,.7+i*.6,4,0x9a8a70); // stairs
   for(let i=0;i<=N;i++)for(let j=0;j<N;j++){const edge=i===0||i===N;
-    const cx=-half+j*cell+cell/2,cz=-half+i*cell;if(edge||(rnd()<TH.wallP&&ok(cx,cz))){WH[i+','+j]=addBox(cx,cz,cell+.4,10,.4,wallMat)}
-    const ox=-half+i*cell,oz=-half+j*cell+cell/2;if(edge||(rnd()<TH.wallP&&ok(ox,oz))){WV[i+','+j]=addBox(ox,oz,.4,10,cell+.4,wallMat)}}
+    const cx=-half+j*cell+cell/2,cz=-half+i*cell;if(edge||(rnd()<TH.wallP&&ok(cx,cz))){WH[i+','+j]=addBox(cx,cz,cell+.4,roomH,.4,wallMat)}
+    const ox=-half+i*cell,oz=-half+j*cell+cell/2;if(edge||(rnd()<TH.wallP&&ok(ox,oz))){WV[i+','+j]=addBox(ox,oz,.4,roomH,cell+.4,wallMat)}}
   for(let g=0;g<200;g++){const res=bfs(Math.floor((8+half)/cell),Math.floor(half/cell));let done=true;
     outer:for(let r=0;r<N;r++)for(let c=0;c<N;c++){if(res.d[r*N+c]>=0)continue;
       for(const [a,b,tp,i1,i2] of [[r-1,c,'H',r,c],[r+1,c,'H',r+1,c],[r,c-1,'V',c,r],[r,c+1,'V',c+1,r]]){if(a<0||b<0||a>=N||b>=N)continue;if(res.d[a*N+b]>=0){dropWall(tp==='H'?WH:WV,i1+','+i2);done=false;break outer}}}
     if(done)break}
-  windowize(WH,'H');windowize(WV,'V');
-  // hallways: two long parallel walls through the middle of a room, 3.2 m apart inside (two gorillas side by side), open at both ends
-  halls=[];const HW=1.8,HL=cell-3;const want=Math.round(3*k2)+2;for(let t=0;t<60&&halls.length<want;t++){const i=Math.floor(rnd()*N),j=Math.floor(rnd()*N),cx=-half+j*cell+cell/2,cz=-half+i*cell+cell/2;
-    const along=rnd()<.5,ex=along?HL/2+1.4:HW+.6,ez=along?HW+.6:HL/2+1.4;
-    if(!ok(cx,cz)||Math.hypot(cx,cz-8)<HL/2+3||Math.hypot(cx-10,cz+6)<HL/2+4||halls.some(h=>Math.abs(h.x-cx)<1&&Math.abs(h.z-cz)<1)||cols.some(k=>k.b>cx-ex&&k.a<cx+ex&&k.e>cz-ez&&k.c<cz+ez))continue;
-    if(along){addBox(cx,cz-HW,HL,10,.4,wallMat);addBox(cx,cz+HW,HL,10,.4,wallMat)}else{addBox(cx-HW,cz,.4,10,HL,wallMat);addBox(cx+HW,cz,.4,10,HL,wallMat)}
-    halls.push({x:cx,z:cz,along})}
-  const okH=(x,z)=>ok(x,z)&&!halls.some(h=>Math.abs(x-h.x)<cell/2&&Math.abs(z-h.z)<cell/2&&(h.along?Math.abs(z-h.z)<HW+3:Math.abs(x-h.x)<HW+3));
-  for(let i=0;i<Math.round(TH.pillars*k2);i++){const x=(rnd()-.5)*(A-4),z=(rnd()-.5)*(A-4);if(okH(x,z))addBox(x,z,1,10,1,wallMat);}
+  halls=[];const keep=[];const used={};
+  const wallRect=(tp,i,j)=>tp==='H'?{x0:-half+j*cell,x1:-half+(j+1)*cell,z:-half+i*cell}:{z0:-half+j*cell,z1:-half+(j+1)*cell,x:-half+i*cell};
+  const hit=(x0,x1,z0,z1)=>cols.some(k=>k.b>x0&&k.a<x1&&k.e>z0&&k.c<z1);
+  const deckMat=new THREE.MeshLambertMaterial({color:TH.ceil||0xbdbdbd});
+  // --- two levels: one big double-height room (2x2 rooms, inner walls gone), a second floor everywhere else, stairs up ---
+  let big=null;if(TH.two&&N>=4){
+    for(let t=0;t<30&&!big;t++){const r=1+Math.floor(rnd()*(N-3)),c=1+Math.floor(rnd()*(N-3));big={r,c}}
+    const {r,c}=big;[['H',r+1,c],['H',r+1,c+1],['V',c+1,r],['V',c+1,r+1]].forEach(([tp,i,j])=>dropWall(tp==='H'?WH:WV,i+','+j));
+  }
+  const balconies=()=>{if(!big)return;const {r,c}=big;
+    // big room walls that face other rooms: an opening on the 2nd floor so you can look (and jump) down into it
+    [['H',r,c],['H',r,c+1],['H',r+2,c],['H',r+2,c+1],['V',c,r],['V',c,r+1],['V',c+2,r],['V',c+2,r+1]].forEach(([tp,i,j])=>{const W=tp==='H'?WH:WV,key=i+','+j,w=W[key];if(!w||w.win||w.tun||i<=0||i>=N)return;
+      used[tp+key]=1;w.scale.y=L2T/roomH;w.position.y=L2T/2;w.col.top=L2T;const q=wallRect(tp,i,j),o=1.6,top=L2T+3.4;
+      if(tp==='H'){const m=(q.x0+q.x1)/2;addDeck(q.x0-.2,q.x1+.2,q.z-.2,q.z+.2,top,roomH);addDeck(q.x0-.2,m-o,q.z-.2,q.z+.2,L2T,top);addDeck(m+o,q.x1+.2,q.z-.2,q.z+.2,L2T,top)}
+      else{const m=(q.z0+q.z1)/2;addDeck(q.x-.2,q.x+.2,q.z0-.2,q.z1+.2,top,roomH);addDeck(q.x-.2,q.x+.2,q.z0-.2,m-o,L2T,top);addDeck(q.x-.2,q.x+.2,m+o,q.z1+.2,L2T,top)}})}
+  const inBig=(r,c)=>big&&r>=big.r&&r<=big.r+1&&c>=big.c&&c<=big.c+1;
+  // --- hallways inside the walls: a wall between two rooms becomes a 3.2 m wide covered corridor with a doorway into each room ---
+  const HW=1.8,want=TH.noHalls?0:Math.round(2.5*k2)+2;
+  const cand=[];for(const key in WH){const [i,j]=key.split(',').map(Number);if(i>0&&i<N)cand.push(['H',i,j])}for(const key in WV){const [i,j]=key.split(',').map(Number);if(i>0&&i<N)cand.push(['V',i,j])}
+  for(let t=0;t<cand.length*2&&halls.length<want;t++){const [tp,i,j]=cand[Math.floor(rnd()*cand.length)],W=tp==='H'?WH:WV,key=i+','+j,w=W[key];if(!w||w.tun)continue;
+    const q=wallRect(tp,i,j),along=tp==='H',cx=along?(q.x0+q.x1)/2:q.x,cz=along?q.z:(q.z0+q.z1)/2;
+    const [x0,x1,z0,z1]=along?[q.x0,q.x1,q.z-HW-.2,q.z+HW+.2]:[q.x-HW-.2,q.x+HW+.2,q.z0,q.z1];
+    if(Math.hypot(cx,cz-8)<11||!ok(cx,cz))continue;
+    // nothing but walls may sit where the hallway goes
+    scene.remove(w);cols.splice(cols.indexOf(w.col),1);
+    const clash=cols.some(k=>k.b>x0+.3&&k.a<x1-.3&&k.e>z0+.3&&k.c<z1-.3&&!((k.b-k.a<.5||k.e-k.c<.5)&&k.top>=roomH-.01));
+    if(clash){scene.add(w);cols.push(w.col);continue}
+    w.tun=true;const H2=TH.two?L2T:roomH,CEIL=4.2,DW=2.6,DH=3.3,s1=rnd()<.5?1:-1;
+    // side walls (with a doorway near opposite ends), end caps, the hallway's ceiling, and the wall above it
+    const side=(o,dc)=>{const [a,b]=along?[x0,x1]:[z0,z1],d0=dc-DW/2,d1=dc+DW/2;
+      const seg=(u0,u1,bt,tp2)=>along?addDeck(u0,u1,cz+o-.2,cz+o+.2,bt,tp2):addDeck(cx+o-.2,cx+o+.2,u0,u1,bt,tp2);
+      seg(a,d0,0,H2).col.bot=0;seg(d1,b,0,H2).col.bot=0;seg(d0,d1,DH,H2)};
+    const mid=along?cx:cz;side(-HW,mid+s1*3.6);side(HW,mid-s1*3.6);
+    if(along){addBox(x0+.2,cz,.4,H2,2*HW,wallMat);addBox(x1-.2,cz,.4,H2,2*HW,wallMat);addDeck(x0,x1,cz-HW,cz+HW,CEIL,H2,deckMat)}
+    else{addBox(cx,z0+.2,2*HW,H2,.4,wallMat);addBox(cx,z1-.2,2*HW,H2,.4,wallMat);addDeck(cx-HW,cx+HW,z0,z1,CEIL,H2,deckMat)}
+    if(TH.two)along?addDeck(q.x0-.2,q.x1+.2,cz-.2,cz+.2,L2T,roomH):addDeck(cx-.2,cx+.2,q.z0-.2,q.z1+.2,L2T,roomH);
+    // a light strip down the middle
+    const lt=new THREE.Mesh(new THREE.BoxGeometry(along?cell-2:.5,.05,along?.5:cell-2),panelMat);lt.position.set(cx,CEIL-.03,cz);scene.add(lt);worldObjs.push(lt);
+    halls.push({x:cx,z:cz,along,s1});keep.push([x0,x1,z0,z1])}
+  windowize(WH,'H');windowize(WV,'V');balconies();
+  // --- stairs + second-floor slabs ---
+  if(TH.two){const SW=3,NS=19,stairs={};
+    const cellXY=(r,c)=>[-half+c*cell,-half+r*cell];
+    const loc=(r,c,sd,u0,u1,v0,v1)=>{const [X,Z]=cellXY(r,c),C=cell;let R;
+      if(sd===0)R=[X+u0,X+u1,Z+v0,Z+v1];else if(sd===1)R=[X+C-u1,X+C-u0,Z+C-v1,Z+C-v0];else if(sd===2)R=[X+v0,X+v1,Z+C-u1,Z+C-u0];else R=[X+C-v1,X+C-v0,Z+u0,Z+u1];return R};
+    const wantS=Math.max(2,Math.round(N*N/7));let made=0;
+    for(let t=0;t<120&&made<wantS;t++){const r=Math.floor(rnd()*N),c=Math.floor(rnd()*N),sd=Math.floor(rnd()*4);if(inBig(r,c)||stairs[r+','+c]!=null)continue;
+      const A2=loc(r,c,sd,.8,cell-.8,.3,SW+.3);if(hit(A2[0],A2[1],A2[2],A2[3])||!ok((A2[0]+A2[1])/2,(A2[2]+A2[3])/2))continue;
+      const sl=loc(r,c,sd,0,cell,SW+.3,SW+2.6);if(hit(sl[0],sl[1],sl[2],sl[3]))continue;
+      for(let k=0;k<NS;k++){const u=1.1+k*.6,R=loc(r,c,sd,u,u+.6,.4,SW+.3),h=L2T*(k+1)/NS;addBox((R[0]+R[1])/2,(R[2]+R[3])/2,R[1]-R[0],h,R[3]-R[2],crateCol())}
+      stairs[r+','+c]=sd;made++;keep.push(A2);halls.st=(halls.st||[]).concat([{r,c,sd,bot:loc(r,c,sd,.2,.8,.4,SW+.3),top:loc(r,c,sd,cell-2.2,cell-1.6,SW+.6,SW+1.2)}])}
+    const mt2=themeMats(TH),fl=mt2.floor.clone();if(fl.map){fl.map=fl.map.clone();fl.map.needsUpdate=true;fl.map.repeat.set(cell/3,cell/3)}
+    const slabMats=[deckMat,deckMat,fl,deckMat,deckMat,deckMat];
+    for(let r=0;r<N;r++)for(let c=0;c<N;c++){if(inBig(r,c))continue;const [X,Z]=cellXY(r,c),sd=stairs[r+','+c];
+      const R=sd==null?[X,X+cell,Z,Z+cell]:loc(r,c,sd,0,cell,SW+.3,cell);addDeck(R[0],R[1],R[2],R[3],L2B,L2T,slabMats);
+      const p=new THREE.Mesh(new THREE.BoxGeometry(1.4,.06,.7),panelMat);p.position.set(X+cell/2,L2B-.03,Z+cell/2);scene.add(p);worldObjs.push(p)}}
+  const okH=(x,z)=>ok(x,z)&&!keep.some(R=>x>R[0]-1.5&&x<R[1]+1.5&&z>R[2]-1.5&&z<R[3]+1.5);
+  for(let i=0;i<Math.round(TH.pillars*k2);i++){const x=(rnd()-.5)*(A-4),z=(rnd()-.5)*(A-4);if(okH(x,z))addBox(x,z,TH.h?2.4:1,roomH,TH.h?2.4:1,wallMat);}
   for(let i=0;i<Math.round((TH.smalls??16)*k2);i++){const x=(rnd()-.5)*(A-4),z=(rnd()-.5)*(A-4);if(okH(x,z))addBox(x,z,1.2,.6+rnd()*.5,1.2,0x7a6a4a);}
   for(let i=0;i<Math.round(TH.boxes*k2);i++){const x=(rnd()-.5)*(A-6),z=(rnd()-.5)*(A-6);if(okH(x,z))addBox(x,z,2.5+rnd()*2,1.4+rnd()*4,2.5+rnd()*2,crateCol());}
   for(let i=0;i<3;i++)addBox(8+i*2.4,-6,2.4,1.5*(i+1),4,crateCol());
-  if(TH.roof){const pl=Math.floor((half-5)/10)*10;for(let gx=-pl;gx<=pl;gx+=10)for(let gz=-pl;gz<=pl;gz+=10){const p=new THREE.Mesh(new THREE.BoxGeometry(1.4,.06,.7),panelMat);p.position.set(gx,9.97,gz);scene.add(p);worldObjs.push(p)}}
-  const free=(x,z,pad)=>ok(x,z)&&!cols.some(k=>x>k.a-pad&&x<k.b+pad&&z>k.c-pad&&z<k.e+pad);
+  if(TH.roof){const pl=Math.floor((half-5)/10)*10;for(let gx=-pl;gx<=pl;gx+=10)for(let gz=-pl;gz<=pl;gz+=10){const p=new THREE.Mesh(new THREE.BoxGeometry(1.4,.06,.7),panelMat);p.position.set(gx,roomH-.03,gz);scene.add(p);worldObjs.push(p)}}
+  const free=(x,z,pad)=>okH(x,z)&&!cols.some(k=>!(k.bot>5)&&x>k.a-pad&&x<k.b+pad&&z>k.c-pad&&z<k.e+pad);
   const spot=pad=>{for(let n=0;n<40;n++){const x=(rnd()-.5)*(A-6),z=(rnd()-.5)*(A-6);if(free(x,z,pad))return[x,z]}return null};
   for(let i=0;i<Math.round(TH.trees*k2);i++){const q=spot(1.5);if(!q)continue;addBox(q[0],q[1],.9,7.2,.9,0x6b4a2b);
     const cn=new THREE.Mesh(new THREE.SphereGeometry(2.4,10,8),M([0x2f7d32,0x3f9a3a,0x276b2c][i%3]));cn.position.set(q[0],7.6,q[1]);cn.scale.y=.75;scene.add(cn);worldObjs.push(cn)}
   for(let i=0;i<Math.round(TH.pads*k2);i++){const q=spot(1.3);if(q)makePad(q[0],q[1])}
   for(let i=0;i<Math.round((TH.water||0)*k2);i++){const q=spot(.5);if(!q)continue;const w=new THREE.Mesh(new THREE.PlaneGeometry(3+rnd()*5,3+rnd()*5),new THREE.MeshBasicMaterial({color:0x3fc7ff,transparent:true,opacity:.45}));w.rotation.x=-Math.PI/2;w.position.set(q[0],.02,q[1]);scene.add(w);worldObjs.push(w)}
-  for(let i=0;i<Math.round((TH.icicles||0)*k2);i++){const x=(rnd()-.5)*A,z=(rnd()-.5)*A,h=.8+rnd()*1.8;const ic=new THREE.Mesh(new THREE.ConeGeometry(.18+rnd()*.2,h,6),new THREE.MeshLambertMaterial({color:0xe8fbff,transparent:true,opacity:.85}));ic.rotation.x=Math.PI;ic.position.set(x,10-h/2,z);scene.add(ic);worldObjs.push(ic)}
+  for(let i=0;i<Math.round((TH.icicles||0)*k2);i++){const x=(rnd()-.5)*A,z=(rnd()-.5)*A,h=.8+rnd()*1.8;const ic=new THREE.Mesh(new THREE.ConeGeometry(.18+rnd()*.2,h,6),new THREE.MeshLambertMaterial({color:0xe8fbff,transparent:true,opacity:.85}));ic.rotation.x=Math.PI;ic.position.set(x,roomH-h/2,z);scene.add(ic);worldObjs.push(ic)}
   if(TH.props)PROPS[TH.props]({A,spot,free,k2});
   if(TH.stars){const g=new THREE.BufferGeometry(),v=[];for(let i=0;i<700;i++){const a=rnd()*6.283,e=.08+rnd()*1.4,R=150;v.push(Math.cos(a)*Math.cos(e)*R,Math.sin(e)*R,Math.sin(a)*Math.cos(e)*R)}g.setAttribute('position',new THREE.Float32BufferAttribute(v,3));
     const st=new THREE.Points(g,new THREE.PointsMaterial({color:0xffffff,size:.7,fog:false}));scene.add(st);worldObjs.push(st);
@@ -344,14 +398,16 @@ function respawnBots(){bots.forEach((b,i)=>{const a=i*2.1+rnd()*2;b.position.set
 // bananas
 const bans=[];
 for(let i=0;i<10;i++){const g=new THREE.Group();const m=new THREE.Mesh(new THREE.TorusGeometry(.2,.055,6,14,Math.PI*1.1),new THREE.MeshLambertMaterial({color:0xffd23f,emissive:0x665500}));m.rotation.z=Math.PI*.45;g.add(m);scene.add(g);bans.push(g);place(g)}
-function place(b){for(let n=0;n<30;n++){const x=(rnd()-.5)*48,z=(rnd()-.5)*48;if(!cols.some(k=>k.top>1.4&&x>k.a-.6&&x<k.b+.6&&z>k.c-.6&&z<k.e+.6)){b.position.set(x,1.1,z);return}}b.position.set(0,1.1,8)}
+function place(b){for(let n=0;n<30;n++){const x=(rnd()-.5)*48,z=(rnd()-.5)*48;if(!cols.some(k=>k.top>1.4&&!(k.bot>2)&&x>k.a-.6&&x<k.b+.6&&z>k.c-.6&&z<k.e+.6)){b.position.set(x,1.1,z);return}}b.position.set(0,1.1,8)}
 
 // movement
 function settle(){const g=topAt(rig.position.x,rig.position.z,rig.position.y,.4,.3);grounded=false;if(rig.position.y<=g+.001){rig.position.y=g;if(vel.y<0)vel.y=0;grounded=true}}
 function pushOut(){const p=rig.position;for(const k of cols){if(p.y>=k.top-.4)continue;
+  if(k.bot&&p.y<k.bot-.9){if(p.y+HEAD>k.bot&&p.x>k.a-.3&&p.x<k.b+.3&&p.z>k.c-.3&&p.z<k.e+.3){p.y=k.bot-HEAD;if(vel.y>0)vel.y=0}continue}
+  if(p.x>k.a-.3&&p.x<k.b+.3&&p.z>k.c-.3&&p.z<k.e+.3&&!k.bot&&k.top-p.y<=.45&&vel.y<=2){p.y=k.top;if(vel.y<0)vel.y=0;continue}
   if(p.x>k.a-.3&&p.x<k.b+.3&&p.z>k.c-.3&&p.z<k.e+.3){const o=[p.x-(k.a-.3),(k.b+.3)-p.x,p.z-(k.c-.3),(k.e+.3)-p.z];const m=Math.min(...o);
     if(m===o[0]){p.x=k.a-.3;wallHit=.3;wallNx=-1;wallNz=0;if(vel.x>0)vel.x*=-.9}else if(m===o[1]){p.x=k.b+.3;wallHit=.3;wallNx=1;wallNz=0;if(vel.x<0)vel.x*=-.9}else if(m===o[2]){p.z=k.c-.3;wallHit=.3;wallNx=0;wallNz=-1;if(vel.z>0)vel.z*=-.9}else{p.z=k.e+.3;wallHit=.3;wallNx=0;wallNz=1;if(vel.z<0)vel.z*=-.9}}}
-  const lim=half-.8;p.x=Math.max(-lim,Math.min(lim,p.x));p.z=Math.max(-lim,Math.min(lim,p.z));const capY=TH.cap||5.9;if(p.y>capY){p.y=capY;if(vel.y>0)vel.y=0}}
+  const lim=half-.8;p.x=Math.max(-lim,Math.min(lim,p.x));p.z=Math.max(-lim,Math.min(lim,p.z));const capY=TH.cap||(roomH-4.1);if(p.y>capY){p.y=capY;if(vel.y>0)vel.y=0}}
 function moveDesk(dt){
   const camOn=cam.on&&cam.tracked;if(camOn){cam.turnS+=(cam.turn-cam.turnS)*Math.min(1,dt*7);yaw-=cam.turnS*2.4*dt}
   let f=Math.max(-1,Math.min(1,(camOn?cam.fwd:0)+(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0)-joy.y));let r=Math.max(-1,Math.min(1,(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0)+joy.x));const sn=Math.sin(yaw),cs=Math.cos(yaw);
@@ -372,8 +428,8 @@ function nbrs(r,c){const o=[],ow=(W,k)=>!W[k]||W[k].win;if(r>0&&ow(WH,r+','+c))o
 function bfs(r0,c0){const d=new Array(N*N).fill(-1),pv=new Array(N*N).fill(-1),q=[r0*N+c0];d[q[0]]=0;for(let h=0;h<q.length;h++){const u=q[h];for(const [a,b] of nbrs((u/N)|0,u%N)){const v=a*N+b;if(d[v]<0){d[v]=d[u]+1;pv[v]=u;q.push(v)}}}return{d,pv}}
 function nextCell(res,src,dst){if(dst===src||res.d[dst]<0)return -1;let v=dst;while(res.pv[v]!==src)v=res.pv[v];return v}
 function steer(b,tx,tz,sp,dt){const dx=tx-b.position.x,dz=tz-b.position.z,d=Math.hypot(dx,dz);if(d<.05||b.stun>0)return;b.pause=(b.pause||0)-dt;if(b.pause<-1&&Math.random()<dt*.5)b.pause=.3+Math.random()*.4;const k=Math.min(sp*(b.spd||1)*(b.pause>0?.15:1)*dt,d);b.position.x+=dx/d*k;b.position.z+=dz/d*k;b.rotation.y=Math.atan2(dx,dz)}
-function los(a,b2){const dx=b2.x-a.x,dz=b2.z-a.z,n=Math.max(2,Math.ceil(Math.hypot(dx,dz)/1.2));for(let i=1;i<n;i++){const x=a.x+dx*i/n,z=a.z+dz*i/n;for(const k of cols)if(k.top>a.y+1.5&&x>k.a-.3&&x<k.b+.3&&z>k.c-.3&&z<k.e+.3)return false}return true}
-function botWalls(b){const p=b.position;b.blk=0;for(const k of cols){if(k.top<=p.y+.4)continue;if(p.x>k.a-.4&&p.x<k.b+.4&&p.z>k.c-.4&&p.z<k.e+.4){const o=[p.x-(k.a-.4),(k.b+.4)-p.x,p.z-(k.c-.4),(k.e+.4)-p.z],m=Math.min(...o);b.blk=Math.max(b.blk,k.top);if(m===o[0])p.x=k.a-.4;else if(m===o[1])p.x=k.b+.4;else if(m===o[2])p.z=k.c-.4;else p.z=k.e+.4}}}
+function los(a,b2){const dx=b2.x-a.x,dz=b2.z-a.z,n=Math.max(2,Math.ceil(Math.hypot(dx,dz)/1.2));for(let i=1;i<n;i++){const x=a.x+dx*i/n,z=a.z+dz*i/n;for(const k of cols)if(k.top>a.y+1.5&&(k.bot||0)<a.y+1.5&&x>k.a-.3&&x<k.b+.3&&z>k.c-.3&&z<k.e+.3)return false}return true}
+function botWalls(b){const p=b.position;b.blk=0;for(const k of cols){if(k.top<=p.y+.4||(k.bot&&k.bot>p.y+1))continue;if(p.x>k.a-.4&&p.x<k.b+.4&&p.z>k.c-.4&&p.z<k.e+.4){const o=[p.x-(k.a-.4),(k.b+.4)-p.x,p.z-(k.c-.4),(k.e+.4)-p.z],m=Math.min(...o);b.blk=Math.max(b.blk,k.top);if(m===o[0])p.x=k.a-.4;else if(m===o[1])p.x=k.b+.4;else if(m===o[2])p.z=k.c-.4;else p.z=k.e+.4}}}
 // loop
 const clock=new THREE.Clock();
 renderer.setAnimationLoop(()=>{
