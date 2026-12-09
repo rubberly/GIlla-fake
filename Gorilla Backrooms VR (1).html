@@ -137,7 +137,8 @@ const MAPS=[
    crates:[0xff7a1a],wallP:0,winP:0,pillars:0,boxes:0,smalls:0,pads:0,trees:0,g:22,grip:1,roof:false,cap:8.2,props:'soccer'},
  {id:'skate',name:'Skate Park',sky:0xffc48a,fog:[25,110],hemi:[0xfff1e0,0x8a7a70,1],sun:.6,floor:{base:'#a3a3a3',line:'#8c8c8c',grid:true,step:64,lw:2,noise:400,speck:'rgba(40,40,40,.18)'},
    wall:{base:'#9a9a9a',draw:x=>{const C=['#ff2bd6','#21e6ff','#fff23a','#7cff4f','#ff6b2b','#8a5cff'];for(let i=0;i<26;i++){x.fillStyle=C[i%6];x.globalAlpha=.85;x.beginPath();x.ellipse(Math.random()*128,40+Math.random()*80,6+Math.random()*16,4+Math.random()*10,Math.random()*3,0,7);x.fill()}x.globalAlpha=1;x.font='bold 18px sans-serif';const W=['GORILLA','SK8','OOH OOH','TAG!','BANANA'];for(let i=0;i<5;i++){x.fillStyle=C[(i+2)%6];x.fillText(W[i],Math.random()*70,50+i*15)}}},
-   crates:[0xd94f3d,0x3d7fd9,0xe8c547],wallP:.12,winP:.5,pillars:0,boxes:4,pads:6,padCol:0x7cff4f,trees:0,g:22,grip:.7,roof:false,cap:8.2,props:'skate'}];
+   crates:[0xd94f3d,0x3d7fd9,0xe8c547],wallP:.12,winP:.5,pillars:0,boxes:4,pads:6,padCol:0x7cff4f,trees:0,g:22,grip:.7,roof:false,cap:8.2,props:'skate'},
+ {id:'hall',name:'The Mega Hall',sky:0xc9b870,fog:[45,195],hemi:[0xfff4cc,0xb8a870,1],floor:{base:'#a89850',noise:300,speck:'rgba(60,45,0,.1)'},wall:{base:'#e0c860',line:'#d0b84e',step:16,lw:6,noise:200,speck:'rgba(60,45,0,.08)'},ceil:0xb5ad82,light:0xfff7c0,crates:[0xc9b56a,0xb59a50],wallP:0,winP:0,noHalls:true,size:12,h:30,pillars:3,boxes:8,smalls:8,pads:2,padCol:0xffd23f,trees:0,g:22,grip:1,roof:true,props:'hall'}];
 const ROUND_MS=120000,mapLock=(()=>{try{const v=new URLSearchParams(location.search).get('map');return MAPS.findIndex(m=>m.id===v)}catch(e){return -1}})();
 let lockedMap=mapLock,TH=MAPS[0],curMap=-1,pads=[],matCache={};
 const mapNow=()=>lockedMap>=0?lockedMap:Math.floor(Date.now()/ROUND_MS)%MAPS.length;
@@ -191,6 +192,9 @@ const PROPS={
   for(const sg of [-1,1])bleachers(sg*(half-1.6),0,2*half-14,'z',-sg,6,[0xe63946,0xf1faee,0x457b9d]);
   for(let i=0;i<6;i++)addBox((i-2.5)*3,-W*.45,.45,.55,.45,M(0xff7a1a));
   makeBall({r:.46,bounce:.55,fric:.4,x:0,z:0,goals,paint:x=>{x.fillStyle='#fff';x.fillRect(0,0,128,64);x.fillStyle='#111';for(let i=0;i<10;i++){x.beginPath();x.arc((i%5)*28+10+(i>4?14:0),i>4?46:18,7,0,7);x.fill()}}})},
+ hall({spot}){
+  for(let c=0;c<6;c++){const q=spot(5.5);if(!q)continue;for(let i=0;i<10;i++)addBox(q[0],q[1],9-i*.8,1.6*(i+1),9-i*.8,crateMat(TH.crates[i%2]))}
+  for(let c=0;c<4;c++){const q=spot(4);if(!q)continue;addBox(q[0],q[1],6,12,6,crateCol());addBox(q[0]+4.5,q[1],3,6,3,crateCol());addBox(q[0]+7,q[1],2,2.5,2,crateCol())}},
  skate({spot,k2}){
   const ramp=(x,z,dx,dz,w)=>{for(let i=0;i<7;i++){const h=.34*(7-i),o=i*.55;if(dx)addBox(x+dx*o,z,.56,h,w,M(0xb0b4b8));else addBox(x,z+dz*o,w,h,.56,M(0xb0b4b8))}};
   const e=half-.8;ramp(-e+.3,-half*.4,1,0,8);ramp(e-.3,half*.4,-1,0,8);ramp(-half*.4,-e+.3,0,1,8);ramp(half*.4,e-.3,0,-1,8);
@@ -205,7 +209,7 @@ function updBall(dt){const b=ball;if(!b)return;
   for(const k of cols){if(b.y-b.r>=k.top)continue;const r=b.r;if(b.x>k.a-r&&b.x<k.b+r&&b.z>k.c-r&&b.z<k.e+r){const o=[b.x-(k.a-r),(k.b+r)-b.x,b.z-(k.c-r),(k.e+r)-b.z],m=Math.min(...o);
     if(m===o[0]){b.x=k.a-r;b.vx=-Math.abs(b.vx)*.7}else if(m===o[1]){b.x=k.b+r;b.vx=Math.abs(b.vx)*.7}else if(m===o[2]){b.z=k.c-r;b.vz=-Math.abs(b.vz)*.7}else{b.z=k.e+r;b.vz=Math.abs(b.vz)*.7}}}
   const lim=half-.5-b.r;if(Math.abs(b.x)>lim){b.x=Math.sign(b.x)*lim;b.vx*=-.7}if(Math.abs(b.z)>lim){b.z=Math.sign(b.z)*lim;b.vz*=-.7}
-  if(b.y>9.6-b.r&&TH.roof){b.y=9.6-b.r;b.vy=-Math.abs(b.vy)*.5}
+  if(b.y>roomH-.4-b.r&&TH.roof){b.y=roomH-.4-b.r;b.vy=-Math.abs(b.vy)*.5}
   if(b.vy<=.5&&onPad({x:b.x,y:b.y-b.r,z:b.z}))b.vy=15;
   b.cd=Math.max(0,b.cd-dt);
   if(b.cd<=0){const K=[{p:rig.position,v:vel,mine:true}];const hw=myHandsWorld();if(hw)hw.forEach(w=>K.push({p:{x:w.x,y:w.y-1,z:w.z},v:vel,mine:true,hand:true}));
@@ -233,42 +237,43 @@ function windowize(W,tp){for(const key in W){const i=+key.split(',')[0];if(i<1||
   if(tp==='H'){addBox(x,z+sg*1.4,2.4,3.4,2.4,crateCol());addBox(x,z+sg*3.8,2.4,1.8,2.4,crateCol())}else{addBox(x+sg*1.4,z,2.4,3.4,2.4,crateCol());addBox(x+sg*3.8,z,2.4,1.8,2.4,crateCol())}}}
 const ceil=new THREE.Mesh(new THREE.PlaneGeometry(90,90),new THREE.MeshLambertMaterial({color:0xb5ad82,side:THREE.DoubleSide}));ceil.rotation.x=Math.PI/2;ceil.position.y=10;scene.add(ceil);
 const panelMat=new THREE.MeshBasicMaterial({color:0xfff7c0});
-const sizeFor=n=>n<=1?4:n===2?5:n<=4?6:n<=6?7:8;
+const sizeFor=n=>TH.size||(n<=1?4:n===2?5:n<=4?6:n<=6?7:8);
+let roomH=10;
 function buildWorld(n){
   worldObjs.forEach(o=>scene.remove(o));worldObjs.length=0;cols.length=0;for(const k in WH)delete WH[k];for(const k in WV)delete WV[k];
-  N=n;half=N*cell/2;const mt=themeMats(TH);wallMat=mt.wall;ground.material=mt.floor;s=7+curMap*1013;pads=[];ball=null;
+  N=n;half=N*cell/2;roomH=TH.h||10;ceil.position.y=roomH;const mt=themeMats(TH);wallMat=mt.wall;ground.material=mt.floor;s=7+curMap*1013;pads=[];ball=null;
   scene.background.setHex(TH.sky);scene.fog.color.setHex(TH.sky);scene.fog.near=TH.fog[0];scene.fog.far=TH.fog[1];hemi.color.setHex(TH.hemi[0]);hemi.groundColor.setHex(TH.hemi[1]);hemi.intensity=TH.hemi[2];sun.intensity=TH.sun||.25;
   ceil.visible=!!TH.roof;if(TH.roof)ceil.material.color.setHex(TH.ceil);panelMat.color.setHex(TH.light||0xffffff);
 const A=2*half-4,k2=(N/5)**2,sc=(2*half+20)/90;
   ground.scale.set(sc,sc,1);ceil.scale.set(sc,sc,1);mt.fT.repeat.set(30*sc,30*sc);
   for(let i=0;i<3;i++)addBox(-10+i*1.6,-12,1.6,.7+i*.6,4,0x9a8a70); // stairs
   for(let i=0;i<=N;i++)for(let j=0;j<N;j++){const edge=i===0||i===N;
-    const cx=-half+j*cell+cell/2,cz=-half+i*cell;if(edge||(rnd()<TH.wallP&&ok(cx,cz))){WH[i+','+j]=addBox(cx,cz,cell+.4,10,.4,wallMat)}
-    const ox=-half+i*cell,oz=-half+j*cell+cell/2;if(edge||(rnd()<TH.wallP&&ok(ox,oz))){WV[i+','+j]=addBox(ox,oz,.4,10,cell+.4,wallMat)}}
+    const cx=-half+j*cell+cell/2,cz=-half+i*cell;if(edge||(rnd()<TH.wallP&&ok(cx,cz))){WH[i+','+j]=addBox(cx,cz,cell+.4,roomH,.4,wallMat)}
+    const ox=-half+i*cell,oz=-half+j*cell+cell/2;if(edge||(rnd()<TH.wallP&&ok(ox,oz))){WV[i+','+j]=addBox(ox,oz,.4,roomH,cell+.4,wallMat)}}
   for(let g=0;g<200;g++){const res=bfs(Math.floor((8+half)/cell),Math.floor(half/cell));let done=true;
     outer:for(let r=0;r<N;r++)for(let c=0;c<N;c++){if(res.d[r*N+c]>=0)continue;
       for(const [a,b,tp,i1,i2] of [[r-1,c,'H',r,c],[r+1,c,'H',r+1,c],[r,c-1,'V',c,r],[r,c+1,'V',c+1,r]]){if(a<0||b<0||a>=N||b>=N)continue;if(res.d[a*N+b]>=0){dropWall(tp==='H'?WH:WV,i1+','+i2);done=false;break outer}}}
     if(done)break}
   windowize(WH,'H');windowize(WV,'V');
   // hallways: two long parallel walls through the middle of a room, 3.2 m apart inside (two gorillas side by side), open at both ends
-  halls=[];const HW=1.8,HL=cell-3;const want=Math.round(3*k2)+2;for(let t=0;t<60&&halls.length<want;t++){const i=Math.floor(rnd()*N),j=Math.floor(rnd()*N),cx=-half+j*cell+cell/2,cz=-half+i*cell+cell/2;
+  halls=[];const HW=1.8,HL=cell-3;const want=TH.noHalls?0:Math.round(3*k2)+2;for(let t=0;t<60&&halls.length<want;t++){const i=Math.floor(rnd()*N),j=Math.floor(rnd()*N),cx=-half+j*cell+cell/2,cz=-half+i*cell+cell/2;
     const along=rnd()<.5,ex=along?HL/2+1.4:HW+.6,ez=along?HW+.6:HL/2+1.4;
     if(!ok(cx,cz)||Math.hypot(cx,cz-8)<HL/2+3||Math.hypot(cx-10,cz+6)<HL/2+4||halls.some(h=>Math.abs(h.x-cx)<1&&Math.abs(h.z-cz)<1)||cols.some(k=>k.b>cx-ex&&k.a<cx+ex&&k.e>cz-ez&&k.c<cz+ez))continue;
     if(along){addBox(cx,cz-HW,HL,10,.4,wallMat);addBox(cx,cz+HW,HL,10,.4,wallMat)}else{addBox(cx-HW,cz,.4,10,HL,wallMat);addBox(cx+HW,cz,.4,10,HL,wallMat)}
     halls.push({x:cx,z:cz,along})}
   const okH=(x,z)=>ok(x,z)&&!halls.some(h=>Math.abs(x-h.x)<cell/2&&Math.abs(z-h.z)<cell/2&&(h.along?Math.abs(z-h.z)<HW+3:Math.abs(x-h.x)<HW+3));
-  for(let i=0;i<Math.round(TH.pillars*k2);i++){const x=(rnd()-.5)*(A-4),z=(rnd()-.5)*(A-4);if(okH(x,z))addBox(x,z,1,10,1,wallMat);}
+  for(let i=0;i<Math.round(TH.pillars*k2);i++){const x=(rnd()-.5)*(A-4),z=(rnd()-.5)*(A-4);if(okH(x,z))addBox(x,z,TH.h?2.4:1,roomH,TH.h?2.4:1,wallMat);}
   for(let i=0;i<Math.round((TH.smalls??16)*k2);i++){const x=(rnd()-.5)*(A-4),z=(rnd()-.5)*(A-4);if(okH(x,z))addBox(x,z,1.2,.6+rnd()*.5,1.2,0x7a6a4a);}
   for(let i=0;i<Math.round(TH.boxes*k2);i++){const x=(rnd()-.5)*(A-6),z=(rnd()-.5)*(A-6);if(okH(x,z))addBox(x,z,2.5+rnd()*2,1.4+rnd()*4,2.5+rnd()*2,crateCol());}
   for(let i=0;i<3;i++)addBox(8+i*2.4,-6,2.4,1.5*(i+1),4,crateCol());
-  if(TH.roof){const pl=Math.floor((half-5)/10)*10;for(let gx=-pl;gx<=pl;gx+=10)for(let gz=-pl;gz<=pl;gz+=10){const p=new THREE.Mesh(new THREE.BoxGeometry(1.4,.06,.7),panelMat);p.position.set(gx,9.97,gz);scene.add(p);worldObjs.push(p)}}
+  if(TH.roof){const pl=Math.floor((half-5)/10)*10;for(let gx=-pl;gx<=pl;gx+=10)for(let gz=-pl;gz<=pl;gz+=10){const p=new THREE.Mesh(new THREE.BoxGeometry(1.4,.06,.7),panelMat);p.position.set(gx,roomH-.03,gz);scene.add(p);worldObjs.push(p)}}
   const free=(x,z,pad)=>ok(x,z)&&!cols.some(k=>x>k.a-pad&&x<k.b+pad&&z>k.c-pad&&z<k.e+pad);
   const spot=pad=>{for(let n=0;n<40;n++){const x=(rnd()-.5)*(A-6),z=(rnd()-.5)*(A-6);if(free(x,z,pad))return[x,z]}return null};
   for(let i=0;i<Math.round(TH.trees*k2);i++){const q=spot(1.5);if(!q)continue;addBox(q[0],q[1],.9,7.2,.9,0x6b4a2b);
     const cn=new THREE.Mesh(new THREE.SphereGeometry(2.4,10,8),M([0x2f7d32,0x3f9a3a,0x276b2c][i%3]));cn.position.set(q[0],7.6,q[1]);cn.scale.y=.75;scene.add(cn);worldObjs.push(cn)}
   for(let i=0;i<Math.round(TH.pads*k2);i++){const q=spot(1.3);if(q)makePad(q[0],q[1])}
   for(let i=0;i<Math.round((TH.water||0)*k2);i++){const q=spot(.5);if(!q)continue;const w=new THREE.Mesh(new THREE.PlaneGeometry(3+rnd()*5,3+rnd()*5),new THREE.MeshBasicMaterial({color:0x3fc7ff,transparent:true,opacity:.45}));w.rotation.x=-Math.PI/2;w.position.set(q[0],.02,q[1]);scene.add(w);worldObjs.push(w)}
-  for(let i=0;i<Math.round((TH.icicles||0)*k2);i++){const x=(rnd()-.5)*A,z=(rnd()-.5)*A,h=.8+rnd()*1.8;const ic=new THREE.Mesh(new THREE.ConeGeometry(.18+rnd()*.2,h,6),new THREE.MeshLambertMaterial({color:0xe8fbff,transparent:true,opacity:.85}));ic.rotation.x=Math.PI;ic.position.set(x,10-h/2,z);scene.add(ic);worldObjs.push(ic)}
+  for(let i=0;i<Math.round((TH.icicles||0)*k2);i++){const x=(rnd()-.5)*A,z=(rnd()-.5)*A,h=.8+rnd()*1.8;const ic=new THREE.Mesh(new THREE.ConeGeometry(.18+rnd()*.2,h,6),new THREE.MeshLambertMaterial({color:0xe8fbff,transparent:true,opacity:.85}));ic.rotation.x=Math.PI;ic.position.set(x,roomH-h/2,z);scene.add(ic);worldObjs.push(ic)}
   if(TH.props)PROPS[TH.props]({A,spot,free,k2});
   if(TH.stars){const g=new THREE.BufferGeometry(),v=[];for(let i=0;i<700;i++){const a=rnd()*6.283,e=.08+rnd()*1.4,R=150;v.push(Math.cos(a)*Math.cos(e)*R,Math.sin(e)*R,Math.sin(a)*Math.cos(e)*R)}g.setAttribute('position',new THREE.Float32BufferAttribute(v,3));
     const st=new THREE.Points(g,new THREE.PointsMaterial({color:0xffffff,size:.7,fog:false}));scene.add(st);worldObjs.push(st);
@@ -351,7 +356,7 @@ function settle(){const g=topAt(rig.position.x,rig.position.z,rig.position.y,.4,
 function pushOut(){const p=rig.position;for(const k of cols){if(p.y>=k.top-.4)continue;
   if(p.x>k.a-.3&&p.x<k.b+.3&&p.z>k.c-.3&&p.z<k.e+.3){const o=[p.x-(k.a-.3),(k.b+.3)-p.x,p.z-(k.c-.3),(k.e+.3)-p.z];const m=Math.min(...o);
     if(m===o[0]){p.x=k.a-.3;wallHit=.3;wallNx=-1;wallNz=0;if(vel.x>0)vel.x*=-.9}else if(m===o[1]){p.x=k.b+.3;wallHit=.3;wallNx=1;wallNz=0;if(vel.x<0)vel.x*=-.9}else if(m===o[2]){p.z=k.c-.3;wallHit=.3;wallNx=0;wallNz=-1;if(vel.z>0)vel.z*=-.9}else{p.z=k.e+.3;wallHit=.3;wallNx=0;wallNz=1;if(vel.z<0)vel.z*=-.9}}}
-  const lim=half-.8;p.x=Math.max(-lim,Math.min(lim,p.x));p.z=Math.max(-lim,Math.min(lim,p.z));const capY=TH.cap||5.9;if(p.y>capY){p.y=capY;if(vel.y>0)vel.y=0}}
+  const lim=half-.8;p.x=Math.max(-lim,Math.min(lim,p.x));p.z=Math.max(-lim,Math.min(lim,p.z));const capY=TH.cap||(roomH-4.1);if(p.y>capY){p.y=capY;if(vel.y>0)vel.y=0}}
 function moveDesk(dt){
   const camOn=cam.on&&cam.tracked;if(camOn){cam.turnS+=(cam.turn-cam.turnS)*Math.min(1,dt*7);yaw-=cam.turnS*2.4*dt}
   let f=Math.max(-1,Math.min(1,(camOn?cam.fwd:0)+(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0)-joy.y));let r=Math.max(-1,Math.min(1,(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0)+joy.x));const sn=Math.sin(yaw),cs=Math.cos(yaw);
@@ -408,7 +413,7 @@ function playersChanged(n){curPlayers=n;clearTimeout(mapT);if(sizeFor(n)===N&&(n
 
 // map rotation (shared clock, so every player in a room is on the same map)
 let lastLbl='';
-function switchMap(i,why){curMap=i;TH=MAPS[i];buildWorld(N);bots.forEach(b=>{b.dest=null;b.mode=null});startRound();note(why||('Map: '+TH.name),3000);paintPicker()}
+function switchMap(i,why){curMap=i;TH=MAPS[i];buildWorld(sizeFor(curPlayers||1));bots.forEach(b=>{b.dest=null;b.mode=null});startRound();note(why||('Map: '+TH.name),3000);paintPicker()}
 function tickMap(){const want=mapNow();if(want!==curMap){switchMap(want);return}
   const sec=Math.ceil(msToNext()/1000),l='· 🗺 '+TH.name+(lockedMap>=0?'':' · next '+MAPS[(curMap+1)%MAPS.length].name+' in '+Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0'));
   if(l!==lastLbl){lastLbl=l;$('mapLbl').textContent=l}}
