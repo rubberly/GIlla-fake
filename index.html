@@ -702,7 +702,7 @@ var cam={on:false,loading:false,lm:null,hl:null,video:null,stream:null,tracked:f
   hands:REST_H.map(v=>v.clone()),el:REST_E.map(v=>v.clone()),tH:REST_H.map(v=>v.clone()),tE:REST_E.map(v=>v.clone()),
   fH:[new OneEuro(1.4,4),new OneEuro(1.4,4)],fE:[new OneEuro(1.2,3),new OneEuro(1.2,3)],armLost:[0,0],
   hq:[new THREE.Quaternion(),new THREE.Quaternion()],hqT:[new THREE.Quaternion(),new THREE.Quaternion()],curl:[RELAX.map(r=>r.slice()),RELAX.map(r=>r.slice())],curlT:[RELAX,RELAX],handSeen:[0,0],fingers:0,
-  mode:'body',hy:[null,null],hv:[0,0],hs:[.1,.1],prevH:[null,null],pumpE:0,bobE:0,bodyV:0,jumpT:0,pD:null,pM:null,vy:[0,0],spd:[0,0],swing:0,fwd:0,turn:0,turnS:0,jump:false,jumpCd:0,lost:0,neutral:null,calib:[],q:0,fps:0,n:0};
+  mode:'body',lastXY:[null,null],hy:[null,null],hv:[0,0],hs:[.1,.1],prevH:[null,null],pumpE:0,bobE:0,bodyV:0,jumpT:0,pD:null,pM:null,vy:[0,0],spd:[0,0],swing:0,fwd:0,turn:0,turnS:0,jump:false,jumpCd:0,lost:0,neutral:null,calib:[],q:0,fps:0,n:0};
 const MP_VER='1.2.2',MP_MODEL=n=>'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_'+n+'/float16/1/pose_landmarker_'+n+'.task',
   HAND_MODEL='https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task';
 async function startCam(mode){mode=mode==='hands'?'hands':'body';if(cam.loading)return;if(cam.on){const was=cam.mode;stopCam();if(was===mode)return}const back=mode==='hands';
@@ -746,9 +746,13 @@ function elbowIK(S,W,k){const d=W.clone().sub(S),dl=d.length()||.001,Lu=.55,Lf=.
 function handTick(now,dtc){let r;try{r=cam.hl.detectForVideo(cam.video,now)}catch(e){return}
   const found=[null,null];
   if(r&&r.landmarks&&r.landmarks.length){const hd=r.handednesses||r.handedness||[];
-    // the back camera isn't mirrored, so MediaPipe's Left/Right labels come out swapped
-    r.landmarks.forEach((l,i)=>{const lab=((hd[i]||[])[0]||{}).categoryName;let k=lab==='Left'?1:lab==='Right'?0:(l[0].x<.5?0:1);if(found[k])k=1-k;if(!found[k])found[k]={l,w:r.worldLandmarks&&r.worldLandmarks[i]}});
-    if(found[0]&&found[1]&&found[0].l[9].x>found[1].l[9].x+.15){const t=found[0];found[0]=found[1];found[1]=t}}
+    // which hand is which comes from where it is, not MediaPipe's Left/Right guess (that flips around on the back camera).
+    // The back camera sees what you see: your left hand is on the left of the picture.
+    const hs=r.landmarks.slice(0,2).map((l,i)=>({l,w:r.worldLandmarks&&r.worldLandmarks[i],x:l[9].x,y:l[9].y}));
+    if(hs.length===2){hs.sort((a,b)=>a.x-b.x);found[0]=hs[0];found[1]=hs[1]}
+    else{const h=hs[0];let k=-1,bd=.3;for(let j=0;j<2;j++){if(!cam.lastXY[j]||now-cam.lastXY[j].t>800)continue;const d=Math.hypot(h.x-cam.lastXY[j].x,h.y-cam.lastXY[j].y);if(d<bd){bd=d;k=j}}
+      if(k<0)k=h.x<.5?0:1;found[k]=h}
+    for(let j=0;j<2;j++)if(found[j])cam.lastXY[j]={x:found[j].x,y:found[j].y,t:now}}
   let n=0,sx=0,fists=0;const vys=[];
   for(let k=0;k<2;k++){const h=found[k];
     if(!h||!h.w){cam.armLost[k]+=dtc;cam.hy[k]=null;if(cam.armLost[k]>1.1){cam.tE[k].lerp(REST_E[k],.2);cam.tH[k].lerp(REST_H[k],.2);cam.fH[k].reset();cam.fE[k].reset()}continue}
