@@ -204,7 +204,7 @@ function updBall(dt){const b=ball;if(!b)return;
   const fl=topAt(b.x,b.z,b.y,.2,0);if(b.y-b.r<fl){b.y=fl+b.r;b.vy=b.vy<-1.5?-b.vy*b.bounce:0;const f=Math.pow(b.fric,dt);b.vx*=f;b.vz*=f}
   for(const k of cols){if(b.y-b.r>=k.top)continue;const r=b.r;if(k.bot&&b.y<k.bot){if(b.y+r>k.bot&&b.x>k.a&&b.x<k.b&&b.z>k.c&&b.z<k.e){b.y=k.bot-r;b.vy=-Math.abs(b.vy)*.5}continue}if(b.x>k.a-r&&b.x<k.b+r&&b.z>k.c-r&&b.z<k.e+r){const o=[b.x-(k.a-r),(k.b+r)-b.x,b.z-(k.c-r),(k.e+r)-b.z],m=Math.min(...o);
     if(m===o[0]){b.x=k.a-r;b.vx=-Math.abs(b.vx)*.7}else if(m===o[1]){b.x=k.b+r;b.vx=Math.abs(b.vx)*.7}else if(m===o[2]){b.z=k.c-r;b.vz=-Math.abs(b.vz)*.7}else{b.z=k.e+r;b.vz=Math.abs(b.vz)*.7}}}
-  const lim=half-.5-b.r;if(Math.abs(b.x)>lim){b.x=Math.sign(b.x)*lim;b.vx*=-.7}if(Math.abs(b.z)>lim){b.z=Math.sign(b.z)*lim;b.vz*=-.7}
+  const lim=ext-.5-b.r;if(Math.abs(b.x)>lim){b.x=Math.sign(b.x)*lim;b.vx*=-.7}if(Math.abs(b.z)>lim){b.z=Math.sign(b.z)*lim;b.vz*=-.7}
   if(b.y>roomH-.4-b.r&&TH.roof){b.y=roomH-.4-b.r;b.vy=-Math.abs(b.vy)*.5}
   if(b.vy<=.5&&onPad({x:b.x,y:b.y-b.r,z:b.z}))b.vy=15;
   b.cd=Math.max(0,b.cd-dt);
@@ -230,7 +230,7 @@ function touching(p){if(p.y<.1)return true;for(const k of cols)if(p.x>k.a-.08&&p
 
 // backrooms maze: its size follows how many players are in the room (same seed, so everyone gets the same map)
 let wallMat=null;
-let N=5,halls=[];const cell=14;let half=N*cell/2;const ok=(x,z)=>Math.hypot(x,z-8)>6,WH={},WV={};
+let N=5,halls=[],ext=35;const cell=14;let half=N*cell/2;const ok=(x,z)=>Math.hypot(x,z-8)>6,WH={},WV={};
 function dropWall(W,key){const w=W[key];if(w){scene.remove(w);if(w.lint)scene.remove(w.lint);cols.splice(cols.indexOf(w.col),1);delete W[key]}}
 function windowize(W,tp){for(const key in W){const i=+key.split(',')[0];if(i<1||i>N-1||W[key].tun||rnd()>TH.winP)continue;const w=W[key];w.win=true;w.scale.y=4.5/roomH;w.position.y=2.25;w.col.top=4.5;
   const lb=TH.two?L2B:7.5,l=w.clone();l.scale.y=(roomH-lb)/roomH;l.position.y=(roomH+lb)/2;w.lint=l;scene.add(l);worldObjs.push(l);const sg=rnd()<.5?1:-1,x=w.position.x,z=w.position.z;
@@ -270,29 +270,29 @@ const A=2*half-4,k2=(N/5)**2,sc=(2*half+20)/90;
       if(tp==='H'){const m=(q.x0+q.x1)/2;addDeck(q.x0-.2,q.x1+.2,q.z-.2,q.z+.2,top,roomH);addDeck(q.x0-.2,m-o,q.z-.2,q.z+.2,L2T,top);addDeck(m+o,q.x1+.2,q.z-.2,q.z+.2,L2T,top)}
       else{const m=(q.z0+q.z1)/2;addDeck(q.x-.2,q.x+.2,q.z0-.2,q.z1+.2,top,roomH);addDeck(q.x-.2,q.x+.2,q.z0-.2,m-o,L2T,top);addDeck(q.x-.2,q.x+.2,m+o,q.z1+.2,L2T,top)}})}
   const inBig=(r,c)=>big&&r>=big.r&&r<=big.r+1&&c>=big.c&&c<=big.c+1;
-  // --- hallways inside the walls: a wall between two rooms becomes a 3.2 m wide covered corridor with a doorway into each room ---
-  const HW=1.8,want=TH.noHalls?0:Math.round(2.5*k2)+2;
-  const cand=[];for(const key in WH){const [i,j]=key.split(',').map(Number);if(i>0&&i<N)cand.push(['H',i,j])}for(const key in WV){const [i,j]=key.split(',').map(Number);if(i>0&&i<N)cand.push(['V',i,j])}
-  for(let t=0;t<cand.length*2&&halls.length<want;t++){const [tp,i,j]=cand[Math.floor(rnd()*cand.length)],W=tp==='H'?WH:WV,key=i+','+j,w=W[key];if(!w||w.tun)continue;
-    const q=wallRect(tp,i,j),along=tp==='H',cx=along?(q.x0+q.x1)/2:q.x,cz=along?q.z:(q.z0+q.z1)/2;
-    const [x0,x1,z0,z1]=along?[q.x0,q.x1,q.z-HW-.2,q.z+HW+.2]:[q.x-HW-.2,q.x+HW+.2,q.z0,q.z1];
-    if(Math.hypot(cx,cz-8)<11||!ok(cx,cz))continue;
-    // nothing but walls may sit where the hallway goes
-    scene.remove(w);cols.splice(cols.indexOf(w.col),1);
-    const clash=cols.some(k=>k.b>x0+.3&&k.a<x1-.3&&k.e>z0+.3&&k.c<z1-.3&&!((k.b-k.a<.5||k.e-k.c<.5)&&k.top>=roomH-.01));
-    if(clash){scene.add(w);cols.push(w.col);continue}
-    w.tun=true;const H2=TH.two?L2T:roomH,CEIL=4.2,DW=2.6,DH=3.3,s1=rnd()<.5?1:-1;
-    // side walls (with a doorway near opposite ends), end caps, the hallway's ceiling, and the wall above it
-    const side=(o,dc)=>{const [a,b]=along?[x0,x1]:[z0,z1],d0=dc-DW/2,d1=dc+DW/2;
-      const seg=(u0,u1,bt,tp2)=>along?addDeck(u0,u1,cz+o-.2,cz+o+.2,bt,tp2):addDeck(cx+o-.2,cx+o+.2,u0,u1,bt,tp2);
-      seg(a,d0,0,H2).col.bot=0;seg(d1,b,0,H2).col.bot=0;seg(d0,d1,DH,H2)};
-    const mid=along?cx:cz;side(-HW,mid+s1*3.6);side(HW,mid-s1*3.6);
-    if(along){addBox(x0+.2,cz,.4,H2,2*HW,wallMat);addBox(x1-.2,cz,.4,H2,2*HW,wallMat);addDeck(x0,x1,cz-HW,cz+HW,CEIL,H2,deckMat)}
-    else{addBox(cx,z0+.2,2*HW,H2,.4,wallMat);addBox(cx,z1-.2,2*HW,H2,.4,wallMat);addDeck(cx-HW,cx+HW,z0,z1,CEIL,H2,deckMat)}
-    if(TH.two)along?addDeck(q.x0-.2,q.x1+.2,cz-.2,cz+.2,L2T,roomH):addDeck(cx-.2,cx+.2,q.z0-.2,q.z1+.2,L2T,roomH);
-    // a light strip down the middle
-    const lt=new THREE.Mesh(new THREE.BoxGeometry(along?cell-2:.5,.05,along?.5:cell-2),panelMat);lt.position.set(cx,CEIL-.03,cz);scene.add(lt);worldObjs.push(lt);
-    halls.push({x:cx,z:cz,along,s1});keep.push([x0,x1,z0,z1])}
+  // --- hallways out of the map: a doorway in the outer wall, a covered hallway going outside, and a room at the end ---
+  ext=half;const CL=16,RS=14,DW=1.6,CH=4.2,RH=TH.two?8:7,want=(TH.noHalls||!TH.wallP)?0:(N>=6?3:2);
+  const sideJ={0:[],1:[],2:[],3:[]};
+  for(let t=0;t<60&&halls.length<want;t++){const sd=Math.floor(rnd()*4),j=1+Math.floor(rnd()*(N-2));if(sideJ[sd].some(q=>Math.abs(q-j)<2))continue;
+    const W=sd<2?WH:WV,key=(sd%2?N:0)+','+j,w=W[key];if(!w||w.tun)continue;const m=-half+j*cell+cell/2;
+    // world rect from (u = across the hallway, v = distance out from the map's wall)
+    const R=(u0,u1,v0,v1)=>sd===0?[m+u0,m+u1,-half-v1,-half-v0]:sd===1?[m+u0,m+u1,half+v0,half+v1]:sd===2?[-half-v1,-half-v0,m+u0,m+u1]:[half+v0,half+v1,m+u0,m+u1];
+    const ins=R(-2.2,2.2,-4,-.3);if(hit(ins[0],ins[1],ins[2],ins[3]))continue;
+    const B=(u0,u1,v0,v1,bot,top,mat)=>{const r=R(u0,u1,v0,v1);return addDeck(r[0],r[1],r[2],r[3],bot,top,mat)};
+    scene.remove(w);cols.splice(cols.indexOf(w.col),1);w.tun=true;sideJ[sd].push(j);
+    // outer wall with a doorway
+    B(-cell/2-.2,-DW,-.2,.2,0,roomH);B(DW,cell/2+.2,-.2,.2,0,roomH);B(-DW,DW,-.2,.2,CH,roomH);
+    // the hallway: two walls and a roof
+    B(-DW-.4,-DW,.2,CL,0,CH+.4);B(DW,DW+.4,.2,CL,0,CH+.4);B(-DW,DW,.2,CL,CH,CH+.4,deckMat);
+    for(let v=3;v<CL;v+=5){const r=R(-.35,.35,v-.25,v+.25),lt=new THREE.Mesh(new THREE.BoxGeometry(r[1]-r[0],.05,r[3]-r[2]),panelMat);lt.position.set((r[0]+r[1])/2,CH-.03,(r[2]+r[3])/2);scene.add(lt);worldObjs.push(lt)}
+    // the room at the end
+    const h=RS/2,V0=CL,V1=CL+RS;B(-h-.2,-DW,V0-.2,V0+.2,0,RH);B(DW,h+.2,V0-.2,V0+.2,0,RH);B(-DW,DW,V0-.2,V0+.2,CH,RH);
+    B(-h-.2,h+.2,V1-.2,V1+.2,0,RH);B(-h-.2,-h+.2,V0,V1,0,RH);B(h-.2,h+.2,V0,V1,0,RH);
+    if(TH.roof){B(-h-.2,h+.2,V0-.2,V1+.2,RH,RH+.3,deckMat);const r=R(-.7,.7,V0+RS/2-.35,V0+RS/2+.35),p=new THREE.Mesh(new THREE.BoxGeometry(r[1]-r[0],.06,r[3]-r[2]),panelMat);p.position.set((r[0]+r[1])/2,RH-.03,(r[2]+r[3])/2);scene.add(p);worldObjs.push(p)}
+    // something to climb in each room
+    const sg=rnd()<.5?1:-1;[[3.2,1.2],[5.4,2.4],[5.4,3.6]].forEach(([u,ht],k)=>{const r=R(sg*u-1.1,sg*u+1.1,V1-2.6-(k===2?2.2:0),V1-.4-(k===2?2.2:0));addBox((r[0]+r[1])/2,(r[2]+r[3])/2,r[1]-r[0],ht,r[3]-r[2],crateCol())});
+    if(TH.pads){const r=R(-1,1,V0+5,V0+7);makePad((r[0]+r[1])/2,(r[2]+r[3])/2)}
+    keep.push(ins);ext=half+V1+1;const dc=R(0,0,-.2,-.2);halls.push({sd,x:dc[0],z:dc[2],out:R(0,0,V0+RS/2,V0+RS/2)})}
   windowize(WH,'H');windowize(WV,'V');balconies();
   // --- stairs + second-floor slabs ---
   if(TH.two){const SW=3,NS=19,stairs={};
@@ -301,7 +301,7 @@ const A=2*half-4,k2=(N/5)**2,sc=(2*half+20)/90;
       if(sd===0)R=[X+u0,X+u1,Z+v0,Z+v1];else if(sd===1)R=[X+C-u1,X+C-u0,Z+C-v1,Z+C-v0];else if(sd===2)R=[X+v0,X+v1,Z+C-u1,Z+C-u0];else R=[X+C-v1,X+C-v0,Z+u0,Z+u1];return R};
     const wantS=Math.max(2,Math.round(N*N/7));let made=0;
     for(let t=0;t<120&&made<wantS;t++){const r=Math.floor(rnd()*N),c=Math.floor(rnd()*N),sd=Math.floor(rnd()*4);if(inBig(r,c)||stairs[r+','+c]!=null)continue;
-      const A2=loc(r,c,sd,.8,cell-.8,.3,SW+.3);if(hit(A2[0],A2[1],A2[2],A2[3])||!ok((A2[0]+A2[1])/2,(A2[2]+A2[3])/2))continue;
+      const A2=loc(r,c,sd,.8,cell-.8,.3,SW+.3);if(hit(A2[0],A2[1],A2[2],A2[3])||keep.some(K=>K[1]>A2[0]-1&&K[0]<A2[1]+1&&K[3]>A2[2]-1&&K[2]<A2[3]+1)||!ok((A2[0]+A2[1])/2,(A2[2]+A2[3])/2))continue;
       const sl=loc(r,c,sd,0,cell,SW+.3,SW+2.6);if(hit(sl[0],sl[1],sl[2],sl[3]))continue;
       for(let k=0;k<NS;k++){const u=1.1+k*.6,R=loc(r,c,sd,u,u+.6,.4,SW+.3),h=L2T*(k+1)/NS;addBox((R[0]+R[1])/2,(R[2]+R[3])/2,R[1]-R[0],h,R[3]-R[2],crateCol())}
       stairs[r+','+c]=sd;made++;keep.push(A2);halls.st=(halls.st||[]).concat([{r,c,sd,bot:loc(r,c,sd,.2,.8,.4,SW+.3),top:loc(r,c,sd,cell-2.2,cell-1.6,SW+.6,SW+1.2)}])}
@@ -310,6 +310,7 @@ const A=2*half-4,k2=(N/5)**2,sc=(2*half+20)/90;
     for(let r=0;r<N;r++)for(let c=0;c<N;c++){if(inBig(r,c))continue;const [X,Z]=cellXY(r,c),sd=stairs[r+','+c];
       const R=sd==null?[X,X+cell,Z,Z+cell]:loc(r,c,sd,0,cell,SW+.3,cell);addDeck(R[0],R[1],R[2],R[3],L2B,L2T,slabMats);
       const p=new THREE.Mesh(new THREE.BoxGeometry(1.4,.06,.7),panelMat);p.position.set(X+cell/2,L2B-.03,Z+cell/2);scene.add(p);worldObjs.push(p)}}
+  {const sc2=(2*ext+20)/90;ground.scale.set(sc2,sc2,1);ceil.scale.set(sc2,sc2,1);mt.fT.repeat.set(30*sc2,30*sc2)}
   const okH=(x,z)=>ok(x,z)&&!keep.some(R=>x>R[0]-1.5&&x<R[1]+1.5&&z>R[2]-1.5&&z<R[3]+1.5);
   for(let i=0;i<Math.round(TH.pillars*k2);i++){const x=(rnd()-.5)*(A-4),z=(rnd()-.5)*(A-4);if(okH(x,z))addBox(x,z,TH.h?2.4:1,roomH,TH.h?2.4:1,wallMat);}
   for(let i=0;i<Math.round((TH.smalls??16)*k2);i++){const x=(rnd()-.5)*(A-4),z=(rnd()-.5)*(A-4);if(okH(x,z))addBox(x,z,1.2,.6+rnd()*.5,1.2,0x7a6a4a);}
@@ -392,7 +393,8 @@ function makeGorillaOld(){
   const mk=x=>{const p=new THREE.Group();p.position.set(x,1.4,0);g.add(p);part(.28,1,.28,0,-.45,0,dark,p);return p};
   g.userData.l=mk(-.65);g.userData.r=mk(.65);g.scale.setScalar(1.2);scene.add(g);return g}
 const bots=[makeGorilla(),makeGorilla(),makeGorilla()],allBots=bots.slice();let botsOn=true;
-function setBots(on){botsOn=on;bots.length=0;allBots.forEach(b=>{b.visible=on;if(on)bots.push(b);else setIt(b,false)})}
+const botsFor=n=>Math.max(0,4-n); // 1 player: 3 bots, 2: 2, 3: 1, 4+: none
+function setBots(k){k=k===true?3:k===false?0:k;botsOn=k>0;bots.length=0;allBots.forEach((b,i)=>{const on=i<k;b.visible=on;if(on)bots.push(b);else setIt(b,false)})}
 function respawnBots(){bots.forEach((b,i)=>{const a=i*2.1+rnd()*2;b.position.set(Math.cos(a)*half*.63,0,Math.sin(a)*half*.63)})}respawnBots();
 
 // bananas
@@ -407,7 +409,7 @@ function pushOut(){const p=rig.position;for(const k of cols){if(p.y>=k.top-.4)co
   if(p.x>k.a-.3&&p.x<k.b+.3&&p.z>k.c-.3&&p.z<k.e+.3&&!k.bot&&k.top-p.y<=.45&&vel.y<=2){p.y=k.top;if(vel.y<0)vel.y=0;continue}
   if(p.x>k.a-.3&&p.x<k.b+.3&&p.z>k.c-.3&&p.z<k.e+.3){const o=[p.x-(k.a-.3),(k.b+.3)-p.x,p.z-(k.c-.3),(k.e+.3)-p.z];const m=Math.min(...o);
     if(m===o[0]){p.x=k.a-.3;wallHit=.3;wallNx=-1;wallNz=0;if(vel.x>0)vel.x*=-.9}else if(m===o[1]){p.x=k.b+.3;wallHit=.3;wallNx=1;wallNz=0;if(vel.x<0)vel.x*=-.9}else if(m===o[2]){p.z=k.c-.3;wallHit=.3;wallNx=0;wallNz=-1;if(vel.z>0)vel.z*=-.9}else{p.z=k.e+.3;wallHit=.3;wallNx=0;wallNz=1;if(vel.z<0)vel.z*=-.9}}}
-  const lim=half-.8;p.x=Math.max(-lim,Math.min(lim,p.x));p.z=Math.max(-lim,Math.min(lim,p.z));const capY=TH.cap||(roomH-4.1);if(p.y>capY){p.y=capY;if(vel.y>0)vel.y=0}}
+  const lim=ext-.8;p.x=Math.max(-lim,Math.min(lim,p.x));p.z=Math.max(-lim,Math.min(lim,p.z));const capY=TH.cap||(roomH-4.1);if(p.y>capY){p.y=capY;if(vel.y>0)vel.y=0}}
 function moveDesk(dt){
   const camOn=cam.on&&cam.tracked;if(camOn){cam.turnS+=(cam.turn-cam.turnS)*Math.min(1,dt*7);yaw-=cam.turnS*2.4*dt}
   let f=Math.max(-1,Math.min(1,(camOn?cam.fwd:0)+(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0)-joy.y));let r=Math.max(-1,Math.min(1,(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0)+joy.x));const sn=Math.sin(yaw),cs=Math.cos(yaw);
@@ -451,16 +453,17 @@ bots.forEach((b,i)=>{b.col=fc[i];b.cool=0;b.spd=[1.75,1.65,1.7][i];b.userData.fu
 function setIt(e,v){e.it=v;if(e===me){paintMe();drawPanel();return}const u=e.userData;if(v&&started&&!e.isFriend)say(e,['nooo','ugh','oh no','my turn!'][Math.floor(Math.random()*4)]);u.fur.color.setHex(v?0xff3b1a:e.col);u.fur.emissive.setHex(v?0x771100:0);u.dk.color.setHex(v?0x7a1a0a:0x1c1815)}
 function note(s,ms){const m=$('msg'),m2=$('msg2');m.textContent=m2.textContent=s;m.style.opacity=m2.style.opacity=1;clearTimeout(note.t);note.t=setTimeout(()=>m.style.opacity=m2.style.opacity=0,ms||2000)}
 let roundSeq=0,seenSeq=0,roundItu='';
-const mpOn=()=>!botsOn&&friends.size>0;
+const mpOn=()=>friends.size>0;
+const botHost=()=>!mpOn()||leaderUid()===myUid;
 let roundStart=0;
 
 // map size follows player count
 let mapT=0,curPlayers=1;
-function playersChanged(n){curPlayers=n;clearTimeout(mapT);if(sizeFor(n)===N&&(n<2)===botsOn)return;
-  mapT=setTimeout(()=>{const w=sizeFor(curPlayers),wb=curPlayers<2,rs=w!==N,bc=wb!==botsOn;if(!rs&&!bc)return;const grow=w>N;
-    if(bc)setBots(wb);if(rs)buildWorld(w);bots.forEach(b=>{b.dest=null;b.mode=null});startRound();
+function playersChanged(n){curPlayers=n;clearTimeout(mapT);if(sizeFor(n)===N&&botsFor(n)===bots.length)return;
+  mapT=setTimeout(()=>{const w=sizeFor(curPlayers),nb=botsFor(curPlayers),wb=nb>bots.length,rs=w!==N,bc=nb!==bots.length;if(!rs&&!bc)return;const grow=w>N;
+    if(bc)setBots(nb);if(rs)buildWorld(w);bots.forEach(b=>{b.dest=null;b.mode=null});startRound();
     const m=rs?(grow?'Map got bigger':'Map got smaller')+' for '+curPlayers+(curPlayers===1?' player':' players')+'!':'';
-    note(bc?(wb?'Bots are back!'+(m?' '+m:''):'Bots left: just you and your friends now!'):m,3500)},4000)}
+    note(bc?(nb===0?'Bots left: just you and your friends now!':(nb===1?'1 bot':nb+' bots')+' playing with '+curPlayers+(curPlayers===1?' player':' players')+(m?'. '+m:'')):m,3500)},4000)}
 
 // map rotation (shared clock, so every player in a room is on the same map)
 let lastLbl='';
@@ -490,6 +493,7 @@ function syncPeer(p){if(p.isMe||p.kind!=='viewer')return;const pr=p.presence||{}
   if(typeof pr.rs==='number'){seenSeq=Math.max(seenSeq,pr.rs);if(pr.rs>roundSeq&&mpOn()&&g.uid===leaderUid()){roundSeq=pr.rs;roundItu=String(pr.itu||'');startRound(roundItu===myUid)}}g.tx=pr.x;g.tz=pr.z;g.ty=typeof pr.y==='number'?pr.y:0;
   const nm=clean(pr.name)||'Friend';if(nm!==g.nm){g.nm=nm;if(g.tag)g.remove(g.tag);g.tag=nameTag(nm);g.add(g.tag)}
   syncExtra(g,pr);const it=!!pr.it;if(it!==g.it)setIt(g,it);
+  if(Array.isArray(pr.bt)&&mpOn()&&g.uid===leaderUid()&&!botHost())pr.bt.slice(0,bots.length).forEach((q,i)=>{if(!Array.isArray(q)||!q.slice(0,4).every(Number.isFinite))return;const b=bots[i];b.sx=q[0];b.sy=q[1];b.sz=q[2];b.sr=q[3];const bi=!!q[4];if(bi!==b.it)setIt(b,bi)});
   if(pr.mid!==g.mid){g.mid=pr.mid;if(typeof pr.msg==='string'&&pr.msg){const m=pr.msg.replace(/[<>]/g,'').slice(0,100);say(g,m,4500);addLog(g.nm,m);if(!(pr.v&&voiceIn.has(p.peer)))speak(m,9)}}}
 function updFriends(dt,t){
   const now=performance.now();
@@ -620,7 +624,7 @@ function myArmPose(){const a=myYaw(),c=Math.cos(a),s=Math.sin(a),P=rig.position,
       const q=cq.clone().multiply(cam.hq[k]).premultiply(qy);hq.push(q.x,q.y,q.z,q.w);fc.push(...cam.curl[k].flat())}}
   else return null;
   return {ap:ap.map(n=>+n.toFixed(2)),hq:hq.map(n=>+n.toFixed(2)),fc:fc.map(n=>+Math.max(0,Math.min(2,n)).toFixed(1))}}
-function extraPresence(){const o={ry:+myYaw().toFixed(2),cs:cosIdx()};const a=myArmsLocal();if(a)o.ar=a;const ah=myArmPose();if(ah){o.ap=ah.ap;o.hq=ah.hq;o.fc=ah.fc}return o}
+function extraPresence(){const o={ry:+myYaw().toFixed(2),cs:cosIdx()};if(mpOn()&&botHost()&&bots.length)o.bt=bots.map(b=>[+b.position.x.toFixed(2),+b.position.y.toFixed(2),+b.position.z.toFixed(2),+b.rotation.y.toFixed(2),b.it?1:0]);const a=myArmsLocal();if(a)o.ar=a;const ah=myArmPose();if(ah){o.ap=ah.ap;o.hq=ah.hq;o.fc=ah.fc}return o}
 function syncExtra(g,pr){if(typeof pr.ry==='number')g.ry=pr.ry;
   g.arm=Array.isArray(pr.ar)&&pr.ar.length===6&&pr.ar.every(v=>Number.isFinite(v)&&Math.abs(v)<4)?pr.ar:null;
   const okA=(v,n,m)=>Array.isArray(v)&&v.length===n&&v.every(x=>Number.isFinite(x)&&Math.abs(x)<=m);
@@ -692,7 +696,12 @@ function updStyle(dt,t){const gs=[...allBots,...friends.values()];if(previewG)gs
 function updBots(dt,t){
   me.cool=Math.max(0,me.cool-dt);roundT-=dt;
   if(!me.it){survived+=dt;const v=Math.floor(survived);if(v!==score)setScore(v)}
-  const ents=[me,...bots],P=rig.position;
+  if(!botHost()){const P=rig.position,k=Math.min(1,dt*10);bots.forEach((b,i)=>{if(b.sx==null)return;const ox=b.position.x,oz=b.position.z;b.position.x+=(b.sx-ox)*k;b.position.y+=(b.sy-b.position.y)*k;b.position.z+=(b.sz-oz)*k;
+      let d=b.sr-b.rotation.y;d=Math.atan2(Math.sin(d),Math.cos(d));b.rotation.y+=d*k;const sp=Math.hypot(b.position.x-ox,b.position.z-oz)/Math.max(dt,1e-3),w=sp>.5?Math.sin(t*9+i):0;
+      b.userData.l.rotation.x=w;b.userData.r.rotation.x=-w;b.userData.ll.rotation.x=-w*.5;b.userData.lr.rotation.x=w*.5;
+      if(b.it&&!me.it&&me.cool<=0&&Math.hypot(P.x-b.position.x,P.z-b.position.z)<.9&&Math.abs(P.y-b.position.y)<1.6){setIt(me,true);me.cool=1.2;say(b,['gotcha!','tag!','too slow lol'][Math.floor(Math.random()*3)]);note('Tagged! You’re lava now.')}});
+    return}
+  const ents=[me,...bots,...friends.values()],P=rig.position;
   bots.forEach((b,i)=>{
     b.cool=Math.max(0,b.cool-dt);b.rt=(b.rt||0)-dt;b.modeT=(b.modeT||0)-dt;b.stun=(b.stun||0)-dt;
     const pr=cellOf(b.position.z),pc=cellOf(b.position.x),src=pr*N+pc,mr=bfs(pr,pc);
@@ -701,7 +710,7 @@ function updBots(dt,t){
       for(const o of ents){if(o===b||o.it)continue;const u=cellOf(o.position.z)*N+cellOf(o.position.x);const dd=mr.d[u]<0?1e3+Math.hypot(o.position.x-b.position.x,o.position.z-b.position.z):mr.d[u];if(dd<bd){bd=dd;tgt=o}}
       if(tgt){const u=cellOf(tgt.position.z)*N+cellOf(tgt.position.x),nx=nextCell(mr,src,u);
         if(nx>=0&&!los(b.position,tgt.position)){const c=cc(nx);steer(b,c[0],c[1],3.6,dt)}else steer(b,tgt.position.x+(tgt===me?vel.x*.35:0),tgt.position.z+(tgt===me?vel.z*.35:0),3.6,dt)}
-      if(b.cool<=0)for(const o of ents){if(o===b||o.it)continue;if(Math.hypot(o.position.x-b.position.x,o.position.z-b.position.z)<.9&&Math.abs(o.position.y-b.position.y)<1.6){setIt(o,true);say(b,['gotcha!','tag!','too slow lol'][Math.floor(Math.random()*3)]);b.cool=.8;o.cool=1.2;if(o===me)note('Tagged! You’re lava now.');break}}
+      if(b.cool<=0)for(const o of ents){if(o===b||o.it||o.isFriend)continue;if(Math.hypot(o.position.x-b.position.x,o.position.z-b.position.z)<.9&&Math.abs(o.position.y-b.position.y)<1.6){setIt(o,true);say(b,['gotcha!','tag!','too slow lol'][Math.floor(Math.random()*3)]);b.cool=.8;o.cool=1.2;if(o===me)note('Tagged! You’re lava now.');break}}
     }else{
       let thr=null,td=1e9;for(const o of ents){if(!o.it)continue;const d=Math.hypot(o.position.x-b.position.x,o.position.z-b.position.z);if(d<td){td=d;thr=o}}
       if(b.modeT>0&&b.mode==='dance'){b.rotation.y+=dt*7}else if(b.modeT>0&&(b.mode==='follow'||b.mode==='chase')){const u=cellOf(me.position.z)*N+cellOf(me.position.x),nx=nextCell(mr,src,u),dm=Math.hypot(me.position.x-b.position.x,me.position.z-b.position.z),ch=b.mode==='chase',ds=ch?1.2:2.5,sp=ch?5.5:4;if(dm>ds){if(nx>=0){const c=cc(nx);steer(b,c[0],c[1],sp,dt)}else steer(b,me.position.x,me.position.z,sp,dt)}}else if(thr){
@@ -723,6 +732,7 @@ function updBots(dt,t){
     bots.forEach(b=>{if(b.it)return;const hd=Math.hypot(P.x-b.position.x,P.z-b.position.z);
       const hit=(hd<1&&Math.abs(P.y-b.position.y)<1.6)||pts.some(p=>p.distanceTo(tmp.set(b.position.x,b.position.y+1,b.position.z))<.7);
       if(hit){setIt(b,true);b.cool=1.2;note('Tagged one!',900)}})}
+  friends.forEach(g=>{if(!g.it)return;bots.forEach(b=>{if(b.it||b.cool>0)return;if(Math.hypot(g.position.x-b.position.x,g.position.z-b.position.z)<1&&Math.abs(g.position.y-b.position.y)<1.6){setIt(b,true);b.cool=1.2}})});
   roundCheck(ents)}
 function spawnMe(){if(!mpOn()){rig.position.set(0,0,8);return}const ids=[myUid,...[...friends.values()].map(g=>g.uid).filter(Boolean)].sort(),a=ids.indexOf(myUid)/ids.length*Math.PI*2;rig.position.set(Math.cos(a)*5,0,8+Math.sin(a)*5)}
 function leaderUid(){let l=myUid;friends.forEach(g=>{if(g.uid&&g.uid<l)l=g.uid});return l}
@@ -733,7 +743,7 @@ function startRound(itMe){ending=false;roundStart=performance.now();setIt(me,fal
   else{const r=Math.floor(rnd()*(bots.length+1));if(r===bots.length)setIt(me,true);else setIt(bots[r],true)}
   roundT=msToNext()/1000;survived=0;setScore(0);spawnMe();vel.set(0,0,0);respawnBots();me.cool=1.5;bots.forEach(b=>b.cool=1.5);
   note(me.it?'You’re IT! Tag everyone!':'Run! Red gorilla is lava!',2500)}
-function roundCheck(ents){const all=mpOn()?[me,...friends.values()]:ents;if(mpOn()&&(leaderUid()!==myUid||performance.now()-roundStart<3000))return;
+function roundCheck(ents){const all=mpOn()?[me,...friends.values(),...bots]:ents;if(mpOn()&&(leaderUid()!==myUid||performance.now()-roundStart<3000))return;
   if(all.every(e=>e.it)){if(!ending){ending=true;note('Round over!');setTimeout(()=>startRound(),2500)}}else if(roundT<=0&&!ending)startRound()}
 // ---------- first-person arms: camera tracking, emotes, swing ----------
 // camera mode draws a jointed arm (shoulder -> elbow -> wrist -> five-finger hand), longer than real life so the elbow shows on screen
