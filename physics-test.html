@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Hand physics test</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--bg:#141826;--panel:rgba(18,22,34,.86);--ink:#f3f5fa;--muted:#aab2c5;--acc:#ffd23f;--hot:#ff5a3c;--cool:#6fd3ff}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:15px/1.4 system-ui,-apple-system,Segoe UI,sans-serif;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block}
+#bar{position:fixed;left:8px;right:8px;top:calc(8px + env(safe-area-inset-top,0px));display:flex;flex-wrap:wrap;gap:6px;z-index:5}
+button{font:600 14px system-ui,sans-serif;border:0;border-radius:10px;padding:8px 12px;background:var(--acc);color:#1d1600;cursor:pointer}
+button.alt{background:#2b3348;color:var(--ink)}
+button.on{box-shadow:0 0 0 2px var(--ink) inset}
+#stat{position:fixed;left:8px;bottom:calc(8px + env(safe-area-inset-bottom,0px));background:var(--panel);padding:8px 12px;border-radius:10px;z-index:5;max-width:calc(100% - 190px)}
+#stat b{color:var(--acc)}
+#track{color:var(--muted);font-size:13px}
+#pv{position:fixed;right:8px;bottom:calc(8px + env(safe-area-inset-bottom,0px));width:150px;border-radius:10px;opacity:.85;z-index:5;display:none;background:#000}
+#pv.mir{transform:scaleX(-1)}
+.pop{position:fixed;z-index:6;font:900 30px system-ui,sans-serif;color:var(--hot);text-shadow:0 3px 0 #000;pointer-events:none;transform:translate(-50%,-50%);transition:transform .9s ease-out,opacity .9s ease-out;white-space:nowrap}
+#help{position:fixed;inset:0;display:grid;place-items:center;z-index:9;background:rgba(10,12,20,.72);padding:16px}
+#help .card{background:#1e2436;border-radius:16px;padding:20px 22px;max-width:460px;box-shadow:0 10px 40px rgba(0,0,0,.5)}
+#help h1{margin:0 0 6px;font-size:22px}
+#help ul{margin:8px 0 14px;padding-left:20px;color:var(--muted)}
+#help li{margin:4px 0}
+#help li b{color:var(--ink)}
+#help .row{display:flex;flex-wrap:wrap;gap:8px}
+a{color:var(--cool)}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="bar">
+  <button id="camF">📷 Camera</button>
+  <button id="camB" class="alt">📱 Back camera</button>
+  <button id="spawn" class="alt">🏀 Spawn</button>
+  <button id="dummy" class="alt">🧍 Dummy</button>
+  <button id="grav" class="alt">🌍 Earth</button>
+  <button id="slow" class="alt">🐢 Slow-mo</button>
+  <button id="reset" class="alt">↺ Reset</button>
+  <button id="helpB" class="alt">?</button>
+</div>
+<div id="stat">Slaps <b id="slaps">0</b> · Best <b id="best">0.0</b> m/s · Throws <b id="throws">0</b><div id="track">Mouse / touch: drag things to grab and throw, swipe dummies to slap.</div></div>
+<video id="pv" playsinline muted></video>
+<div id="help"><div class="card">
+  <h1>Hand physics test</h1>
+  <div>A sandbox for hand tracking and physics.</div>
+  <ul>
+    <li><b>Touch / push:</b> move your hand into balls and blocks.</li>
+    <li><b>Grab:</b> pinch (thumb + pointer finger) or make a fist on something.</li>
+    <li><b>Throw:</b> move your hand fast and let go.</li>
+    <li><b>Slap:</b> swing your open hand through a dummy. Faster = harder.</li>
+    <li>No camera? Use the mouse or your finger: drag things to throw them, swipe across dummies to slap them.</li>
+  </ul>
+  <div class="row"><button id="goF">📷 Start camera</button><button id="goB" class="alt">📱 Phone back camera</button><button id="goM" class="alt">🖱 Just mouse / touch</button></div>
+  <p style="color:var(--muted);font-size:13px;margin:12px 0 0">Stand back so the camera sees your hands. Nothing from the camera leaves your device. <a href="./">← Back to the game</a></p>
+</div></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script type="module">
+import * as CANNON from 'https://cdn.jsdelivr.net/npm/cannon-es@0.20.0/dist/cannon-es.js';
+const $=id=>document.getElementById(id);
+const V3=THREE.Vector3;
+
+// ---------------- scene ----------------
+const renderer=new THREE.WebGLRenderer({canvas:$('c'),antialias:true});
+renderer.setPixelRatio(Math.min(2,devicePixelRatio||1));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x1b2133);scene.fog=new THREE.Fog(0x1b2133,7,16);
+const camera=new THREE.PerspectiveCamera(60,1,.05,60);
+function resize(){renderer.setSize(innerWidth,innerHeight,false);camera.aspect=innerWidth/innerHeight;const port=innerWidth<innerHeight;camera.fov=port?82:60;
+  camera.position.set(0,port?1.75:1.6,port?2.6:2.15);camera.lookAt(0,.95,-.3);camera.updateProjectionMatrix()}
+addEventListener('resize',resize);resize();
+scene.add(new THREE.HemisphereLight(0xe8f0ff,0x3a3020,.75));
+const sun=new THREE.DirectionalLight(0xffffff,.85);sun.position.set(2.5,5,3);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);
+Object.assign(sun.shadow.camera,{left:-4,right:4,top:4,bottom:-4,near:.5,far:14});scene.add(sun);
+const gridTex=(()=>{const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d');x.fillStyle='#3a4257';x.fillRect(0,0,128,128);x.strokeStyle='#4c5673';x.lineWidth=2;x.strokeRect(0,0,128,128);const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(12,12);return t})();
+const floor=new THREE.Mesh(new THREE.PlaneGeometry(12,12),new THREE.MeshLambertMaterial({map:gridTex}));floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;scene.add(floor);
+const backWall=new THREE.Mesh(new THREE.PlaneGeometry(12,6),new THREE.MeshLambertMaterial({color:0x262d42}));backWall.position.set(0,3,-2.4);scene.add(backWall);
+
+// ---------------- physics ----------------
+const world=new CANNON.World({gravity:new CANNON.Vec3(0,-9.82,0)});
+world.broadphase=new CANNON.SAPBroadphase(world);world.allowSleep=false;
+world.defaultContactMaterial.friction=.4;world.defaultContactMaterial.restitution=.25;
+const G_HAND=2,G_DUMMY=4,G_WORLD=1;
+const stat=(shape,pos)=>{const b=new CANNON.Body({mass:0,shape,collisionFilterGroup:G_WORLD});b.position.set(...pos);world.addBody(b);return b};
+stat(new CANNON.Plane(),[0,0,0]).quaternion.setFromEuler(-Math.PI/2,0,0);
+[[[.2,4,3],[-2.4,2,-.6]],[[.2,4,3],[2.4,2,-.6]],[[3,4,.2],[0,2,-2.4]],[[3,4,.2],[0,2,1.6]]].forEach(([h,p])=>stat(new CANNON.Box(new CANNON.Vec3(...h)),p));
+// table
+const TAB={w:1.3,d:.62,y:.78,z:-.5};
+stat(new CANNON.Box(new CANNON.Vec3(TAB.w/2,.03,TAB.d/2)),[0,TAB.y-.03,TAB.z]);
+{const top=new THREE.Mesh(new THREE.BoxGeometry(TAB.w,.06,TAB.d),new THREE.MeshLambertMaterial({color:0x8a6a48}));top.position.set(0,TAB.y-.03,TAB.z);top.castShadow=top.receiveShadow=true;scene.add(top);
+  for(const sx of[-1,1])for(const sz of[-1,1]){const l=new THREE.Mesh(new THREE.BoxGeometry(.06,TAB.y-.06,.06),new THREE.MeshLambertMaterial({color:0x6b5038}));l.position.set(sx*(TAB.w/2-.06),(TAB.y-.06)/2,TAB.z+sz*(TAB.d/2-.06));l.castShadow=true;scene.add(l);
+    stat(new CANNON.Box(new CANNON.Vec3(.03,(TAB.y-.06)/2,.03)),[l.position.x,l.position.y,l.position.z])}}
+const ballMat=new CANNON.Material('ball');world.addContactMaterial(new CANNON.ContactMaterial(ballMat,world.defaultMaterial,{restitution:.72,friction:.3}));
+
+// ---------------- things ----------------
+let objs=[];
+const lam=c=>new THREE.MeshStandardMaterial({color:c,roughness:.55,metalness:.05});
+function addThing(body,mesh,kind){mesh.castShadow=true;mesh.receiveShadow=true;scene.add(mesh);body.collisionFilterGroup=G_WORLD;world.addBody(body);const o={body,mesh,kind,home:body.position.clone()};body.thing=o;objs.push(o);return o}
+function addBall(r,p,col,mass=.4,bouncy=true){const b=new CANNON.Body({mass,shape:new CANNON.Sphere(r),material:bouncy?ballMat:undefined,linearDamping:.05,angularDamping:.2});b.position.set(...p);
+  return addThing(b,new THREE.Mesh(new THREE.SphereGeometry(r,24,16),lam(col)),'ball')}
+function addBlock(s,p,col,mass=.5){const b=new CANNON.Body({mass,shape:new CANNON.Box(new CANNON.Vec3(s[0]/2,s[1]/2,s[2]/2)),linearDamping:.05,angularDamping:.1});b.position.set(...p);
+  return addThing(b,new THREE.Mesh(new THREE.BoxGeometry(...s),lam(col)),'block')}
+const PAL=[0xff5a5f,0xffc93c,0x3ddc97,0x4ea8ff,0xb07cff,0xff8fd1];
+function spawnRandom(){const r=Math.random();const p=[(Math.random()-.5)*1.2,2.2,TAB.z+(Math.random()-.5)*.5];
+  if(r<.5)addBall(.06+Math.random()*.09,p,PAL[Math.floor(Math.random()*6)]);else if(r<.8)addBlock([.14,.14,.14],p,PAL[Math.floor(Math.random()*6)]);else addBall(.22,p,0xffffff,.12)}
+function buildThings(){
+  addBall(.09,[-.4,TAB.y+.1,TAB.z],0xff5a5f);addBall(.07,[-.2,TAB.y+.1,TAB.z+.1],0x4ea8ff);addBall(.11,[.45,TAB.y+.12,TAB.z-.05],0x3ddc97);
+  addBall(.25,[.0,.3,.2],0xffffff,.15); // beach ball
+  addBall(.12,[-1.6,.2,.5],0xff8a3d,1.2,false); // heavy ball
+  for(let i=0;i<3;i++)for(let j=0;j<3-i;j++)addBlock([.12,.12,.12],[.05+j*.125+i*.0625,TAB.y+.06+i*.121,TAB.z+.02],PAL[(i+j)%6],.3); // little pyramid
+  for(let i=0;i<5;i++)addBlock([.3,.15,.15],[-1.7+(i%2)*.02,.075+i*.151,-1.4],0xd7a86e,.6); // tower
+}
+
+// ---------------- dummies ----------------
+let dummies=[];
+function faceTex(ouch){const c=document.createElement('canvas');c.width=256;c.height=128;const x=c.getContext('2d');x.fillStyle='#e9c79b';x.fillRect(0,0,256,128);x.fillStyle='#222';x.strokeStyle='#222';x.lineWidth=7;x.lineCap='round';
+  const fx=96;if(ouch){[[fx-26,48],[fx+26,48]].forEach(([a,b])=>{x.beginPath();x.moveTo(a-11,b-11);x.lineTo(a+11,b+11);x.moveTo(a+11,b-11);x.lineTo(a-11,b+11);x.stroke()});x.beginPath();x.ellipse(fx,92,16,20,0,0,7);x.fill();x.fillStyle='#ff6b6b';x.beginPath();x.ellipse(fx-46,72,12,8,0,0,7);x.ellipse(fx+46,72,12,8,0,0,7);x.fill()}
+  else{x.beginPath();x.arc(fx-26,48,9,0,7);x.arc(fx+26,48,9,0,7);x.fill();x.beginPath();x.arc(fx,78,22,.2,Math.PI-.2);x.stroke()}
+  const t=new THREE.CanvasTexture(c);return t}
+const FACE=[faceTex(false),faceTex(true)];
+function addDummy(x,z,col){
+  const base=stat(new CANNON.Cylinder(.25,.3,.1,16),[x,.05,z]);
+  const baseM=new THREE.Mesh(new THREE.CylinderGeometry(.25,.3,.1,24),lam(0x2d2d35));baseM.position.set(x,.05,z);baseM.receiveShadow=true;scene.add(baseM);
+  const part=(shape,mesh,p,mass)=>{const b=new CANNON.Body({mass,shape,linearDamping:.2,angularDamping:.45,collisionFilterGroup:G_DUMMY,collisionFilterMask:G_WORLD|G_HAND});b.position.set(...p);world.addBody(b);mesh.castShadow=true;scene.add(mesh);return {b,m:mesh}};
+  const torso=part(new CANNON.Box(new CANNON.Vec3(.2,.32,.12)),new THREE.Mesh(new THREE.BoxGeometry(.4,.64,.24),lam(col)),[x,.62,z],6);
+  const headMats=[lam(0xe9c79b),lam(0xe9c79b),lam(0xe9c79b),lam(0xe9c79b),new THREE.MeshStandardMaterial({map:FACE[0],roughness:.7}),lam(0xe9c79b)];
+  const head=part(new CANNON.Box(new CANNON.Vec3(.13,.13,.13)),new THREE.Mesh(new THREE.BoxGeometry(.26,.26,.26),headMats),[x,1.12,z],1.4);
+  const arm=s=>part(new CANNON.Box(new CANNON.Vec3(.055,.2,.055)),new THREE.Mesh(new THREE.BoxGeometry(.11,.4,.11),lam(col)),[x+s*.27,.72,z],.7);
+  const aL=arm(-1),aR=arm(1);
+  world.addConstraint(new CANNON.PointToPointConstraint(base,new CANNON.Vec3(0,.12,0),torso.b,new CANNON.Vec3(0,-.36,0)));
+  world.addConstraint(new CANNON.PointToPointConstraint(torso.b,new CANNON.Vec3(0,.34,0),head.b,new CANNON.Vec3(0,-.16,0)));
+  world.addConstraint(new CANNON.PointToPointConstraint(torso.b,new CANNON.Vec3(-.25,.28,0),aL.b,new CANNON.Vec3(0,.2,0)));
+  world.addConstraint(new CANNON.PointToPointConstraint(torso.b,new CANNON.Vec3(.25,.28,0),aR.b,new CANNON.Vec3(0,.2,0)));
+  // springs pull it back upright, like a punching bag
+  const up=new CANNON.Spring(torso.b,base,{localAnchorA:new CANNON.Vec3(0,.3,0),localAnchorB:new CANNON.Vec3(0,.78,0),restLength:0,stiffness:260,damping:9});
+  const neck=new CANNON.Spring(head.b,torso.b,{localAnchorA:new CANNON.Vec3(0,.12,0),localAnchorB:new CANNON.Vec3(0,.6,0),restLength:0,stiffness:40,damping:2});
+  const d={parts:[torso,head,aL,aR],springs:[up,neck],head,ouch:0,hits:0,base,baseM};
+  d.parts.forEach(p=>{p.b.dummy=d;p.b.addEventListener('collide',e=>onDummyHit(d,p,e))});
+  dummies.push(d);return d}
+world.addEventListener('postStep',()=>dummies.forEach(d=>d.springs.forEach(s=>s.applyForce())));
+function buildDummies(){addDummy(-1.05,-.35,0x4ea8ff);addDummy(1.05,-.35,0xff5a5f);addDummy(0,-1.45,0x3ddc97)}
+
+// ---------------- hands ----------------
+const HC=[[0,1],[1,2],[2,3],[3,4],[0,5],[5,6],[6,7],[7,8],[5,9],[9,10],[10,11],[11,12],[9,13],[13,14],[14,15],[15,16],[13,17],[17,18],[18,19],[19,20],[0,17]];
+const TIPS=[4,8,12,16,20],UPv=new V3(0,1,0);
+function kin(r){const b=new CANNON.Body({mass:0,type:CANNON.Body.KINEMATIC,shape:new CANNON.Sphere(r),collisionFilterGroup:G_HAND,collisionFilterMask:G_WORLD|G_DUMMY});b.position.set(0,-20,0);world.addBody(b);return b}
+function makeHand(col){
+  const mat=new THREE.MeshStandardMaterial({color:col,roughness:.4,emissive:0x000000}),g=new THREE.Group();scene.add(g);
+  const J=[...Array(21)].map((_,i)=>{const m=new THREE.Mesh(new THREE.SphereGeometry(TIPS.includes(i)?.026:.02,12,8),mat);m.castShadow=true;g.add(m);return m});
+  const B=HC.map(()=>{const m=new THREE.Mesh(new THREE.CylinderGeometry(.014,.014,1,8),mat);m.castShadow=true;g.add(m);return m});
+  const ring=new THREE.Mesh(new THREE.SphereGeometry(.06,16,12),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.25}));scene.add(ring);ring.visible=false;
+  const bodies=[kin(.065),...TIPS.map(()=>kin(.028))];bodies.forEach(b=>b.hand=true);
+  const h={g,J,B,mat,ring,bodies,pts:[...Array(21)].map(()=>new V3()),seen:0,on:false,grab:false,held:null,gp:new V3(),pgp:new V3(),vel:new V3(),palm:new V3(),slapCd:0,first:true,scr:null};
+  bodies.forEach(b=>b.handRef=h);g.visible=false;return h}
+const hands=[makeHand(0x6fd3ff),makeHand(0xffb36b)];
+const tmp=new V3(),tmp2=new V3();
+function drawHand(h){h.J.forEach((m,i)=>m.position.copy(h.pts[i]));
+  HC.forEach(([a,b],k)=>{const m=h.B[k],A=h.pts[a],Bp=h.pts[b];tmp.subVectors(Bp,A);const L=tmp.length()||.001;m.position.copy(A).addScaledVector(tmp,.5);m.scale.set(1,L,1);m.quaternion.setFromUnitVectors(UPv,tmp.multiplyScalar(1/L))})}
+function moveKin(b,target,dt){tmp2.subVectors(target,b.position);const v=tmp2.multiplyScalar(1/Math.max(dt,1/240));if(v.length()>18)v.setLength(18);b.velocity.set(v.x,v.y,v.z)}
+function parkHand(h){h.g.visible=false;h.ring.visible=false;h.bodies.forEach(b=>{b.position.set(0,-20,0);b.velocity.set(0,0,0)});if(h.held)release(h,false);h.ghostT=0;h.bodies.forEach(x=>x.collisionResponse=true);h.on=false;h.first=true}
+function nearestThing(p,reach){let best=null,bd=reach;
+  for(const o of objs){const r=o.body.shapes[0].boundingSphereRadius||.1,d=o.body.position.distanceTo(p)-r;if(d<bd){bd=d;best=o.body}}
+  for(const d of dummies)for(const q of d.parts){const r=q.b.shapes[0].boundingSphereRadius,dd=q.b.position.distanceTo(p)-r*.8;if(dd<bd){bd=dd;best=q.b}}
+  return best}
+function grabNow(h){const b=nearestThing(h.gp,.09);if(!b)return false;h.held=b;h.gmode=h.gmodeNext||'palm';h.heldOff=new CANNON.Vec3().copy(b.position).vsub(h.gp);if(h.heldOff.length()>.05)h.heldOff.scale(.05/h.heldOff.length(),h.heldOff);
+  h.bodies.forEach(x=>x.collisionResponse=false);h.mat.emissive.setHex(0x334400);beep(520,.05,.05);return true}
+function release(h,thr=true){const b=h.held;if(!b)return;h.held=null;h.ghostT=.3; // fingers stay non-solid briefly so they don't knock the throw off course
+  h.mat.emissive.setHex(0);
+  if(thr){const v=(h.vPrev||h.vel).clone().multiplyScalar(1.3),cur=new V3(b.velocity.x,b.velocity.y,b.velocity.z);if(cur.length()>v.length())v.copy(cur);if(v.length()>14)v.setLength(14);b.velocity.set(v.x,v.y,v.z);if(v.length()>2.5){stats.throws++;showStats()}}}
+function holdUpdate(h,dt){const b=h.held;if(!b)return;const tx=h.gp.x+h.heldOff.x,ty=h.gp.y+h.heldOff.y,tz=h.gp.z+h.heldOff.z,k=b.dummy?10:18;
+  b.velocity.set((tx-b.position.x)*k+h.vel.x*.2,(ty-b.position.y)*k+h.vel.y*.2,(tz-b.position.z)*k+h.vel.z*.2);b.angularVelocity.scale(.85,b.angularVelocity)}
+function updHand(h,dt,grabbing,gp,pts,palm){
+  if(!h.on){h.g.visible=true;h.on=true}
+  if(pts){if(h.first){pts.forEach((p,i)=>h.pts[i].copy(p))}else pts.forEach((p,i)=>h.pts[i].lerp(p,.7));drawHand(h)}
+  const pp=h.first?palm.clone():h.palm.clone();h.palm.copy(palm);h.pgp.copy(h.first?gp:h.gp);h.gp.copy(gp);
+  const iv=tmp.subVectors(h.gp,h.pgp).multiplyScalar(1/Math.max(dt,1/240));h.vPrev=(h.vPrev||new V3()).copy(h.vel);h.vel.lerp(iv,h.first?1:.5);h.first=false;
+  moveKin(h.bodies[0],h.palm,dt);if(pts)TIPS.forEach((t,i)=>moveKin(h.bodies[i+1],h.pts[t],dt));else h.bodies.slice(1).forEach(b=>{b.position.set(0,-20,0);b.velocity.set(0,0,0)});
+  if(grabbing&&!h.grab){h.grab=true;h.grabT=.3}
+  if(grabbing&&!h.held&&h.grabT>0){h.grabT-=dt;grabNow(h)}
+  if(!grabbing&&h.grab){h.grab=false;release(h)}
+  if(h.ghostT>0){h.ghostT-=dt;if(h.ghostT<=0&&!h.held)h.bodies.forEach(x=>x.collisionResponse=true)}
+  holdUpdate(h,dt);h.slapCd-=dt;sweepSlap(h,pp,h.palm);
+  h.ring.visible=grabbing;h.ring.position.copy(h.gp);h.ring.material.color.setHex(h.held?0xffd23f:0xffffff)}
+
+// ---------------- slaps ----------------
+const stats={slaps:0,best:0,throws:0};
+function showStats(){$('slaps').textContent=stats.slaps;$('best').textContent=stats.best.toFixed(1);$('throws').textContent=stats.throws}
+function onDummyHit(d,p,e){const o=e.body;let sp=0,label='';
+  if(o.hand){slapHit(d,p,o.handRef);return}
+  else if(o.thing){sp=Math.abs(e.contact.getImpactVelocityAlongNormal());if(sp<3)return;label='BONK!';bonkSound()}
+  else return;
+  d.ouch=.8;d.hits++;d.head.m.material[4].map=FACE[1];pop(label+' '+sp.toFixed(1)+' m/s',p.b.position)}
+function slapHit(d,p,h){if(h.held||h.slapCd>0)return;const sp=h.vel.length();if(sp<1.2)return;h.slapCd=.35;const label=sp>6?'MEGA SLAP!':sp>3.5?'SLAP!':'slap';
+  const imp=h.vel.clone().multiplyScalar(p.b.mass*.35);p.b.applyImpulse(new CANNON.Vec3(imp.x,imp.y,imp.z),p.b.position);stats.slaps++;stats.best=Math.max(stats.best,sp);showStats();slapSound(sp);
+  d.ouch=.8;d.hits++;d.head.m.material[4].map=FACE[1];pop(label+' '+sp.toFixed(1)+' m/s',p.b.position)}
+// a fast hand can pass through a dummy between physics steps, so also check the path it swept this frame
+const segD=(c,a,b)=>{const ab=tmp2.subVectors(b,a),t=Math.max(0,Math.min(1,ab.dot(tmp.subVectors(c,a))/(ab.lengthSq()||1)));return c.distanceTo(tmp.copy(a).addScaledVector(ab,t))};
+function sweepSlap(h,a,b){if(h.held||h.slapCd>0||h.vel.length()<1.2)return;for(const d of dummies)for(const p of d.parts){const c=new V3(p.b.position.x,p.b.position.y,p.b.position.z);if(segD(c,a,b)<p.b.shapes[0].boundingSphereRadius*.85+.06){slapHit(d,p,h);return}}}
+function pop(text,at){const v=new V3(at.x,at.y+.25,at.z).project(camera);const el=document.createElement('div');el.className='pop';el.textContent=text;
+  el.style.left=((v.x+1)/2*innerWidth)+'px';el.style.top=((1-v.y)/2*innerHeight)+'px';document.body.appendChild(el);
+  requestAnimationFrame(()=>{el.style.transform='translate(-50%,-160%) scale(1.25)';el.style.opacity='0'});setTimeout(()=>el.remove(),950)}
+let AC=null;const ac=()=>{try{if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume()}catch(e){}return AC};
+function noise(dur,freq,vol){const a=ac();if(!a)return;const n=a.createBuffer(1,Math.floor(a.sampleRate*dur),a.sampleRate),d=n.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,3);
+  const s=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();s.buffer=n;f.type='bandpass';f.frequency.value=freq;f.Q.value=.8;g.gain.value=vol;s.connect(f).connect(g).connect(a.destination);s.start()}
+const slapSound=sp=>noise(.12,1400+sp*200,Math.min(1,.3+sp*.12)),bonkSound=()=>noise(.15,300,.5);
+function beep(f,dur,vol){const a=ac();if(!a)return;const o=a.createOscillator(),g=a.createGain();o.frequency.value=f;g.gain.value=vol;g.gain.exponentialRampToValueAtTime(.001,a.currentTime+dur);o.connect(g).connect(a.destination);o.start();o.stop(a.currentTime+dur)}
+
+// ---------------- mouse / touch hand ----------------
+const ray=new THREE.Raycaster(),ndc=new THREE.Vector2(),plane=new THREE.Plane(new V3(0,0,1),.35);
+const ptr={on:false,down:false,last:0,x:0,y:0,h:makeHand(0xffe14d),pt:new V3()};
+ptr.h.g.visible=false;const paw=new THREE.Mesh(new THREE.SphereGeometry(.065,20,14),new THREE.MeshStandardMaterial({color:0xffe14d,roughness:.4,transparent:true,opacity:.75}));scene.add(paw);paw.visible=false;
+function ptrRay(e){ndc.set(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1);ray.setFromCamera(ndc,camera)}
+const cv=$('c');
+cv.addEventListener('pointerdown',e=>{ac();cv.setPointerCapture(e.pointerId);ptrRay(e);ptr.down=true;ptr.last=performance.now();
+  const hits=ray.intersectObjects([...objs.map(o=>o.mesh),...dummies.flatMap(d=>d.parts.map(p=>p.m))]);
+  if(hits.length){plane.set(new V3(0,0,1),-hits[0].point.z);ptr.grabAt=hits[0].object}else{plane.set(new V3(0,0,1),.35);ptr.grabAt=null}
+  ray.ray.intersectPlane(plane,ptr.pt);ptr.h.first=true});
+cv.addEventListener('pointermove',e=>{ptrRay(e);ptr.last=performance.now();ptr.type=e.pointerType;if(!ptr.down)plane.set(new V3(0,0,1),.35);ray.ray.intersectPlane(plane,ptr.pt)});
+const up=()=>{ptr.down=false;ptr.grabAt=null};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+function updPointer(dt){const live=ptr.down||(performance.now()-ptr.last<600&&ptr.type==='mouse');
+  if(!live){if(ptr.h.on){parkHand(ptr.h);paw.visible=false}return}
+  // dragging something: grab it under the pointer; otherwise the paw pushes and slaps
+  const grabbing=ptr.down&&!!ptr.grabAt;updHand(ptr.h,dt,grabbing,ptr.pt,null,ptr.pt);ptr.h.g.visible=false;paw.visible=true;paw.position.copy(ptr.pt);
+  if(grabbing&&!ptr.h.held&&ptr.grabAt){const o=objs.find(q=>q.mesh===ptr.grabAt)?.body||dummies.flatMap(d=>d.parts).find(q=>q.m===ptr.grabAt)?.b;
+    if(o){ptr.h.held=o;ptr.h.heldOff=new CANNON.Vec3().copy(o.position).vsub(ptr.pt);ptr.h.bodies.forEach(x=>x.collisionResponse=false)}}}
+
+// ---------------- camera hand tracking ----------------
+const MP='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.2.2',HAND_MODEL='https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task';
+const camS={on:false,back:false,hl:null,video:$('pv'),stream:null,lastT:-1,fps:0,n:0,t0:0};
+function setTrack(t){$('track').textContent=t}
+async function startCam(back){ac();$('help').style.display='none';if(camS.loading)return;
+  if(camS.stream){camS.stream.getTracks().forEach(t=>t.stop());camS.stream=null}
+  if(camS.on&&camS.back===back){camS.on=false;$('pv').style.display='none';hands.forEach(parkHand);setTrack('Camera off. Mouse / touch still works.');setBtns();return}
+  if(!navigator.mediaDevices?.getUserMedia){setTrack('This browser can’t use the camera. Mouse / touch still works.');return}
+  camS.loading=true;camS.back=back;setTrack('Starting the camera…');
+  try{camS.stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:back?{ideal:'environment'}:'user',width:{ideal:640},height:{ideal:480},frameRate:{ideal:30}},audio:false});
+    const v=camS.video;v.srcObject=camS.stream;v.classList.toggle('mir',!back);v.style.display='block';await v.play();
+    if(!camS.hl){setTrack('Loading hand tracking (first time takes a few seconds)…');const VB=await import(MP+'/vision_bundle.mjs'),fs=await VB.FilesetResolver.forVisionTasks(MP+'/wasm');
+      const opt=d=>({baseOptions:{modelAssetPath:HAND_MODEL,delegate:d},runningMode:'VIDEO',numHands:2,minHandDetectionConfidence:.5,minHandPresenceConfidence:.5,minTrackingConfidence:.5});
+      try{camS.hl=await VB.HandLandmarker.createFromOptions(fs,opt('GPU'))}catch(e){camS.hl=await VB.HandLandmarker.createFromOptions(fs,opt('CPU'))}}
+    camS.on=true;setTrack('Show your hands to the camera.')}
+  catch(e){setTrack('Camera didn’t start: '+(e&&e.name==='NotAllowedError'?'permission was blocked. Allow the camera and try again.':(e&&e.message)||e)+' Mouse / touch still works.');$('pv').style.display='none'}
+  camS.loading=false;setBtns()}
+function setBtns(){$('camF').classList.toggle('on',camS.on&&!camS.back);$('camB').classList.toggle('on',camS.on&&camS.back)}
+// image landmark -> world point in front of the scene camera
+function toWorld(l,hz,asp){const u=camS.back?(l.x-.5):(.5-l.x);return new V3(u*2.6,1.15+(.5-l.y)*1.75,hz-l.z*2.6*asp*.6)}
+function camTick(now,dt){if(!camS.on||!camS.hl)return;const v=camS.video;if(v.readyState<2||v.currentTime===camS.lastT)return;camS.lastT=v.currentTime;
+  let r;try{r=camS.hl.detectForVideo(v,now)}catch(e){return}
+  camS.n++;if(now-camS.t0>1000){camS.fps=camS.n;camS.n=0;camS.t0=now}
+  const asp=(v.videoWidth||640)/(v.videoHeight||480),L=(r&&r.landmarks)||[];
+  // match detections to the two hand slots by where they were last time, else by side of the screen
+  const det=L.slice(0,2).map(l=>{const sx=camS.back?l[9].x:1-l[9].x;return {l,sx,sy:l[9].y}});const slot=[null,null];
+  if(det.length===2){det.sort((a,b)=>a.sx-b.sx);slot[0]=det[0];slot[1]=det[1]}
+  else if(det.length===1){const d=det[0];let k=d.sx<.5?0:1;const dd=hands.map(h=>h.scr&&now-h.seen<500?Math.hypot(h.scr[0]-d.sx,h.scr[1]-d.sy):9);if(Math.min(...dd)<.25)k=dd[0]<dd[1]?0:1;slot[k]=d}
+  slot.forEach((d,k)=>{const h=hands[k];if(!d){if(h.on&&now-h.seen>350)parkHand(h);return}
+    const l=d.l,sz=Math.hypot((l[0].x-l[9].x)*asp,l[0].y-l[9].y),hz=Math.max(-1.35,Math.min(.85,-1.3+(sz-.08)*8.5));
+    const pts=l.map(p=>toWorld(p,hz,asp)),palm=new V3();[0,5,9,13,17].forEach(i=>palm.add(pts[i]));palm.multiplyScalar(.2);
+    const span=pts[0].distanceTo(pts[9])||.1,pinch=pts[4].distanceTo(pts[8])/span,curl=[8,12,16,20].reduce((a,i)=>a+pts[i].distanceTo(pts[0]),0)/4/span;
+    const was=h.grab,grabbing=was?(pinch<.55||curl<1.35):(pinch<.36||curl<1.05);
+    const usePinch=h.held?h.gmode==='pinch':pinch<.6;h.gmodeNext=usePinch?'pinch':'palm';const gp=usePinch?pts[4].clone().lerp(pts[8],.5):palm.clone();
+    h.seen=now;h.scr=[d.sx,d.sy];updHand(h,dt,grabbing,gp,pts,palm)});
+  const n=slot.filter(Boolean).length;setTrack(`✋ ${n}/2 hands · ${camS.fps} fps · pinch or make a fist to grab`)}
+
+// ---------------- controls ----------------
+let gi=0;const GR=[['🌍 Earth',-9.82],['🌙 Moon',-1.62],['🪐 Zero-G',0],['🔺 Heavy',-25]];
+$('grav').onclick=()=>{gi=(gi+1)%GR.length;$('grav').textContent=GR[gi][0];world.gravity.set(0,GR[gi][1],0);if(GR[gi][1]===0)objs.forEach(o=>o.body.velocity.y+=.6)};
+let slow=false;$('slow').onclick=()=>{slow=!slow;$('slow').classList.toggle('on',slow)};
+$('spawn').onclick=()=>{ac();spawnRandom()};
+$('dummy').onclick=()=>{if(dummies.length>=6)return;const s=dummies.length;addDummy([-1.7,1.7,-.9,.9,-1.6,1.6][s%6],[-1.0,-1.0,-1.7,-1.7,.3,.3][s%6]+(s>=6?0:0),PAL[s%6])};
+function clearAll(){objs.forEach(o=>{scene.remove(o.mesh);world.removeBody(o.body)});objs=[];
+  dummies.forEach(d=>{d.parts.forEach(p=>{scene.remove(p.m);world.removeBody(p.b)});scene.remove(d.baseM);world.removeBody(d.base)});
+  world.constraints.slice().forEach(c=>world.removeConstraint(c));dummies=[];[...hands,ptr.h].forEach(h=>{if(h.held)release(h,false)})}
+$('reset').onclick=()=>{clearAll();buildThings();buildDummies();stats.slaps=stats.throws=0;stats.best=0;showStats()};
+$('camF').onclick=()=>startCam(false);$('camB').onclick=()=>startCam(true);
+$('goF').onclick=()=>startCam(false);$('goB').onclick=()=>startCam(true);$('goM').onclick=()=>{ac();$('help').style.display='none'};
+$('helpB').onclick=()=>{$('help').style.display='grid'};
+if(!matchMedia('(pointer:coarse)').matches)$('camB').style.display=$('goB').style.display='none';
+
+// ---------------- loop ----------------
+buildThings();buildDummies();
+let last=performance.now();
+function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/1000)||.016;last=now;const ts=slow?.3:1;
+  camTick(now,dt*ts);updPointer(dt*ts);
+  world.step(1/60,dt*ts,5);
+  for(const o of objs){o.mesh.position.copy(o.body.position);o.mesh.quaternion.copy(o.body.quaternion);if(o.body.position.y<-3||Math.abs(o.body.position.x)>2.5||o.body.position.z>1.75||o.body.position.z<-2.5){o.body.position.copy(o.home);o.body.velocity.set(0,0,0)}}
+  for(const d of dummies){d.parts.forEach(p=>{p.m.position.copy(p.b.position);p.m.quaternion.copy(p.b.quaternion)});if(d.ouch>0){d.ouch-=dt;if(d.ouch<=0)d.head.m.material[4].map=FACE[0]}}
+  renderer.render(scene,camera)}
+requestAnimationFrame(loop);
+window.__phys={camera,world,objs:()=>objs,dummies:()=>dummies,stats,hands,ptr,camS};
+</script>
+</body>
+</html>
