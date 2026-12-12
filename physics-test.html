@@ -47,6 +47,7 @@ a{color:var(--cool)}
   <h1>Hand physics test</h1>
   <div>A sandbox for hand tracking and physics.</div>
   <ul>
+    <li><b>Your gorilla arms</b> copy your hands and fingers. Reach toward the screen to reach into the room; the arms stretch.</li>
     <li><b>Touch / push:</b> move your hand into balls and blocks.</li>
     <li><b>Grab:</b> pinch (thumb + pointer finger) or make a fist on something.</li>
     <li><b>Throw:</b> move your hand fast and let go.</li>
@@ -141,24 +142,68 @@ function addDummy(x,z,col){
 world.addEventListener('postStep',()=>dummies.forEach(d=>d.springs.forEach(s=>s.applyForce())));
 function buildDummies(){addDummy(-1.05,-.35,0x4ea8ff);addDummy(1.05,-.35,0xff5a5f);addDummy(0,-1.45,0x3ddc97)}
 
+// ---------------- gorilla arms + five-finger hands (same models as the game) ----------------
+const armMat=new THREE.MeshLambertMaterial({color:0x4a3527}),skinMat=new THREE.MeshLambertMaterial({color:0x2e2622}),nailMat=new THREE.MeshLambertMaterial({color:0x6b5a50});
+{const c=document.createElement('canvas');c.width=64;c.height=128;const x=c.getContext('2d');x.fillStyle='#d6d6d6';x.fillRect(0,0,64,128);
+  for(let i=0;i<650;i++){const v=140+Math.random()*115|0;x.strokeStyle='rgba('+v+','+v+','+v+',.6)';x.lineWidth=.8+Math.random()*1.6;const px=Math.random()*64,py=Math.random()*128;x.beginPath();x.moveTo(px,py);x.quadraticCurveTo(px+(Math.random()-.5)*3,py+5,px+(Math.random()-.5)*5,py+8+Math.random()*10);x.stroke()}
+  const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(3,2);armMat.map=t;armMat.needsUpdate=true}
+const lathe=p=>new THREE.LatheGeometry(p.map(([r,y])=>new THREE.Vector2(r,y)),16);
+const UPPER=lathe([[0,0],[.065,.01],[.094,.07],[.108,.3],[.11,.48],[.098,.72],[.078,.93],[.055,.99],[0,1]]);
+const FORE=lathe([[0,0],[.06,.01],[.095,.08],[.105,.25],[.092,.5],[.07,.8],[.055,.95],[.04,.995],[0,1]]);
+const FING=[{x:.05,y:.03,len:[.042,.034,.028],r:.017,thumb:true},{x:.032,y:.106,len:[.05,.032,.026],r:.0145},{x:.011,y:.112,len:[.055,.035,.028],r:.015},{x:-.011,y:.108,len:[.051,.033,.026],r:.0145},{x:-.032,y:.099,len:[.04,.027,.022],r:.0125}];
+// sgn: +1 right hand, -1 left. Hand frame: +y toward the fingers, +x toward the thumb, palm faces sgn*+z
+function gHand(sgn){const H=new THREE.Group(),fur=armMat,skin=skinMat;
+  const palm=new THREE.Mesh(new THREE.SphereGeometry(1,16,12),skin);palm.scale.set(.05,.064,.024);palm.position.y=.056;H.add(palm);
+  const back=new THREE.Mesh(new THREE.SphereGeometry(1,14,10),fur);back.scale.set(.049,.058,.02);back.position.set(0,.045,-.011*sgn);H.add(back);
+  const wrist=new THREE.Mesh(new THREE.SphereGeometry(1,12,10),fur);wrist.scale.set(.045,.03,.035);H.add(wrist);
+  const f=FING.map(d=>{const base=new THREE.Group();base.position.set(d.x,d.y,d.thumb?.012*sgn:0);if(d.thumb)base.rotation.set(.45*sgn,0,-.85);H.add(base);
+    const js=[];let par=base;d.len.forEach((L,j)=>{const g=new THREE.Group();if(j)g.position.y=d.len[j-1];par.add(g);const r=d.r*(1-j*.13);
+      const sm=new THREE.Mesh(new THREE.CylinderGeometry(r*.9,r,L,8),skin);sm.position.y=L/2;g.add(sm);g.add(new THREE.Mesh(new THREE.SphereGeometry(r*1.04,8,6),skin));
+      if(j===2){const tip=new THREE.Mesh(new THREE.SphereGeometry(r*.9,8,6),skin);tip.position.y=L;g.add(tip);const nail=new THREE.Mesh(new THREE.SphereGeometry(1,6,4),nailMat);nail.scale.set(r*.7,r*.9,r*.25);nail.position.set(0,L*.8,-r*.75*sgn);g.add(nail)}
+      js.push(g);par=g});return js});
+  H.traverse(o=>{if(o.isMesh)o.castShadow=true});return {H,f,sgn}}
+function setCurl(h,c){for(let i=0;i<5;i++)for(let j=0;j<3;j++){const a=c[i][j];if(i===0)h.f[i][j].rotation.set(h.sgn*a*.55,0,a*.6);else h.f[i][j].rotation.set(h.sgn*a,0,0)}}
+const curlAll=v=>[0,1,2,3,4].map(i=>[0,1,2].map(j=>i?v[1]*(j?1.1:1):v[0]));
+const FIST=curlAll([.8,1.45]),RELAX=curlAll([.25,.3]);
+const YV=new V3(0,1,0),_d=new V3(),_X=new V3(),_Y=new V3(),_Z=new V3(),_M=new THREE.Matrix4();
+function seg(m,a,b,th){_d.subVectors(b,a);const L=_d.length()||.001;m.position.copy(a);m.scale.set(th,L,th);m.quaternion.setFromUnitVectors(YV,_d.multiplyScalar(1/L))}
+// long gorilla arms: two-bone IK with the elbow out and down; past full reach the arm just stretches
+const LU=.7,LF=.7;
+function elbowAt(S,W,right){const d=W.clone().sub(S),dl=d.length()||.001,dn=d.clone().normalize();if(dl>=LU+LF-.01)return S.clone().addScaledVector(d,LU/(LU+LF));
+  const a=(LU*LU-LF*LF+dl*dl)/(2*dl),h=Math.sqrt(Math.max(0,LU*LU-a*a)),b=new V3(right?.7:-.7,-1,.2);b.addScaledVector(dn,-b.dot(dn));if(b.lengthSq()<1e-6)b.set(0,-1,0);b.normalize();return S.clone().addScaledVector(dn,a).addScaledVector(b,h)}
+function makeArm(sgn){const G=new THREE.Group(),ball=r=>{const m=new THREE.Mesh(new THREE.SphereGeometry(r,14,10),armMat);m.castShadow=true;G.add(m);return m};
+  const up=new THREE.Mesh(UPPER,armMat),fo=new THREE.Mesh(FORE,armMat);up.castShadow=fo.castShadow=true;G.add(up,fo);
+  const a={G,up,fo,sh:ball(.15),el:ball(.12),hand:gHand(sgn),sgn,curl:RELAX.map(r=>r.slice()),q:new THREE.Quaternion(),S:new V3(),E:new V3()};G.add(a.hand.H);G.visible=false;scene.add(G);return a}
+// shoulders sit just below and beside the view, like the game's first-person arms
+const SH_L=new V3(-.42,-.5,-.25),SH_R=new V3(.42,-.5,-.25);
+function poseArm(a,W,Y,X,curl,scale){a.S.copy(a.sgn>0?SH_R:SH_L);camera.localToWorld(a.S);a.E.copy(elbowAt(a.S,W,a.sgn>0));
+  seg(a.up,a.S,a.E,1.5);seg(a.fo,a.E,W,1.5);a.sh.position.copy(a.S);a.el.position.copy(a.E);
+  _Y.copy(Y).normalize();_X.copy(X).addScaledVector(_Y,-X.dot(_Y)).normalize();_Z.crossVectors(_X,_Y);_M.makeBasis(_X,_Y,_Z);
+  const tq=new THREE.Quaternion().setFromRotationMatrix(_M);a.q.slerp(tq,a.G.visible?.6:1);a.hand.H.quaternion.copy(a.q);a.hand.H.position.copy(W);a.hand.H.scale.setScalar(scale);
+  for(let i=0;i<5;i++)for(let j=0;j<3;j++)a.curl[i][j]+=(curl[i][j]-a.curl[i][j])*.5;setCurl(a.hand,a.curl);a.G.visible=true}
+// finger bends from the 21 tracked points
+function curlsFrom(P){const ang=(a,b,c)=>{const u=P[b].clone().sub(P[a]).normalize(),v=P[c].clone().sub(P[b]).normalize();return Math.acos(Math.max(-1,Math.min(1,u.dot(v))))};
+  const c=[];for(let i=0;i<5;i++){const b=1+i*4;c.push([Math.max(0,Math.min(1.7,ang(0,b,b+1)-(i?0.05:0.45))*(i?1.15:1.3)),Math.min(1.8,ang(b,b+1,b+2)*1.1),Math.min(1.6,ang(b+1,b+2,b+3)*1.1)])}return c}
+
 // ---------------- hands ----------------
 const HC=[[0,1],[1,2],[2,3],[3,4],[0,5],[5,6],[6,7],[7,8],[5,9],[9,10],[10,11],[11,12],[9,13],[13,14],[14,15],[15,16],[13,17],[17,18],[18,19],[19,20],[0,17]];
 const TIPS=[4,8,12,16,20],UPv=new V3(0,1,0);
 function kin(r){const b=new CANNON.Body({mass:0,type:CANNON.Body.KINEMATIC,shape:new CANNON.Sphere(r),collisionFilterGroup:G_HAND,collisionFilterMask:G_WORLD|G_DUMMY});b.position.set(0,-20,0);world.addBody(b);return b}
-function makeHand(col){
-  const mat=new THREE.MeshStandardMaterial({color:col,roughness:.4,emissive:0x000000}),g=new THREE.Group();scene.add(g);
+function makeHand(col,sgn){
+  const mat=new THREE.MeshStandardMaterial({color:col,roughness:.4,emissive:0x000000}),g=new THREE.Group();
   const J=[...Array(21)].map((_,i)=>{const m=new THREE.Mesh(new THREE.SphereGeometry(TIPS.includes(i)?.026:.02,12,8),mat);m.castShadow=true;g.add(m);return m});
   const B=HC.map(()=>{const m=new THREE.Mesh(new THREE.CylinderGeometry(.014,.014,1,8),mat);m.castShadow=true;g.add(m);return m});
   const ring=new THREE.Mesh(new THREE.SphereGeometry(.06,16,12),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.25}));scene.add(ring);ring.visible=false;
   const bodies=[kin(.065),...TIPS.map(()=>kin(.028))];bodies.forEach(b=>b.hand=true);
-  const h={g,J,B,mat,ring,bodies,pts:[...Array(21)].map(()=>new V3()),seen:0,on:false,grab:false,held:null,gp:new V3(),pgp:new V3(),vel:new V3(),palm:new V3(),slapCd:0,first:true,scr:null};
+  const h={arm:makeArm(sgn),g,J,B,mat,ring,bodies,pts:[...Array(21)].map(()=>new V3()),seen:0,on:false,grab:false,held:null,gp:new V3(),pgp:new V3(),vel:new V3(),palm:new V3(),slapCd:0,first:true,scr:null};
   bodies.forEach(b=>b.handRef=h);g.visible=false;return h}
-const hands=[makeHand(0x6fd3ff),makeHand(0xffb36b)];
+const hands=[makeHand(0x6fd3ff,-1),makeHand(0xffb36b,1)];
 const tmp=new V3(),tmp2=new V3();
-function drawHand(h){h.J.forEach((m,i)=>m.position.copy(h.pts[i]));
+function drawHand(h){const P=h.pts,span=P[0].distanceTo(P[9])||.1;poseArm(h.arm,P[0],_d.subVectors(P[9],P[0]).clone(),new V3().subVectors(P[5],P[17]),h.held?FIST:curlsFrom(P),Math.max(.8,Math.min(3.5,span/.105)));
+  h.J.forEach((m,i)=>m.position.copy(h.pts[i]));
   HC.forEach(([a,b],k)=>{const m=h.B[k],A=h.pts[a],Bp=h.pts[b];tmp.subVectors(Bp,A);const L=tmp.length()||.001;m.position.copy(A).addScaledVector(tmp,.5);m.scale.set(1,L,1);m.quaternion.setFromUnitVectors(UPv,tmp.multiplyScalar(1/L))})}
 function moveKin(b,target,dt){tmp2.subVectors(target,b.position);const v=tmp2.multiplyScalar(1/Math.max(dt,1/240));if(v.length()>18)v.setLength(18);b.velocity.set(v.x,v.y,v.z)}
-function parkHand(h){h.g.visible=false;h.ring.visible=false;h.bodies.forEach(b=>{b.position.set(0,-20,0);b.velocity.set(0,0,0)});if(h.held)release(h,false);h.ghostT=0;h.bodies.forEach(x=>x.collisionResponse=true);h.on=false;h.first=true}
+function parkHand(h){h.g.visible=false;h.arm.G.visible=false;h.ring.visible=false;h.bodies.forEach(b=>{b.position.set(0,-20,0);b.velocity.set(0,0,0)});if(h.held)release(h,false);h.ghostT=0;h.bodies.forEach(x=>x.collisionResponse=true);h.on=false;h.first=true}
 function nearestThing(p,reach){let best=null,bd=reach;
   for(const o of objs){const r=o.body.shapes[0].boundingSphereRadius||.1,d=o.body.position.distanceTo(p)-r;if(d<bd){bd=d;best=o.body}}
   for(const d of dummies)for(const q of d.parts){const r=q.b.shapes[0].boundingSphereRadius,dd=q.b.position.distanceTo(p)-r*.8;if(dd<bd){bd=dd;best=q.b}}
@@ -208,7 +253,7 @@ function beep(f,dur,vol){const a=ac();if(!a)return;const o=a.createOscillator(),
 
 // ---------------- mouse / touch hand ----------------
 const ray=new THREE.Raycaster(),ndc=new THREE.Vector2(),plane=new THREE.Plane(new V3(0,0,1),.35);
-const ptr={on:false,down:false,last:0,x:0,y:0,h:makeHand(0xffe14d),pt:new V3()};
+const ptr={on:false,down:false,last:0,x:0,y:0,h:makeHand(0xffe14d,1),pt:new V3()};
 ptr.h.g.visible=false;const paw=new THREE.Mesh(new THREE.SphereGeometry(.065,20,14),new THREE.MeshStandardMaterial({color:0xffe14d,roughness:.4,transparent:true,opacity:.75}));scene.add(paw);paw.visible=false;
 function ptrRay(e){ndc.set(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1);ray.setFromCamera(ndc,camera)}
 const cv=$('c');
@@ -221,7 +266,9 @@ const up=()=>{ptr.down=false;ptr.grabAt=null};cv.addEventListener('pointerup',up
 function updPointer(dt){const live=ptr.down||(performance.now()-ptr.last<600&&ptr.type==='mouse');
   if(!live){if(ptr.h.on){parkHand(ptr.h);paw.visible=false}return}
   // dragging something: grab it under the pointer; otherwise the paw pushes and slaps
-  const grabbing=ptr.down&&!!ptr.grabAt;updHand(ptr.h,dt,grabbing,ptr.pt,null,ptr.pt);ptr.h.g.visible=false;paw.visible=true;paw.position.copy(ptr.pt);
+  const grabbing=ptr.down&&!!ptr.grabAt;updHand(ptr.h,dt,grabbing,ptr.pt,null,ptr.pt);ptr.h.g.visible=false;paw.visible=false;
+  {const a=ptr.h.arm;a.S.copy(SH_R);camera.localToWorld(a.S);const E=elbowAt(a.S,ptr.pt,true),fy=new V3().subVectors(ptr.pt,E).normalize(),fz=new V3(0,0,-1);fz.addScaledVector(fy,-fz.dot(fy)).normalize();
+   poseArm(a,ptr.pt,fy,new V3().crossVectors(fy,fz),ptr.h.held||ptr.down?FIST:RELAX,2.4)}
   if(grabbing&&!ptr.h.held&&ptr.grabAt){const o=objs.find(q=>q.mesh===ptr.grabAt)?.body||dummies.flatMap(d=>d.parts).find(q=>q.m===ptr.grabAt)?.b;
     if(o){ptr.h.held=o;ptr.h.heldOff=new CANNON.Vec3().copy(o.position).vsub(ptr.pt);ptr.h.bodies.forEach(x=>x.collisionResponse=false)}}}
 
@@ -244,7 +291,7 @@ async function startCam(back){ac();$('help').style.display='none';if(camS.loadin
   camS.loading=false;setBtns()}
 function setBtns(){$('camF').classList.toggle('on',camS.on&&!camS.back);$('camB').classList.toggle('on',camS.on&&camS.back)}
 // image landmark -> world point in front of the scene camera
-function toWorld(l,hz,asp){const u=camS.back?(l.x-.5):(.5-l.x);return new V3(u*2.6,1.15+(.5-l.y)*1.75,hz-l.z*2.6*asp*.6)}
+function toWorld(l,hz,asp){const u=camS.back?(l.x-.5):(.5-l.x);return new V3(u*2.6,1.15+(.5-l.y)*1.75,hz+(camS.back?-1:1)*l.z*2.6*asp*.6)}
 function camTick(now,dt){if(!camS.on||!camS.hl)return;const v=camS.video;if(v.readyState<2||v.currentTime===camS.lastT)return;camS.lastT=v.currentTime;
   let r;try{r=camS.hl.detectForVideo(v,now)}catch(e){return}
   camS.n++;if(now-camS.t0>1000){camS.fps=camS.n;camS.n=0;camS.t0=now}
@@ -254,7 +301,7 @@ function camTick(now,dt){if(!camS.on||!camS.hl)return;const v=camS.video;if(v.re
   if(det.length===2){det.sort((a,b)=>a.sx-b.sx);slot[0]=det[0];slot[1]=det[1]}
   else if(det.length===1){const d=det[0];let k=d.sx<.5?0:1;const dd=hands.map(h=>h.scr&&now-h.seen<500?Math.hypot(h.scr[0]-d.sx,h.scr[1]-d.sy):9);if(Math.min(...dd)<.25)k=dd[0]<dd[1]?0:1;slot[k]=d}
   slot.forEach((d,k)=>{const h=hands[k];if(!d){if(h.on&&now-h.seen>350)parkHand(h);return}
-    const l=d.l,sz=Math.hypot((l[0].x-l[9].x)*asp,l[0].y-l[9].y),hz=Math.max(-1.35,Math.min(.85,-1.3+(sz-.08)*8.5));
+    const l=d.l,sz=Math.hypot((l[0].x-l[9].x)*asp,l[0].y-l[9].y),hz=Math.max(-1.35,Math.min(.85,camS.back?-1.3+(sz-.08)*8.5:.7-(sz-.08)*8.5));
     const pts=l.map(p=>toWorld(p,hz,asp)),palm=new V3();[0,5,9,13,17].forEach(i=>palm.add(pts[i]));palm.multiplyScalar(.2);
     const span=pts[0].distanceTo(pts[9])||.1,pinch=pts[4].distanceTo(pts[8])/span,curl=[8,12,16,20].reduce((a,i)=>a+pts[i].distanceTo(pts[0]),0)/4/span;
     const was=h.grab,grabbing=was?(pinch<.55||curl<1.35):(pinch<.36||curl<1.05);
