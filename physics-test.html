@@ -49,13 +49,13 @@ a{color:var(--cool)}
   <ul>
     <li><b>Your gorilla arms move like the game's camera mode:</b> shoulders, elbows, wrists and fingers copy yours. Stand back so the camera sees your upper body.</li>
     <li><b>Touch / push:</b> move your hand into balls and blocks.</li>
-    <li><b>Grab:</b> pinch (thumb + pointer finger) or make a fist on something.</li>
+    <li><b>Grab:</b> close your hand (or pinch) around something. It stays where it is in your hand and turns with your wrist; heavy things feel heavy; use both hands on big things.</li>
     <li><b>Throw:</b> move your hand fast and let go.</li>
     <li><b>Slap:</b> swing your open hand through a dummy. Faster = harder.</li>
     <li>No camera? Use the mouse or your finger: drag things to throw them, swipe across dummies to slap them.</li>
   </ul>
   <div class="row"><button id="goF">📷 Start camera</button><button id="goB" class="alt">📱 Phone back camera</button><button id="goM" class="alt">🖱 Just mouse / touch</button></div>
-  <p style="color:var(--muted);font-size:13px;margin:12px 0 0"><b style="color:var(--acc)">Version 4: game arm length, sharper tracking.</b> If you see stick hands instead, refresh the page. Stand back so the camera sees your hands. Nothing from the camera leaves your device. <a href="./">← Back to the game</a></p>
+  <p style="color:var(--muted);font-size:13px;margin:12px 0 0"><b style="color:var(--acc)">Version 5: real-life grabbing.</b> If you see stick hands instead, refresh the page. Stand back so the camera sees your hands. Nothing from the camera leaves your device. <a href="./">← Back to the game</a></p>
 </div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script type="module">
@@ -200,20 +200,36 @@ function makeHand(col,sgn){
   bodies.forEach(b=>b.handRef=h);g.visible=false;return h}
 const hands=[makeHand(0x6fd3ff,-1),makeHand(0xffb36b,1)];
 const tmp=new V3(),tmp2=new V3();
-function drawHand(h){const P=h.pts,span=P[0].distanceTo(P[9])||.1;poseArm(h.arm,P[0],_d.subVectors(P[9],P[0]).clone(),new V3().subVectors(P[5],P[17]),h.held?FIST:curlsFrom(P),Math.max(.8,Math.min(3.5,span/.105)));
+function drawHand(h){const P=h.pts,span=P[0].distanceTo(P[9])||.1;poseArm(h.arm,P[0],_d.subVectors(P[9],P[0]).clone(),new V3().subVectors(P[5],P[17]),h.held?gripCurl(h.held):curlsFrom(P),Math.max(.8,Math.min(3.5,span/.105)));
   h.J.forEach((m,i)=>m.position.copy(h.pts[i]));
   HC.forEach(([a,b],k)=>{const m=h.B[k],A=h.pts[a],Bp=h.pts[b];tmp.subVectors(Bp,A);const L=tmp.length()||.001;m.position.copy(A).addScaledVector(tmp,.5);m.scale.set(1,L,1);m.quaternion.setFromUnitVectors(UPv,tmp.multiplyScalar(1/L))})}
 function moveKin(b,target,dt){tmp2.subVectors(target,b.position);const v=tmp2.multiplyScalar(1/Math.max(dt,1/240));if(v.length()>18)v.setLength(18);b.velocity.set(v.x,v.y,v.z)}
-function parkHand(h){h.g.visible=false;h.arm.G.visible=false;h.ring.visible=false;h.bodies.forEach(b=>{b.position.set(0,-20,0);b.velocity.set(0,0,0)});if(h.held)release(h,false);h.ghostT=0;h.bodies.forEach(x=>x.collisionResponse=true);h.on=false;h.first=true}
+function parkHand(h){h.hist=[];h.g.visible=false;h.arm.G.visible=false;h.ring.visible=false;h.bodies.forEach(b=>{b.position.set(0,-20,0);b.velocity.set(0,0,0)});if(h.held)release(h,false);h.ghostT=0;h.bodies.forEach(x=>x.collisionResponse=true);h.on=false;h.first=true}
 function nearestThing(p,reach){let best=null,bd=reach;
   for(const o of objs){const r=o.body.shapes[0].boundingSphereRadius||.1,d=o.body.position.distanceTo(p)-r;if(d<bd){bd=d;best=o.body}}
   for(const d of dummies)for(const q of d.parts){const r=q.b.shapes[0].boundingSphereRadius,dd=q.b.position.distanceTo(p)-r*.8;if(dd<bd){bd=dd;best=q.b}}
   return best}
-function grabNow(h){const b=nearestThing(h.gp,.09);if(!b)return false;h.held=b;h.gmode=h.gmodeNext||'palm';h.heldOff=new CANNON.Vec3().copy(b.position).vsub(h.gp);if(h.heldOff.length()>.05)h.heldOff.scale(.05/h.heldOff.length(),h.heldOff);
-  h.bodies.forEach(x=>x.collisionResponse=false);h.mat.emissive.setHex(0x334400);beep(520,.05,.05);return true}
+// holding works like a real hand: the object keeps the spot and angle it had in your hand when you closed it, and moves/turns with the hand
+const _hq=new THREE.Quaternion(),_m4=new THREE.Matrix4();
+function handFrame(h){const H=h.arm.hand.H;H.updateMatrixWorld(true);return H}
+function attach(h,b){const H=handFrame(h);h.held=b;h.lp=new V3(b.position.x,b.position.y,b.position.z).applyMatrix4(_m4.copy(H.matrixWorld).invert());
+  H.getWorldQuaternion(_hq);h.lq=_hq.clone().invert().multiply(new THREE.Quaternion(b.quaternion.x,b.quaternion.y,b.quaternion.z,b.quaternion.w));
+  h.bodies.forEach(x=>x.collisionResponse=false);h.mat.emissive.setHex(0x334400);beep(520,.05,.05)}
+function grabNow(h){const b=nearestThing(h.gp,.09);if(!b)return false;h.gmode=h.gmodeNext||'palm';attach(h,b);return true}
+function holdTarget(h){const H=handFrame(h);H.getWorldQuaternion(_hq);return {p:h.lp.clone().applyMatrix4(H.matrixWorld),q:_hq.clone().multiply(h.lq)}}
+// drive every held object toward where the hand(s) holding it want it: light things snap to your hand, heavy things lag, two hands are stronger
+const _cq=new THREE.Quaternion();
+function driveHeld(){const by=new Map();for(const h of [...hands,ptr.h])if(h.held&&h.lp){const t=holdTarget(h);if(!by.has(h.held))by.set(h.held,[]);by.get(h.held).push(t)}
+  by.forEach((ts,b)=>{const p=new V3();ts.forEach(t=>p.add(t.p));p.multiplyScalar(1/ts.length);const q=ts[0].q.clone();if(ts.length>1)q.slerp(ts[1].q,.5);
+    const k=(b.dummy?7:Math.max(6,Math.min(24,24/(1+b.mass*1.8))))*(ts.length>1?1.6:1);
+    b.velocity.set((p.x-b.position.x)*k,(p.y-b.position.y)*k,(p.z-b.position.z)*k);
+    _cq.set(b.quaternion.x,b.quaternion.y,b.quaternion.z,b.quaternion.w);const d=q.clone().multiply(_cq.invert());if(d.w<0){d.x=-d.x;d.y=-d.y;d.z=-d.z;d.w=-d.w}
+    const ang=2*Math.acos(Math.min(1,d.w)),sn=Math.sqrt(Math.max(1e-9,1-d.w*d.w)),wv=Math.min(25,ang*k*.8);b.angularVelocity.set(d.x/sn*wv,d.y/sn*wv,d.z/sn*wv)})}
+// fingers close around what you're holding instead of into a fist
+const gripCurl=b=>{const r=b.shapes[0].boundingSphereRadius||.1,c=Math.max(.45,Math.min(1.45,1.6-r*6.5));return curlAll([.55,c])};
 function release(h,thr=true){const b=h.held;if(!b)return;h.held=null;h.ghostT=.3; // fingers stay non-solid briefly so they don't knock the throw off course
   h.mat.emissive.setHex(0);
-  if(thr){const v=(h.vPrev||h.vel).clone().multiplyScalar(1.3),cur=new V3(b.velocity.x,b.velocity.y,b.velocity.z);if(cur.length()>v.length())v.copy(cur);if(v.length()>14)v.setLength(14);b.velocity.set(v.x,v.y,v.z);if(v.length()>2.5){stats.throws++;showStats()}}}
+  if(thr){const hs=h.hist||[],v=hs.length>1?hs[hs.length-1].p.clone().sub(hs[0].p).multiplyScalar(1000*1.15/Math.max(16,hs[hs.length-1].t-hs[0].t)):h.vel.clone(),cur=new V3(b.velocity.x,b.velocity.y,b.velocity.z);if(cur.length()>v.length())v.copy(cur);if(v.length()>14)v.setLength(14);b.velocity.set(v.x,v.y,v.z);if(v.length()>2.5){stats.throws++;showStats()}}}
 function holdUpdate(h,dt){const b=h.held;if(!b)return;const tx=h.gp.x+h.heldOff.x,ty=h.gp.y+h.heldOff.y,tz=h.gp.z+h.heldOff.z,k=b.dummy?10:18;
   b.velocity.set((tx-b.position.x)*k+h.vel.x*.2,(ty-b.position.y)*k+h.vel.y*.2,(tz-b.position.z)*k+h.vel.z*.2);b.angularVelocity.scale(.85,b.angularVelocity)}
 function updHand(h,dt,grabbing,gp,pts,palm,tips){
@@ -226,7 +242,8 @@ function updHand(h,dt,grabbing,gp,pts,palm,tips){
   if(grabbing&&!h.held&&h.grabT>0){h.grabT-=dt;grabNow(h)}
   if(!grabbing&&h.grab){h.grab=false;release(h)}
   if(h.ghostT>0){h.ghostT-=dt;if(h.ghostT<=0&&!h.held)h.bodies.forEach(x=>x.collisionResponse=true)}
-  holdUpdate(h,dt);h.slapCd-=dt;sweepSlap(h,pp,h.palm);
+  {const t=performance.now();h.hist=(h.hist||[]).filter(e=>t-e.t<120);h.hist.push({t,p:h.gp.clone()})}
+  h.slapCd-=dt;sweepSlap(h,pp,h.palm);
   h.ring.visible=grabbing;h.ring.position.copy(h.gp);h.ring.material.color.setHex(h.held?0xffd23f:0xffffff)}
 
 // ---------------- slaps ----------------
@@ -269,9 +286,9 @@ function updPointer(dt){const live=ptr.down||(performance.now()-ptr.last<600&&pt
   // dragging something: grab it under the pointer; otherwise the paw pushes and slaps
   const grabbing=ptr.down&&!!ptr.grabAt;updHand(ptr.h,dt,grabbing,ptr.pt,null,ptr.pt);ptr.h.g.visible=false;paw.visible=false;
   {const a=ptr.h.arm;a.S.copy(SH_R);camera.localToWorld(a.S);const E=elbowAt(a.S,ptr.pt,true),fy=new V3().subVectors(ptr.pt,E).normalize(),fz=new V3(0,0,-1);fz.addScaledVector(fy,-fz.dot(fy)).normalize();
-   poseArm(a,ptr.pt,fy,new V3().crossVectors(fy,fz),ptr.h.held||ptr.down?FIST:RELAX,2.4)}
+   poseArm(a,ptr.pt,fy,new V3().crossVectors(fy,fz),ptr.h.held?gripCurl(ptr.h.held):ptr.down?FIST:RELAX,2.4)}
   if(grabbing&&!ptr.h.held&&ptr.grabAt){const o=objs.find(q=>q.mesh===ptr.grabAt)?.body||dummies.flatMap(d=>d.parts).find(q=>q.m===ptr.grabAt)?.b;
-    if(o){ptr.h.held=o;ptr.h.heldOff=new CANNON.Vec3().copy(o.position).vsub(ptr.pt);ptr.h.bodies.forEach(x=>x.collisionResponse=false)}}}
+    if(o)attach(ptr.h,o)}}
 
 // ---------------- camera hand tracking ----------------
 const MP='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.2.2',HAND_MODEL='https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task';
@@ -345,8 +362,11 @@ function bodyArms(now,dt){if(!G2.tracked){hands.forEach(h=>{if(h.on)parkHand(h)}
     const c=G2.curl[k],t=G2.curlT[k];for(let i=0;i<5;i++)for(let j=0;j<3;j++)c[i][j]+=(t[i][j]-c[i][j])*.45;
     const S=bodyF.localToWorld(CAM_SH[k].clone()),E=bodyF.localToWorld(G2.el[k].clone()),W=bodyF.localToWorld(G2.hands[k].clone());
     seg(a.up,S,E,1);seg(a.fo,E,W,1);a.sh.position.copy(S);a.el.position.copy(E);a.hand.H.position.copy(W);
-    a.hand.H.quaternion.copy(G2.hq[k]);a.hand.H.scale.setScalar(HAND_S);setCurl(a.hand,h.held?FIST:c);a.G.visible=true;a.G.updateMatrixWorld(true);
-    const palm=a.hand.H.localToWorld(new V3(0,.056,0)),tips=a.hand.f.map((f,i)=>f[2].localToWorld(TIPW[i].clone()));
+    a.hand.H.quaternion.copy(G2.hq[k]);a.hand.H.scale.setScalar(HAND_S);setCurl(a.hand,h.held?gripCurl(h.held):c);a.G.visible=true;a.G.updateMatrixWorld(true);
+    let palm=a.hand.H.localToWorld(new V3(0,.056,0)),tips=a.hand.f.map((f,i)=>f[2].localToWorld(TIPW[i].clone()));
+    // solid table and floor: your hand rests on them instead of sinking through
+    {let up=0;for(const q of [palm,...tips]){up=Math.max(up,.025-q.y);if(Math.abs(q.x)<TAB.w/2+.02&&Math.abs(q.z-TAB.z)<TAB.d/2+.02&&q.y>TAB.y-.3)up=Math.max(up,TAB.y+.025-q.y)}
+     if(up>0){W.y+=up;seg(a.fo,E,W,1);a.hand.H.position.copy(W);a.G.updateMatrixWorld(true);palm=a.hand.H.localToWorld(new V3(0,.056,0));tips=a.hand.f.map((f,i)=>f[2].localToWorld(TIPW[i].clone()))}}
     // grab: pinch (thumb + pointer) or a fist, with a little hysteresis so it doesn't flicker
     const seen=now-G2.handSeen[k]<400,was=h.grab,grabbing=seen&&(was?(G2.pinch[k]<.55||G2.fist[k]<1.35):(G2.pinch[k]<.36||G2.fist[k]<1.05));
     const usePinch=h.held?h.gmode==='pinch':G2.pinch[k]<.6;h.gmodeNext=usePinch?'pinch':'palm';const gp=usePinch?tips[0].clone().lerp(tips[1],.5):palm.clone();
@@ -392,6 +412,7 @@ buildThings();buildDummies();
 let last=performance.now();
 function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/1000)||.016;last=now;const ts=slow?.3:1;
   camTick(now,dt*ts);updPointer(dt*ts);
+  driveHeld();
   world.step(1/60,dt*ts,5);
   for(const o of objs){o.mesh.position.copy(o.body.position);o.mesh.quaternion.copy(o.body.quaternion);if(o.body.position.y<-3||Math.abs(o.body.position.x)>2.5||o.body.position.z>1.75||o.body.position.z<-2.5){o.body.position.copy(o.home);o.body.velocity.set(0,0,0)}}
   for(const d of dummies){d.parts.forEach(p=>{p.m.position.copy(p.b.position);p.m.quaternion.copy(p.b.quaternion)});if(d.ouch>0){d.ouch-=dt;if(d.ouch<=0)d.head.m.material[4].map=FACE[0]}}
