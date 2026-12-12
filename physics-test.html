@@ -47,7 +47,7 @@ a{color:var(--cool)}
   <h1>Hand physics test</h1>
   <div>A sandbox for hand tracking and physics.</div>
   <ul>
-    <li><b>Your gorilla arms</b> copy your hands and fingers. Reach toward the screen to reach into the room; the arms stretch.</li>
+    <li><b>Your gorilla arms move like the game's camera mode:</b> shoulders, elbows, wrists and fingers copy yours. Stand back so the camera sees your upper body.</li>
     <li><b>Touch / push:</b> move your hand into balls and blocks.</li>
     <li><b>Grab:</b> pinch (thumb + pointer finger) or make a fist on something.</li>
     <li><b>Throw:</b> move your hand fast and let go.</li>
@@ -55,7 +55,7 @@ a{color:var(--cool)}
     <li>No camera? Use the mouse or your finger: drag things to throw them, swipe across dummies to slap them.</li>
   </ul>
   <div class="row"><button id="goF">📷 Start camera</button><button id="goB" class="alt">📱 Phone back camera</button><button id="goM" class="alt">🖱 Just mouse / touch</button></div>
-  <p style="color:var(--muted);font-size:13px;margin:12px 0 0"><b style="color:var(--acc)">Version 2: gorilla arms.</b> If you see stick hands instead, refresh the page. Stand back so the camera sees your hands. Nothing from the camera leaves your device. <a href="./">← Back to the game</a></p>
+  <p style="color:var(--muted);font-size:13px;margin:12px 0 0"><b style="color:var(--acc)">Version 3: game arm movement.</b> If you see stick hands instead, refresh the page. Stand back so the camera sees your hands. Nothing from the camera leaves your device. <a href="./">← Back to the game</a></p>
 </div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script type="module">
@@ -68,10 +68,10 @@ const renderer=new THREE.WebGLRenderer({canvas:$('c'),antialias:true});
 renderer.setPixelRatio(Math.min(2,devicePixelRatio||1));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x1b2133);scene.fog=new THREE.Fog(0x1b2133,7,16);
 const camera=new THREE.PerspectiveCamera(60,1,.05,60);
-function resize(){renderer.setSize(innerWidth,innerHeight,false);camera.aspect=innerWidth/innerHeight;const port=innerWidth<innerHeight;camera.fov=port?82:60;
-  camera.position.set(0,port?1.75:1.6,port?2.6:2.15);camera.lookAt(0,.95,-.3);camera.updateProjectionMatrix()}
+function resize(){renderer.setSize(innerWidth,innerHeight,false);camera.aspect=innerWidth/innerHeight;const port=innerWidth<innerHeight;camera.fov=port?88:72;
+  camera.position.set(0,1.5,port?1.25:.85);camera.lookAt(0,.9,-.55);camera.updateProjectionMatrix()}
 addEventListener('resize',resize);resize();
-scene.add(new THREE.HemisphereLight(0xe8f0ff,0x3a3020,.75));
+scene.add(camera);scene.add(new THREE.HemisphereLight(0xe8f0ff,0x3a3020,.75));
 const sun=new THREE.DirectionalLight(0xffffff,.85);sun.position.set(2.5,5,3);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);
 Object.assign(sun.shadow.camera,{left:-4,right:4,top:4,bottom:-4,near:.5,far:14});scene.add(sun);
 const gridTex=(()=>{const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d');x.fillStyle='#3a4257';x.fillRect(0,0,128,128);x.strokeStyle='#4c5673';x.lineWidth=2;x.strokeRect(0,0,128,128);const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(12,12);return t})();
@@ -107,7 +107,7 @@ function spawnRandom(){const r=Math.random();const p=[(Math.random()-.5)*1.2,2.2
   if(r<.5)addBall(.06+Math.random()*.09,p,PAL[Math.floor(Math.random()*6)]);else if(r<.8)addBlock([.14,.14,.14],p,PAL[Math.floor(Math.random()*6)]);else addBall(.22,p,0xffffff,.12)}
 function buildThings(){
   addBall(.09,[-.4,TAB.y+.1,TAB.z],0xff5a5f);addBall(.07,[-.2,TAB.y+.1,TAB.z+.1],0x4ea8ff);addBall(.11,[.45,TAB.y+.12,TAB.z-.05],0x3ddc97);
-  addBall(.25,[.0,.3,.2],0xffffff,.15); // beach ball
+  addBall(.25,[.55,.3,-1.15],0xffffff,.15); // beach ball
   addBall(.12,[-1.6,.2,.5],0xff8a3d,1.2,false); // heavy ball
   for(let i=0;i<3;i++)for(let j=0;j<3-i;j++)addBlock([.12,.12,.12],[.05+j*.125+i*.0625,TAB.y+.06+i*.121,TAB.z+.02],PAL[(i+j)%6],.3); // little pyramid
   for(let i=0;i<5;i++)addBlock([.3,.15,.15],[-1.7+(i%2)*.02,.075+i*.151,-1.4],0xd7a86e,.6); // tower
@@ -215,12 +215,12 @@ function release(h,thr=true){const b=h.held;if(!b)return;h.held=null;h.ghostT=.3
   if(thr){const v=(h.vPrev||h.vel).clone().multiplyScalar(1.3),cur=new V3(b.velocity.x,b.velocity.y,b.velocity.z);if(cur.length()>v.length())v.copy(cur);if(v.length()>14)v.setLength(14);b.velocity.set(v.x,v.y,v.z);if(v.length()>2.5){stats.throws++;showStats()}}}
 function holdUpdate(h,dt){const b=h.held;if(!b)return;const tx=h.gp.x+h.heldOff.x,ty=h.gp.y+h.heldOff.y,tz=h.gp.z+h.heldOff.z,k=b.dummy?10:18;
   b.velocity.set((tx-b.position.x)*k+h.vel.x*.2,(ty-b.position.y)*k+h.vel.y*.2,(tz-b.position.z)*k+h.vel.z*.2);b.angularVelocity.scale(.85,b.angularVelocity)}
-function updHand(h,dt,grabbing,gp,pts,palm){
+function updHand(h,dt,grabbing,gp,pts,palm,tips){
   if(!h.on){h.g.visible=true;h.on=true}
   if(pts){if(h.first){pts.forEach((p,i)=>h.pts[i].copy(p))}else pts.forEach((p,i)=>h.pts[i].lerp(p,.7));drawHand(h)}
   const pp=h.first?palm.clone():h.palm.clone();h.palm.copy(palm);h.pgp.copy(h.first?gp:h.gp);h.gp.copy(gp);
   const iv=tmp.subVectors(h.gp,h.pgp).multiplyScalar(1/Math.max(dt,1/240));h.vPrev=(h.vPrev||new V3()).copy(h.vel);h.vel.lerp(iv,h.first?1:.5);h.first=false;
-  moveKin(h.bodies[0],h.palm,dt);if(pts)TIPS.forEach((t,i)=>moveKin(h.bodies[i+1],h.pts[t],dt));else h.bodies.slice(1).forEach(b=>{b.position.set(0,-20,0);b.velocity.set(0,0,0)});
+  moveKin(h.bodies[0],h.palm,dt);if(pts)TIPS.forEach((t,i)=>moveKin(h.bodies[i+1],h.pts[t],dt));else if(tips)tips.forEach((p,i)=>moveKin(h.bodies[i+1],p,dt));else h.bodies.slice(1).forEach(b=>{b.position.set(0,-20,0);b.velocity.set(0,0,0)});
   if(grabbing&&!h.grab){h.grab=true;h.grabT=.3}
   if(grabbing&&!h.held&&h.grabT>0){h.grabT-=dt;grabNow(h)}
   if(!grabbing&&h.grab){h.grab=false;release(h)}
@@ -274,7 +274,7 @@ function updPointer(dt){const live=ptr.down||(performance.now()-ptr.last<600&&pt
 
 // ---------------- camera hand tracking ----------------
 const MP='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.2.2',HAND_MODEL='https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task';
-const camS={on:false,back:false,hl:null,video:$('pv'),stream:null,lastT:-1,fps:0,n:0,t0:0};
+const camS={on:false,back:false,hl:null,lm:null,video:$('pv'),stream:null,lastT:-1,fps:0,n:0,t0:0};
 function setTrack(t){$('track').textContent=t}
 async function startCam(back){ac();$('help').style.display='none';if(camS.loading)return;
   if(camS.stream){camS.stream.getTracks().forEach(t=>t.stop());camS.stream=null}
@@ -283,16 +283,71 @@ async function startCam(back){ac();$('help').style.display='none';if(camS.loadin
   camS.loading=true;camS.back=back;setTrack('Starting the camera…');
   try{camS.stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:back?{ideal:'environment'}:'user',width:{ideal:640},height:{ideal:480},frameRate:{ideal:30}},audio:false});
     const v=camS.video;v.srcObject=camS.stream;v.classList.toggle('mir',!back);v.style.display='block';await v.play();
-    if(!camS.hl){setTrack('Loading hand tracking (first time takes a few seconds)…');const VB=await import(MP+'/vision_bundle.mjs'),fs=await VB.FilesetResolver.forVisionTasks(MP+'/wasm');
+    const VB=await import(MP+'/vision_bundle.mjs'),fs=await VB.FilesetResolver.forVisionTasks(MP+'/wasm');
+    if(!back&&!camS.lm){setTrack('Loading body tracking (first time takes a few seconds)…');const po=(n,d)=>({baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_'+n+'/float16/1/pose_landmarker_'+n+'.task',delegate:d},runningMode:'VIDEO',numPoses:1,minPoseDetectionConfidence:.5,minPosePresenceConfidence:.5,minTrackingConfidence:.6});
+      try{camS.lm=await VB.PoseLandmarker.createFromOptions(fs,po('full','GPU'))}catch(e){try{camS.lm=await VB.PoseLandmarker.createFromOptions(fs,po('full','CPU'))}catch(e2){camS.lm=await VB.PoseLandmarker.createFromOptions(fs,po('lite','CPU'))}}}
+    if(!camS.hl){setTrack('Loading hand tracking…');
       const opt=d=>({baseOptions:{modelAssetPath:HAND_MODEL,delegate:d},runningMode:'VIDEO',numHands:2,minHandDetectionConfidence:.5,minHandPresenceConfidence:.5,minTrackingConfidence:.5});
       try{camS.hl=await VB.HandLandmarker.createFromOptions(fs,opt('GPU'))}catch(e){camS.hl=await VB.HandLandmarker.createFromOptions(fs,opt('CPU'))}}
-    camS.on=true;setTrack('Show your hands to the camera.')}
+    camS.on=true;G2.tracked=false;setTrack(back?'Show your hands to the camera.':'Step back so the camera sees your shoulders, elbows and hands.')}
   catch(e){setTrack('Camera didn’t start: '+(e&&e.name==='NotAllowedError'?'permission was blocked. Allow the camera and try again.':(e&&e.message)||e)+' Mouse / touch still works.');$('pv').style.display='none'}
   camS.loading=false;setBtns()}
 function setBtns(){$('camF').classList.toggle('on',camS.on&&!camS.back);$('camB').classList.toggle('on',camS.on&&camS.back)}
+
+// ---------------- game-style camera arms: body tracking moves the whole arm, hand tracking moves the fingers ----------------
+// same maths as the game's camera mode: your real arm, measured from your shoulder, scaled up onto the gorilla's shoulder
+const ARM_S=2.3,HAND_S=2.1,CAM_SH=[new V3(-.3,-.35,-.4),new V3(.3,-.35,-.4)];
+class OneEuro{constructor(mc,b){this.mc=mc;this.b=b;this.x=null;this.dx=new V3()}
+  al(c,dt){const r=2*Math.PI*c*dt;return r/(r+1)}
+  f(v,dt){if(!this.x){this.x=v.clone();return this.x}const d=v.clone().sub(this.x).divideScalar(Math.max(dt,.001));this.dx.lerp(d,this.al(1,dt));this.x.lerp(v,this.al(this.mc+this.b*this.dx.length(),dt));return this.x}
+  reset(){this.x=null;this.dx.set(0,0,0)}}
+const REST_E=[new V3(-.33,-.85,-.3),new V3(.33,-.85,-.3)],REST_H=[new V3(-.35,-1.3,-.4),new V3(.35,-1.3,-.4)];
+const G2={tracked:false,lost:0,hands:REST_H.map(v=>v.clone()),el:REST_E.map(v=>v.clone()),tH:REST_H.map(v=>v.clone()),tE:REST_E.map(v=>v.clone()),
+  fH:[new OneEuro(1.4,4),new OneEuro(1.4,4)],fE:[new OneEuro(1.2,3),new OneEuro(1.2,3)],armLost:[0,0],
+  hq:[new THREE.Quaternion(),new THREE.Quaternion()],hqT:[new THREE.Quaternion(),new THREE.Quaternion()],curl:[RELAX.map(r=>r.slice()),RELAX.map(r=>r.slice())],curlT:[RELAX,RELAX],
+  handSeen:[0,0],pinch:[1,1],fist:[2,2],fingers:0,q:0,lastT:0};
+const vis=p=>p&&p.visibility!==undefined?p.visibility:1;
+const mapH=p=>new V3(-p.x,-p.y,p.z);
+function readHandG(k,hw){const P=hw.map(mapH),ang=(a,b,c)=>{const u=P[b].clone().sub(P[a]).normalize(),v=P[c].clone().sub(P[b]).normalize();return Math.acos(Math.max(-1,Math.min(1,u.dot(v))))};
+  const c=[];for(let i=0;i<5;i++){const b=1+i*4;c.push([Math.max(0,Math.min(1.7,ang(0,b,b+1)-(i?0.05:0.45))*(i?1.15:1.3)),Math.min(1.8,ang(b,b+1,b+2)*1.1),Math.min(1.6,ang(b+1,b+2,b+3)*1.1)])}
+  G2.curlT[k]=c;_Y.copy(P[9]).sub(P[0]).normalize();_X.copy(P[5]).sub(P[17]);_X.addScaledVector(_Y,-_X.dot(_Y)).normalize();_Z.crossVectors(_X,_Y);_M.makeBasis(_X,_Y,_Z);G2.hqT[k].setFromRotationMatrix(_M);
+  const span=P[0].distanceTo(P[9])||.08;G2.pinch[k]=P[4].distanceTo(P[8])/span;G2.fist[k]=[8,12,16,20].reduce((a,i)=>a+P[i].distanceTo(P[0]),0)/4/span}
+function restHandG(k){_Y.copy(G2.hands[k]).sub(G2.el[k]).normalize();const pn=new V3(k?-1:1,0,0);pn.addScaledVector(_Y,-pn.dot(_Y));if(pn.lengthSq()<1e-4)pn.set(0,0,1);pn.normalize();
+  _Z.copy(pn).multiplyScalar(k?1:-1);_X.crossVectors(_Y,_Z);_M.makeBasis(_X,_Y,_Z);G2.hqT[k].setFromRotationMatrix(_M);G2.curlT[k]=RELAX;G2.pinch[k]=1;G2.fist[k]=2}
+function bodyTick(now){const v=camS.video;if(v.readyState<2||v.currentTime===camS.lastT)return;camS.lastT=v.currentTime;
+  const dtc=Math.min(.2,Math.max(.008,(now-G2.lastT)/1000));G2.lastT=now;camS.n++;if(now-camS.t0>1000){camS.fps=camS.n;camS.n=0;camS.t0=now}
+  let r;try{r=camS.lm.detectForVideo(v,now)}catch(e){return}
+  const w=r&&r.worldLandmarks&&r.worldLandmarks[0],l=r&&r.landmarks&&r.landmarks[0];
+  if(!w||!l||vis(l[11])<.5||vis(l[12])<.5){G2.lost+=dtc;if(G2.lost>.5)G2.tracked=false;setTrack('Can’t see you. Step back so your shoulders, elbows and hands are in view.');return}
+  G2.lost=0;G2.tracked=true;let q=0;
+  for(let k=0;k<2;k++){const S=w[11+k],E=w[13+k],W=w[15+k],ve=vis(l[13+k]),vw=vis(l[15+k]);q+=Math.min(ve,vw);
+    const map=Pp=>new V3(CAM_SH[k].x-(Pp.x-S.x)*ARM_S*.85,CAM_SH[k].y-(Pp.y-S.y)*ARM_S,CAM_SH[k].z+(Pp.z-S.z)*ARM_S*.8);
+    if(ve>.3&&vw>.3){G2.armLost[k]=0;G2.tE[k].copy(G2.fE[k].f(map(E),dtc));G2.tH[k].copy(G2.fH[k].f(map(W),dtc))}
+    else{G2.armLost[k]+=dtc;if(G2.armLost[k]>.8){G2.tE[k].lerp(REST_E[k],.2);G2.tH[k].lerp(REST_H[k],.2);G2.fE[k].reset();G2.fH[k].reset()}}}
+  G2.q=q/2;
+  // fingers: match each detected hand to the nearest pose wrist so left/right never swap
+  let hr=null;if(camS.hl){try{hr=camS.hl.detectForVideo(v,now)}catch(e){hr=null}}
+  if(hr&&hr.landmarks){const used=[false,false];hr.landmarks.forEach((hl,hi)=>{let bk=-1,bd=.18;for(let k=0;k<2;k++){if(used[k])continue;const d=Math.hypot(hl[0].x-l[15+k].x,hl[0].y-l[15+k].y);if(d<bd){bd=d;bk=k}}
+    if(bk>=0&&hr.worldLandmarks&&hr.worldLandmarks[hi]){used[bk]=true;G2.handSeen[bk]=now;readHandG(bk,hr.worldLandmarks[hi])}});G2.fingers=used.filter(Boolean).length}
+  setTrack('Tracking '+(G2.q>.7?'✔ great':G2.q>.45?'✔ ok':'⚠ weak: show elbows + hands')+' · ✋ '+G2.fingers+'/2 · '+camS.fps+' fps · pinch or fist to grab')}
+const _q=new THREE.Quaternion(),TIPW=FING.map(d=>new V3(0,d.len[2],0));
+function bodyArms(now,dt){if(!G2.tracked){hands.forEach(h=>{if(h.on)parkHand(h)});return}
+  camera.updateMatrixWorld();
+  for(let k=0;k<2;k++){const h=hands[k],a=h.arm;
+    G2.hands[k].lerp(G2.tH[k],.5);G2.el[k].lerp(G2.tE[k],.5);if(now-G2.handSeen[k]>400)restHandG(k);G2.hq[k].slerp(G2.hqT[k],.35);
+    const c=G2.curl[k],t=G2.curlT[k];for(let i=0;i<5;i++)for(let j=0;j<3;j++)c[i][j]+=(t[i][j]-c[i][j])*.45;
+    const S=camera.localToWorld(CAM_SH[k].clone()),E=camera.localToWorld(G2.el[k].clone()),W=camera.localToWorld(G2.hands[k].clone());
+    seg(a.up,S,E,1.3);seg(a.fo,E,W,1.3);a.sh.position.copy(S);a.el.position.copy(E);a.hand.H.position.copy(W);
+    camera.getWorldQuaternion(_q);a.hand.H.quaternion.copy(_q).multiply(G2.hq[k]);a.hand.H.scale.setScalar(HAND_S);setCurl(a.hand,h.held?FIST:c);a.G.visible=true;a.G.updateMatrixWorld(true);
+    const palm=a.hand.H.localToWorld(new V3(0,.056,0)),tips=a.hand.f.map((f,i)=>f[2].localToWorld(TIPW[i].clone()));
+    // grab: pinch (thumb + pointer) or a fist, with a little hysteresis so it doesn't flicker
+    const seen=now-G2.handSeen[k]<400,was=h.grab,grabbing=seen&&(was?(G2.pinch[k]<.55||G2.fist[k]<1.35):(G2.pinch[k]<.36||G2.fist[k]<1.05));
+    const usePinch=h.held?h.gmode==='pinch':G2.pinch[k]<.6;h.gmodeNext=usePinch?'pinch':'palm';const gp=usePinch?tips[0].clone().lerp(tips[1],.5):palm.clone();
+    updHand(h,dt,grabbing,gp,null,palm,tips)}}
+// back camera (phone): hands only, placed from where they are in the picture
 // image landmark -> world point in front of the scene camera
 function toWorld(l,hz,asp){const u=camS.back?(l.x-.5):(.5-l.x);return new V3(u*2.6,1.15+(.5-l.y)*1.75,hz+(camS.back?-1:1)*l.z*2.6*asp*.6)}
-function camTick(now,dt){if(!camS.on||!camS.hl)return;const v=camS.video;if(v.readyState<2||v.currentTime===camS.lastT)return;camS.lastT=v.currentTime;
+function camTick(now,dt){if(camS.on&&!camS.back&&camS.lm){bodyTick(now);bodyArms(now,dt);return}if(!camS.on||!camS.hl)return;const v=camS.video;if(v.readyState<2||v.currentTime===camS.lastT)return;camS.lastT=v.currentTime;
   let r;try{r=camS.hl.detectForVideo(v,now)}catch(e){return}
   camS.n++;if(now-camS.t0>1000){camS.fps=camS.n;camS.n=0;camS.t0=now}
   const asp=(v.videoWidth||640)/(v.videoHeight||480),L=(r&&r.landmarks)||[];
@@ -301,7 +356,7 @@ function camTick(now,dt){if(!camS.on||!camS.hl)return;const v=camS.video;if(v.re
   if(det.length===2){det.sort((a,b)=>a.sx-b.sx);slot[0]=det[0];slot[1]=det[1]}
   else if(det.length===1){const d=det[0];let k=d.sx<.5?0:1;const dd=hands.map(h=>h.scr&&now-h.seen<500?Math.hypot(h.scr[0]-d.sx,h.scr[1]-d.sy):9);if(Math.min(...dd)<.25)k=dd[0]<dd[1]?0:1;slot[k]=d}
   slot.forEach((d,k)=>{const h=hands[k];if(!d){if(h.on&&now-h.seen>350)parkHand(h);return}
-    const l=d.l,sz=Math.hypot((l[0].x-l[9].x)*asp,l[0].y-l[9].y),hz=Math.max(-1.35,Math.min(.85,camS.back?-1.3+(sz-.08)*8.5:.7-(sz-.08)*8.5));
+    const l=d.l,sz=Math.hypot((l[0].x-l[9].x)*asp,l[0].y-l[9].y),hz=Math.max(-1.35,Math.min(.35,camS.back?-1.3+(sz-.08)*8.5:.7-(sz-.08)*8.5));
     const pts=l.map(p=>toWorld(p,hz,asp)),palm=new V3();[0,5,9,13,17].forEach(i=>palm.add(pts[i]));palm.multiplyScalar(.2);
     const span=pts[0].distanceTo(pts[9])||.1,pinch=pts[4].distanceTo(pts[8])/span,curl=[8,12,16,20].reduce((a,i)=>a+pts[i].distanceTo(pts[0]),0)/4/span;
     const was=h.grab,grabbing=was?(pinch<.55||curl<1.35):(pinch<.36||curl<1.05);
