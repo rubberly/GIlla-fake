@@ -22,6 +22,7 @@ html,body,canvas{touch-action:none;-webkit-user-select:none;user-select:none}
 #touch{position:fixed;inset:0;pointer-events:none;display:none}
 #joy{position:fixed;left:calc(18px + env(safe-area-inset-left,0px));bottom:calc(24px + env(safe-area-inset-bottom,0px));width:130px;height:130px;border-radius:50%;background:rgba(255,255,255,.15);border:2px solid rgba(255,255,255,.35);pointer-events:auto;touch-action:none}
 #knob{position:absolute;left:45px;top:45px;width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.6)}
+#grabB{position:fixed;right:calc(132px + env(safe-area-inset-right,0px));bottom:calc(52px + env(safe-area-inset-bottom,0px));width:76px;height:76px;border-radius:50%;pointer-events:auto;touch-action:none;background:rgba(111,211,255,.85);color:#06222e;font-weight:800;border:0;margin:0}
 #jump{position:fixed;right:calc(24px + env(safe-area-inset-right,0px));bottom:calc(40px + env(safe-area-inset-bottom,0px));width:96px;height:96px;border-radius:50%;pointer-events:auto;touch-action:none;background:rgba(255,210,63,.8);color:#2b2200;font-weight:800;border:0;margin:0}
 #chatBtn{position:fixed;top:calc(12px + env(safe-area-inset-top,0px));right:calc(12px + env(safe-area-inset-right,0px));display:none;margin:0;padding:8px 14px;z-index:4}
 #chat{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom,0px));display:none;gap:6px;background:var(--panel);padding:8px;border-radius:12px;z-index:5;width:min(92vw,460px);box-sizing:border-box}
@@ -83,11 +84,11 @@ body.sbs::after{content:"";position:fixed;top:0;bottom:0;left:50%;width:2px;marg
 <h1>🦍 Gorilla Backrooms</h1>
 <p>Friendly tag in a big maze. One gorilla starts as lava (red). Touch someone to pass it on. The red tagger can’t go through walls and always takes the shortest way around, so use corners, crates and ledges to lose it. Bounce off walls to fly across rooms. Some walls have windows up high: jump up the ledges and wall-jump through to the next room. Every room also has a doorway. The round ends when everyone’s lava or time runs out.</p>
 <p><b>VR:</b> Push your hands against the carpet, walls and crates and swing your arms like a gorilla to run, climb and leap.</p>
-<p><b>Camera arms (no headset):</b> tap the 📷 button and stand back so the webcam sees your shoulders and arms. Your gorilla arms copy your real arms. Pump your arms or run in place to run, turn your shoulders (or lean) left or right to turn, and hop (or push both hands down fast) to jump. Your on-screen arms are extra long so you can see your elbows bend, and all five fingers on each hand copy your real fingers. In VR, the trigger and grip curl your gorilla fingers. In VR and camera mode, other players see your real arm moves.</p><p><b>Desktop:</b> W A S D or arrow keys to move, mouse to look (click and drag), Space to jump.</p><p><b>Phone headset (split screen):</b> tap 🥽 to split the screen into two pictures, one per eye, for a phone headset like Cardboard. Turn your head to look around. Hand mode turns on too, so the back camera sees your hands in front of you. Take the phone out and tap ✕ at the top to exit.</p><p><b>Phone hand mode:</b> tap ✋ and hold your hands behind the phone (prop it up, or hold it in one hand and use the other). The back camera watches your hands but nothing is shown on screen. Your gorilla hands copy yours. Make a fist or pump your hands to run, move your hands to the left or right to turn, and flick your hand up to jump.</p><p><b>Phone:</b> left stick to move, drag anywhere else to look, tap JUMP (tap it again against a wall to wall-jump). Landscape works best.</p><p><b>Talk:</b> press Enter (or tap Talk) and type. The gorillas answer you, and friends see what you say. The mic turns on when you press Play (tap the mic button or press V to turn it off). What you say is turned into text that friends in the room see and hear, and nearby gorillas answer. Try saying “follow me” or “dance”.</p>
+<p><b>Camera arms (no headset):</b> tap the 📷 button and stand back so the webcam sees your shoulders and arms. Your gorilla arms copy your real arms. Pump your arms or run in place to run, turn your shoulders (or lean) left or right to turn, and hop (or push both hands down fast) to jump. Your on-screen arms are extra long so you can see your elbows bend, and all five fingers on each hand copy your real fingers. In VR, the trigger and grip curl your gorilla fingers. In VR and camera mode, other players see your real arm moves.</p><p><b>Desktop:</b> W A S D or arrow keys to move, mouse to look (click and drag), Space to jump.</p><p><b>Grab &amp; throw:</b> hold <b>E</b> or right-click (or the GRAB button) near a ball, a bot or a friend, then let go to throw. In VR squeeze the grip; with camera arms make a fist. 🔴 <b>Dodgeball Court</b>: hit people with balls, get hit and you’re out. 🧪 Host a <b>sandbox</b> in 👥 Friends to just play with no tag.</p><p><b>Phone headset (split screen):</b> tap 🥽 to split the screen into two pictures, one per eye, for a phone headset like Cardboard. Turn your head to look around. Hand mode turns on too, so the back camera sees your hands in front of you. Take the phone out and tap ✕ at the top to exit.</p><p><b>Phone hand mode:</b> tap ✋ and hold your hands behind the phone (prop it up, or hold it in one hand and use the other). The back camera watches your hands but nothing is shown on screen. Your gorilla hands copy yours. Make a fist or pump your hands to run, move your hands to the left or right to turn, and flick your hand up to jump.</p><p><b>Phone:</b> left stick to move, drag anywhere else to look, tap JUMP (tap it again against a wall to wall-jump). Landscape works best.</p><p><b>Talk:</b> press Enter (or tap Talk) and type. The gorillas answer you, and friends see what you say. The mic turns on when you press Play (tap the mic button or press V to turn it off). What you say is turned into text that friends in the room see and hear, and nearby gorillas answer. Try saying “follow me” or “dance”.</p>
 <p style="font-size:13px" id="inviteTxt">Play with friends: invite them from the Share menu and have them open this page. Everyone shows up as a gorilla, and the bots stay.</p><input id="nm" maxlength="14" placeholder="Your name" style="font:inherit;padding:8px 12px;border-radius:8px;border:0;margin:6px"><p id="mp" style="font-size:13px;opacity:.8">Solo</p><p style="font-size:13px;margin:6px 0 2px"><b>Map</b> (rotates every 2 min, or pick one)</p><div id="maps" style="display:flex;flex-wrap:wrap;justify-content:center;gap:4px;max-width:420px"></div><button id="copyBtn" style="display:none;font-size:14px;padding:10px 16px">👥 Host a game · Join with code · Friends</button>
 <button id="playBtn">Play on screen</button><button id="vrBtn">Enter VR</button><button id="camBtn">📷 Play with camera arms (no headset)</button><button id="sbsBtn" style="display:none">🥽 Phone headset view (split screen)</button><button id="handBtn" style="display:none;background:#21e6ff">✋ Phone: play with your hands (back camera)</button><button id="styleBtn" class="sec" style="background:rgba(255,255,255,.14);color:var(--fg)">🎩 Style</button>
 </div></div>
-<div id="touch"><div id="joy"><div id="knob"></div></div><button id="jump">JUMP</button></div>
+<div id="touch"><div id="joy"><div id="knob"></div></div><button id="jump">JUMP</button><button id="grabB">GRAB</button></div>
 <button id="chatBtn">💬 Talk</button><button id="micBtn">🎤 Speak</button><button id="socBtn">👥 Friends</button><button id="styleBtn2">🎩 Style</button><button id="camBtn2">📷 Cam</button><button id="sbsBtn2">🥽 Headset</button>
 <div id="social"></div><div id="invite"></div>
 <div id="chat"><input id="ci" maxlength="140" placeholder="Say something to the gorillas…"><button id="mic">🎤</button><button id="send">Send</button></div>
@@ -137,7 +138,10 @@ const MAPS=[
    crates:[0xff7a1a],wallP:0,winP:0,pillars:0,boxes:0,smalls:0,pads:0,trees:0,g:22,grip:1,roof:false,cap:8.2,props:'soccer'},
  {id:'skate',name:'Skate Park',sky:0xffc48a,fog:[25,110],hemi:[0xfff1e0,0x8a7a70,1],sun:.6,floor:{base:'#a3a3a3',line:'#8c8c8c',grid:true,step:64,lw:2,noise:400,speck:'rgba(40,40,40,.18)'},
    wall:{base:'#9a9a9a',draw:x=>{const C=['#ff2bd6','#21e6ff','#fff23a','#7cff4f','#ff6b2b','#8a5cff'];for(let i=0;i<26;i++){x.fillStyle=C[i%6];x.globalAlpha=.85;x.beginPath();x.ellipse(Math.random()*128,40+Math.random()*80,6+Math.random()*16,4+Math.random()*10,Math.random()*3,0,7);x.fill()}x.globalAlpha=1;x.font='bold 18px sans-serif';const W=['GORILLA','SK8','OOH OOH','TAG!','BANANA'];for(let i=0;i<5;i++){x.fillStyle=C[(i+2)%6];x.fillText(W[i],Math.random()*70,50+i*15)}}},
-   crates:[0xd94f3d,0x3d7fd9,0xe8c547],wallP:.12,winP:.5,pillars:0,boxes:4,pads:6,padCol:0x7cff4f,trees:0,g:22,grip:.7,roof:false,cap:8.2,props:'skate'}];
+   crates:[0xd94f3d,0x3d7fd9,0xe8c547],wallP:.12,winP:.5,pillars:0,boxes:4,pads:6,padCol:0x7cff4f,trees:0,g:22,grip:.7,roof:false,cap:8.2,props:'skate'},
+ {id:'dodge',name:'Dodgeball Court',mode:'dodge',sky:0xe6e9f0,fog:[22,100],hemi:[0xffffff,0xc7a06a,1.05],floor:{base:'#c99a5c',brick:'#b3864c',noise:120,speck:'rgba(110,70,20,.12)'},
+   wall:{base:'#d7dbe3',draw:x=>{x.fillStyle='#c4c9d2';for(let r=0;r<12;r++)for(let k=0;k<8;k++)x.fillRect(((k*16)+(r%2)*8)%128,r*8,15,7);x.fillStyle='#b3261e';x.fillRect(0,100,128,28);x.fillStyle='#ffffff';x.fillRect(0,96,128,4)}},
+   ceil:0xa3abb5,light:0xffffff,crates:[0x2b62c4,0xd9534f],wallP:0,winP:0,pillars:0,boxes:0,smalls:0,pads:0,trees:0,g:22,grip:1,roof:true,noHalls:true,props:'dodge'}];
 const ROUND_MS=120000,mapLock=(()=>{try{const v=new URLSearchParams(location.search).get('map');return MAPS.findIndex(m=>m.id===v)}catch(e){return -1}})();
 let lockedMap=mapLock,TH=MAPS[0],curMap=-1,pads=[],matCache={};
 const mapNow=()=>lockedMap>=0?lockedMap:Math.floor(Date.now()/ROUND_MS)%MAPS.length;
@@ -147,7 +151,7 @@ function themeMats(t){if(matCache[t.id])return matCache[t.id];const fT=ttex(t.fl
   return matCache[t.id]={floor:mk(fT),fT,wall:mk(wT)}}
 const crateMat=c=>TH.glow?new THREE.MeshLambertMaterial({color:c,emissive:c,emissiveIntensity:.55}):M(c);
 const crateCol=()=>crateMat(TH.crates[Math.floor(rnd()*TH.crates.length)]);
-let ball=null;
+let ball=null,balls=[];
 function makePad(x,z){const m=new THREE.Mesh(new THREE.CylinderGeometry(1,1,.12,24),new THREE.MeshBasicMaterial({color:TH.padCol||0x7cff4f}));m.position.set(x,.06,z);scene.add(m);worldObjs.push(m);
   const r=new THREE.Mesh(new THREE.TorusGeometry(.75,.07,6,24),new THREE.MeshBasicMaterial({color:0xffffff}));r.rotation.x=Math.PI/2;r.position.set(x,.14,z);scene.add(r);worldObjs.push(r);pads.push({x,z,m,r})}
 function onPad(p){for(const d of pads)if(Math.hypot(p.x-d.x,p.z-d.z)<1.1&&p.y<.35)return true;return false}
@@ -159,7 +163,7 @@ const flat=(w,d,col,x,z,y,op)=>{const m=deco(new THREE.Mesh(new THREE.PlaneGeome
 const ring=(r1,r2,col,x,z,a0,al)=>{const m=deco(new THREE.Mesh(new THREE.RingGeometry(r1,r2,48,1,a0||0,al||Math.PI*2),new THREE.MeshBasicMaterial({color:col,side:THREE.DoubleSide})));m.rotation.x=-Math.PI/2;m.position.set(x,.035,z);return m};
 function bleachers(x,z,len,along,face,rows,col){for(let i=0;i<rows;i++){const off=face*i*1.1,h=.38*(i+1);if(along==='z')addBox(x+off,z,1.1,h,len,M(col[i%col.length]));else addBox(x,z+off,len,h,1.1,M(col[i%col.length]))}}
 function makeBall(o){const c=document.createElement('canvas');c.width=128;c.height=64;const x=c.getContext('2d');o.paint(x);const t=new THREE.CanvasTexture(c);
-  const m=deco(new THREE.Mesh(new THREE.SphereGeometry(o.r,20,14),new THREE.MeshLambertMaterial({map:t})));ball={m,r:o.r,bounce:o.bounce,fric:o.fric,x:o.x,y:2,z:o.z,hx:o.x,hz:o.z,vx:0,vy:0,vz:0,py:2,cd:0,reset:0,hoops:o.hoops||null,goals:o.goals||null};m.position.set(o.x,2,o.z)}
+  const m=deco(new THREE.Mesh(new THREE.SphereGeometry(o.r,20,14),new THREE.MeshLambertMaterial({map:t})));const y0=o.y??2,b={m,id:balls.length,r:o.r,bounce:o.bounce,fric:o.fric,x:o.x,y:y0,z:o.z,hx:o.x,hz:o.z,hy:y0,vx:0,vy:0,vz:0,py:y0,cd:0,reset:0,hoops:o.hoops||null,goals:o.goals||null,dodge:!!o.dodge,held:false,owner:'',hot:false};m.position.set(o.x,y0,o.z);balls.push(b);if(!ball)ball=b;return b}
 function chalk(w,txt){const c=document.createElement('canvas');c.width=256;c.height=128;const x=c.getContext('2d');x.fillStyle='#234d33';x.fillRect(0,0,256,128);x.strokeStyle='#8a6a40';x.lineWidth=10;x.strokeRect(0,0,256,128);x.fillStyle='rgba(255,255,255,.85)';x.font='bold 26px sans-serif';x.textAlign='center';txt.split('|').forEach((l,i)=>x.fillText(l,128,48+i*36));
   return deco(new THREE.Mesh(new THREE.PlaneGeometry(w,w/2),new THREE.MeshLambertMaterial({map:new THREE.CanvasTexture(c)})))}
 const PROPS={
@@ -191,6 +195,14 @@ const PROPS={
   for(const sg of [-1,1])bleachers(sg*(half-1.6),0,2*half-14,'z',-sg,6,[0xe63946,0xf1faee,0x457b9d]);
   for(let i=0;i<6;i++)addBox((i-2.5)*3,-W*.45,.45,.55,.45,M(0xff7a1a));
   makeBall({r:.46,bounce:.55,fric:.4,x:0,z:0,goals,paint:x=>{x.fillStyle='#fff';x.fillRect(0,0,128,64);x.fillStyle='#111';for(let i=0;i<10;i++){x.beginPath();x.arc((i%5)*28+10+(i>4?14:0),i>4?46:18,7,0,7);x.fill()}}})},
+ dodge(){
+  const L=half-2,W=half-3;
+  flat(2*W,.2,0xffffff,0,0);for(const sg of [-1,1]){flat(.2,2*L,0xffffff,sg*W,0);flat(2*W,.2,0xffffff,0,sg*L);flat(2*W,.12,0xffd23f,0,sg*3.5)}ring(2.4,2.6,0xffffff,0,0);
+  for(const sg of [-1,1]){bleachers(sg*(half-1.6),0,2*half-12,'z',-sg,4,[0xb3261e,0xd7dbe3]);
+    // a little cover on each side
+    [[-6,7],[6,7],[0,11]].forEach(([x,z])=>addBox(x,sg*z,2.6,1.15,.7,M(0x2b62c4)))}
+  const C=['#e23b3b','#8a3be2','#e2a13b','#3bb0e2'];
+  for(let i=0;i<8;i++)makeBall({r:.3,bounce:.6,fric:.5,x:(i-3.5)*2.4,z:0,y:.3,dodge:true,paint:x=>{x.fillStyle=C[i%4];x.fillRect(0,0,128,64);x.fillStyle='rgba(255,255,255,.25)';for(let k=0;k<6;k++){x.beginPath();x.arc(k*24+8,32,5,0,7);x.fill()}}})},
  skate({spot,k2}){
   const ramp=(x,z,dx,dz,w)=>{for(let i=0;i<7;i++){const h=.34*(7-i),o=i*.55;if(dx)addBox(x+dx*o,z,.56,h,w,M(0xb0b4b8));else addBox(x,z+dz*o,w,h,.56,M(0xb0b4b8))}};
   const e=half-.8;ramp(-e+.3,-half*.4,1,0,8);ramp(e-.3,half*.4,-1,0,8);ramp(-half*.4,-e+.3,0,1,8);ramp(half*.4,e-.3,0,-1,8);
@@ -198,20 +210,25 @@ const PROPS={
   for(let c=0;c<Math.round(5*k2);c++){const q=spot(2);if(!q)continue;const al=rnd()<.5;addBox(q[0],q[1],al?5:.16,.55,al?.16:5,M(0xffd23f))}
   for(let c=0;c<Math.round(3*k2);c++){const q=spot(3);if(!q)continue;for(let i=0;i<4;i++)addBox(q[0]-1.5+i,q[1],1,.34*(i+1),2.4,M(0x8a8f94))}}};
 // ---------- the ball (soccer / basketball) ----------
-function updBall(dt){const b=ball;if(!b)return;
+function updBall(dt){balls.forEach(b=>updOneBall(b,dt))}
+function updOneBall(b,dt){
+  // held in someone's hand: it just goes where the hand is
+  if(b.held){if(b.held==='bot'&&b.bot){const f=b.bot.rotation.y;b.x=b.bot.position.x+Math.sin(f)*.45;b.y=b.bot.position.y+1.55;b.z=b.bot.position.z+Math.cos(f)*.45;b.vx=b.vy=b.vz=0;if(mpOn()&&performance.now()-(b.sT||0)>90){b.sT=performance.now();sendBall(b)}}b.py=b.y;b.m.position.set(b.x,b.y,b.z);return}
+  if(b.rHeld){if(performance.now()-b.rT>700)b.rHeld=false;else{b.x+=(b.tx-b.x)*.45;b.y+=(b.ty-b.y)*.45;b.z+=(b.tz-b.z)*.45;b.py=b.y;b.m.position.set(b.x,b.y,b.z);return}}
   if(b.reset>0){b.reset-=dt;if(b.reset<=0){b.x=b.hx;b.z=b.hz;b.y=3;b.vx=b.vy=b.vz=0;b.py=3}}
   b.vy-=TH.g*dt;b.x+=b.vx*dt;b.y+=b.vy*dt;b.z+=b.vz*dt;
-  const fl=topAt(b.x,b.z,b.y,.2,0);if(b.y-b.r<fl){b.y=fl+b.r;b.vy=b.vy<-1.5?-b.vy*b.bounce:0;const f=Math.pow(b.fric,dt);b.vx*=f;b.vz*=f}
+  const fl=topAt(b.x,b.z,b.y,.2,0);if(b.y-b.r<fl){b.y=fl+b.r;b.hot=false;b.vy=b.vy<-1.5?-b.vy*b.bounce:0;const f=Math.pow(b.fric,dt);b.vx*=f;b.vz*=f}
   for(const k of cols){if(b.y-b.r>=k.top)continue;const r=b.r;if(k.bot&&b.y<k.bot){if(b.y+r>k.bot&&b.x>k.a&&b.x<k.b&&b.z>k.c&&b.z<k.e){b.y=k.bot-r;b.vy=-Math.abs(b.vy)*.5}continue}if(b.x>k.a-r&&b.x<k.b+r&&b.z>k.c-r&&b.z<k.e+r){const o=[b.x-(k.a-r),(k.b+r)-b.x,b.z-(k.c-r),(k.e+r)-b.z],m=Math.min(...o);
     if(m===o[0]){b.x=k.a-r;b.vx=-Math.abs(b.vx)*.7}else if(m===o[1]){b.x=k.b+r;b.vx=Math.abs(b.vx)*.7}else if(m===o[2]){b.z=k.c-r;b.vz=-Math.abs(b.vz)*.7}else{b.z=k.e+r;b.vz=Math.abs(b.vz)*.7}}}
   const lim=ext-.5-b.r;if(Math.abs(b.x)>lim){b.x=Math.sign(b.x)*lim;b.vx*=-.7}if(Math.abs(b.z)>lim){b.z=Math.sign(b.z)*lim;b.vz*=-.7}
   if(b.y>roomH-.4-b.r&&TH.roof){b.y=roomH-.4-b.r;b.vy=-Math.abs(b.vy)*.5}
   if(b.vy<=.5&&onPad({x:b.x,y:b.y-b.r,z:b.z}))b.vy=15;
+  dodgeHits(b);
   b.cd=Math.max(0,b.cd-dt);
-  if(b.cd<=0){const K=[{p:rig.position,v:vel,mine:true}];const hw=myHandsWorld();if(hw)hw.forEach(w=>K.push({p:{x:w.x,y:w.y-1,z:w.z},v:vel,mine:true,hand:true}));
+  if(b.cd<=0&&!(b.hot&&Math.hypot(b.vx,b.vz)>5)){const K=[{p:rig.position,v:vel,mine:true}];const hw=myHandsWorld();if(hw)hw.forEach(w=>K.push({p:{x:w.x,y:w.y-1,z:w.z},v:vel,mine:true,hand:true}));
     bots.forEach(x=>K.push({p:x.position}));friends.forEach(g=>K.push({p:g.position}));
     for(const k of K){const dx=b.x-k.p.x,dz=b.z-k.p.z,d=Math.hypot(dx,dz);if(d<b.r+(k.hand?.25:.55)&&b.y>k.p.y-.2&&b.y<k.p.y+2.2){const ux=d?dx/d:1,uz=d?dz/d:0,ps=k.v?Math.hypot(k.v.x,k.v.z):3.5,sp=Math.max(6.5,ps*1.35);
-      b.vx=ux*sp;b.vz=uz*sp;b.vy=Math.max(b.vy,(k.v&&k.v.y>2?7+k.v.y*.45:3.5)+(b.y>k.p.y+1.2?3:0));b.cd=.22;if(!k.hand){b.x=k.p.x+ux*(b.r+.56);b.z=k.p.z+uz*(b.r+.56)}if(k.mine)sendBall();break}}}
+      b.vx=ux*sp;b.vz=uz*sp;b.vy=Math.max(b.vy,(k.v&&k.v.y>2?7+k.v.y*.45:3.5)+(b.y>k.p.y+1.2?3:0));b.cd=.22;if(!k.hand){b.x=k.p.x+ux*(b.r+.56);b.z=k.p.z+uz*(b.r+.56)}if(k.mine)sendBall(b);break}}}
   if(!(b.reset>0)){if(b.hoops)for(const h of b.hoops)if(b.py>h.y&&b.y<=h.y&&Math.hypot(b.x-h.x,b.z-h.z)<h.r){note('SWISH! 🏀',1800);b.reset=1.4}
     if(b.goals)for(const g of b.goals)if(Math.abs(b.x-g.x)<g.w/2&&b.y<g.h&&(g.s>0?b.z>g.z:b.z<g.z)){note('GOAL! ⚽',2200);b.reset=1.6}}
   b.py=b.y;b.m.position.set(b.x,b.y,b.z);b.m.rotation.x+=b.vz*dt/b.r;b.m.rotation.z-=b.vx*dt/b.r}
@@ -241,7 +258,7 @@ const sizeFor=n=>TH.size||(n<=1?4:n===2?5:n<=4?6:n<=6?7:8);
 let roomH=10;const L2B=6.9,L2T=7.3; // second floor: underside / walking height
 function buildWorld(n){
   worldObjs.forEach(o=>scene.remove(o));worldObjs.length=0;cols.length=0;for(const k in WH)delete WH[k];for(const k in WV)delete WV[k];
-  N=n;half=N*cell/2;roomH=TH.h||(TH.two?2*L2T:10);ceil.position.y=roomH;const mt=themeMats(TH);wallMat=mt.wall;ground.material=mt.floor;s=7+curMap*1013;pads=[];ball=null;
+  N=n;half=N*cell/2;roomH=TH.h||(TH.two?2*L2T:10);ceil.position.y=roomH;const mt=themeMats(TH);wallMat=mt.wall;ground.material=mt.floor;s=7+curMap*1013;pads=[];ball=null;balls=[];
   scene.background.setHex(TH.sky);scene.fog.color.setHex(TH.sky);scene.fog.near=TH.fog[0];scene.fog.far=TH.fog[1];hemi.color.setHex(TH.hemi[0]);hemi.groundColor.setHex(TH.hemi[1]);hemi.intensity=TH.hemi[2];sun.intensity=TH.sun||.25;
   ceil.visible=!!TH.roof;if(TH.roof)ceil.material.color.setHex(TH.ceil);panelMat.color.setHex(TH.light||0xffffff);
 const A=2*half-4,k2=(N/5)**2,sc=(2*half+20)/90;
@@ -347,6 +364,7 @@ const A=2*half-4,k2=(N/5)**2,sc=(2*half+20)/90;
   for(let i=0;i<Math.round((TH.water||0)*k2);i++){const q=spot(.5);if(!q)continue;const w=new THREE.Mesh(new THREE.PlaneGeometry(3+rnd()*5,3+rnd()*5),new THREE.MeshBasicMaterial({color:0x3fc7ff,transparent:true,opacity:.45}));w.rotation.x=-Math.PI/2;w.position.set(q[0],.02,q[1]);scene.add(w);worldObjs.push(w)}
   for(let i=0;i<Math.round((TH.icicles||0)*k2);i++){const x=(rnd()-.5)*A,z=(rnd()-.5)*A,h=.8+rnd()*1.8;const ic=new THREE.Mesh(new THREE.ConeGeometry(.18+rnd()*.2,h,6),new THREE.MeshLambertMaterial({color:0xe8fbff,transparent:true,opacity:.85}));ic.rotation.x=Math.PI;ic.position.set(x,roomH-h/2,z);scene.add(ic);worldObjs.push(ic)}
   if(TH.props)PROPS[TH.props]({A,spot,free,k2});
+  if(SANDBOX())sandboxBalls();
   if(TH.stars){const g=new THREE.BufferGeometry(),v=[];for(let i=0;i<700;i++){const a=rnd()*6.283,e=.08+rnd()*1.4,R=150;v.push(Math.cos(a)*Math.cos(e)*R,Math.sin(e)*R,Math.sin(a)*Math.cos(e)*R)}g.setAttribute('position',new THREE.Float32BufferAttribute(v,3));
     const st=new THREE.Points(g,new THREE.PointsMaterial({color:0xffffff,size:.7,fog:false}));scene.add(st);worldObjs.push(st);
     const earth=new THREE.Mesh(new THREE.SphereGeometry(14,24,16),new THREE.MeshBasicMaterial({color:0x3d7bff,fog:false}));earth.position.set(-70,60,-120);scene.add(earth);worldObjs.push(earth)}
@@ -435,7 +453,7 @@ function pushOut(){const p=rig.position;for(const k of cols){if(p.y>=k.top-.4)co
 function moveDesk(dt){
   const camOn=cam.on&&cam.tracked;if(camOn){cam.turnS+=(cam.turn-cam.turnS)*Math.min(1,dt*7);yaw-=cam.turnS*2.4*dt}
   let f=Math.max(-1,Math.min(1,(camOn?cam.fwd:0)+(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0)-joy.y));let r=Math.max(-1,Math.min(1,(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0)+joy.x));const sn=Math.sin(yaw),cs=Math.cos(yaw);
-  const tx=(-sn*f+cs*r)*10,tz=(-cs*f-sn*r)*10,kk=grounded?(TH.grip>=1?1:Math.min(1,dt*TH.grip*14)):Math.min(1,dt*3);vel.x+=(tx-vel.x)*kk;vel.z+=(tz-vel.z)*kk;
+  const tx=(-sn*f+cs*r)*10,tz=(-cs*f-sn*r)*10,kk=GR.launch>0?Math.min(1,dt*.8):grounded?(TH.grip>=1?1:Math.min(1,dt*TH.grip*14)):Math.min(1,dt*3);GR.launch-=dt;vel.x+=(tx-vel.x)*kk;vel.z+=(tz-vel.z)*kk;
   wallHit-=dt;const cj=camOn&&performance.now()-(cam.jumpT||0)<300;if((keys.Space||cj)&&(grounded||wallHit>0)){if(cj)cam.jumpT=0;if(grounded)vel.y=14;else{vel.x=wallNx*16;vel.z=wallNz*16;vel.y=18}grounded=false;wallHit=0}
   vel.y-=TH.g*dt;rig.position.addScaledVector(vel,dt);rig.rotation.y=yaw;camera.rotation.x=pitch;camera.rotation.z=sbs.on?sbs.roll:0}
 function moveVR(dt){
@@ -454,13 +472,84 @@ function nextCell(res,src,dst){if(dst===src||res.d[dst]<0)return -1;let v=dst;wh
 function steer(b,tx,tz,sp,dt){const dx=tx-b.position.x,dz=tz-b.position.z,d=Math.hypot(dx,dz);if(d<.05||b.stun>0)return;b.pause=(b.pause||0)-dt;if(b.pause<-1&&Math.random()<dt*.5)b.pause=.3+Math.random()*.4;const k=Math.min(sp*(b.spd||1)*(b.pause>0?.15:1)*dt,d);b.position.x+=dx/d*k;b.position.z+=dz/d*k;b.rotation.y=Math.atan2(dx,dz)}
 function los(a,b2){const dx=b2.x-a.x,dz=b2.z-a.z,n=Math.max(2,Math.ceil(Math.hypot(dx,dz)/1.2));for(let i=1;i<n;i++){const x=a.x+dx*i/n,z=a.z+dz*i/n;for(const k of cols)if(k.top>a.y+1.5&&(k.bot||0)<a.y+1.5&&x>k.a-.3&&x<k.b+.3&&z>k.c-.3&&z<k.e+.3)return false}return true}
 function botWalls(b){const p=b.position;b.blk=0;for(const k of cols){if(k.top<=p.y+.4||(k.bot&&k.bot>p.y+1))continue;if(p.x>k.a-.4&&p.x<k.b+.4&&p.z>k.c-.4&&p.z<k.e+.4){const o=[p.x-(k.a-.4),(k.b+.4)-p.x,p.z-(k.c-.4),(k.e+.4)-p.z],m=Math.min(...o);b.blk=Math.max(b.blk,k.top);if(m===o[0])p.x=k.a-.4;else if(m===o[1])p.x=k.b+.4;else if(m===o[2])p.z=k.c-.4;else p.z=k.e+.4}}}
+
+// ================= grabbing: balls, bots and other players =================
+function SANDBOX(){try{return roomName!=='lobby'&&roomName.startsWith('SB')}catch(e){return /[?&]room=SB/i.test(location.search)}}
+function DODGE(){return TH&&TH.mode==='dodge'}
+function noIt(){return SANDBOX()||DODGE()}
+function sandboxBalls(){const C=[['#e8701f',.36,.8],['#ffffff',.46,.55],['#e23b3b',.3,.6],['#3bb0e2',.3,.6],['#ffd23f',.6,.75]];
+  C.forEach(([c,r,bn],i)=>makeBall({r,bounce:bn,fric:.5,x:-4+i*2,z:4,y:r,paint:x=>{x.fillStyle=c;x.fillRect(0,0,128,64);x.strokeStyle='rgba(0,0,0,.35)';x.lineWidth=3;x.beginPath();x.moveTo(0,32);x.lineTo(128,32);x.stroke()}}))}
+const grab=[{},{}],GR={launch:0,by:null,ignoreT:0,heldT:0,taps:0,lastSpace:false};let rmb=false,grabBtn=false;
+renderer.domElement.addEventListener('mousedown',e=>{if(e.button===2)rmb=true});addEventListener('mouseup',e=>{if(e.button===2)rmb=false});renderer.domElement.addEventListener('contextmenu',e=>e.preventDefault());
+{const g=$('grabB');g.addEventListener('touchstart',e=>{e.preventDefault();grabBtn=true},{passive:false});['touchend','touchcancel'].forEach(t=>g.addEventListener(t,()=>{grabBtn=false}))}
+// where my grabbing hand(s) are and whether they're closed
+const _cf=new THREE.Vector3();
+function grabHands(){
+  if(renderer.xr.isPresenting){const hw=myHandsWorld();return hands.map((h,i)=>{const gp=h.src&&h.src.gamepad,v=gp&&gp.buttons[1]?gp.buttons[1].value:0;return {p:h.c.getWorldPosition(new THREE.Vector3()),grip:v>.55,reach:.45}})}
+  if(cam.on&&cam.tracked){const hw=myHandsWorld();return hw.map((p,k)=>{const c=cam.curl[k],f=(c[1][1]+c[2][1]+c[3][1]+c[4][1])/4;return {p,grip:performance.now()-cam.handSeen[k]<500&&f>1.0,reach:.55}})}
+  camera.getWorldDirection(_cf);const p=camera.getWorldPosition(new THREE.Vector3()).addScaledVector(_cf,1.5);p.y-=.25;return [{p,grip:!!(keys.KeyE||rmb||grabBtn),reach:1.3,desk:true}]}
+function nearestGrab(p,reach){let best=null,bd=reach;
+  for(const b of balls){if(b.held==='bot')continue;const d=Math.hypot(b.x-p.x,b.y-p.y,b.z-p.z)-b.r;if(d<bd){bd=d;best={type:'ball',b}}}
+  if(botHost())bots.forEach(b=>{if(!b.visible||b.grabbed)return;const d=Math.hypot(b.position.x-p.x,b.position.y+1-p.y,b.position.z-p.z)-.5;if(d<bd){bd=d;best={type:'bot',b}}});
+  if(p2p&&p2p.gr)friends.forEach(g=>{const d=Math.hypot(g.position.x-p.x,g.position.y+1-p.y,g.position.z-p.z)-.5;if(d<bd){bd=d;best={type:'friend',g}}});
+  return best}
+function dropBall(b){for(const s of grab)if(s.o&&s.o.b===b){s.o=null}b.held=false;b.bot=null}
+function updGrab(dt){const now=performance.now(),HS=grabHands();
+  for(let i=0;i<2;i++){const s=grab[i],h=HS[i];if(!h){if(s.o)letGo(s,new THREE.Vector3());s.was=false;continue}
+    s.hist=(s.hist||[]).filter(e=>now-e.t<120);s.hist.push({t:now,p:h.p.clone()});
+    const v=s.hist.length>1?s.hist[s.hist.length-1].p.clone().sub(s.hist[0].p).multiplyScalar(1000/Math.max(16,now-s.hist[0].t)):new THREE.Vector3();
+    if(h.grip&&!s.was&&!s.o){const t=nearestGrab(h.p,h.reach);if(t){s.o=t;s.desk=h.desk;
+      if(t.type==='ball'){t.b.held='me';t.b.owner=myUid;t.b.hot=false;sendBall(t.b)}else if(t.type==='bot'){t.b.grabbed=true;setTimeout(()=>{},0)}
+      note(t.type==='friend'?'Got '+t.g.nm+'!':t.type==='bot'?'Got '+(t.b.nm||'a bot')+'!':'Got it!',700)}}
+    if(s.o){const o=s.o;
+      if(o.type==='ball'){if(o.b.held!=='me'){s.o=null}else{o.b.x=h.p.x;o.b.y=h.p.y;o.b.z=h.p.z;o.b.vx=v.x;o.b.vy=v.y;o.b.vz=v.z;if(now-(s.sent||0)>66){s.sent=now;sendBall(o.b)}}}
+      else if(o.type==='bot'){o.b.position.set(h.p.x,h.p.y-1.1,h.p.z);o.b.vy=0;o.b.kx=o.b.kz=0}
+      else if(o.type==='friend'){if(!friends.has(o.g.pid)){s.o=null}else if(now-(s.sent||0)>50){s.sent=now;p2p.gr.send({t:o.g.uid,on:1,x:+h.p.x.toFixed(2),y:+(h.p.y-1.2).toFixed(2),z:+h.p.z.toFixed(2)},{target:o.g.pid}).catch(()=>{})}}
+      if(s.o&&!h.grip){let tv=v.clone();if(h.desk){camera.getWorldDirection(_cf);tv=_cf.clone().multiplyScalar(13).add(new THREE.Vector3(vel.x,Math.max(0,vel.y)+2.5,vel.z))}else tv.multiplyScalar(1.4);if(tv.length()>22)tv.setLength(22);letGo(s,tv)}}
+    s.was=h.grip}
+  // somebody is holding me: go where their hand is (jump 3 times to wriggle free)
+  if(GR.by){if(now-GR.by.t>500||now<GR.ignoreT){GR.by=null}else{const P=rig.position;P.x+=(GR.by.x-P.x)*.5;P.y+=(GR.by.y-P.y)*.5;P.z+=(GR.by.z-P.z)*.5;vel.set(0,0,0);grounded=false;
+    if(keys.Space&&!GR.lastSpace){GR.taps++;if(GR.taps>=3){GR.by=null;GR.ignoreT=now+1500;GR.taps=0;vel.y=10;note('Wriggled free!',900)}}}}
+  GR.lastSpace=!!keys.Space}
+function letGo(s,tv){const o=s.o;s.o=null;if(!o)return;
+  if(o.type==='ball'){const b=o.b;b.held=false;b.vx=tv.x;b.vy=tv.y;b.vz=tv.z;b.cd=.25;b.owner=myUid;b.hot=DODGE()&&!SANDBOX()&&!me.it&&tv.length()>6;sendBall(b)}
+  else if(o.type==='bot'){const b=o.b;b.grabbed=false;b.kx=tv.x;b.kz=tv.z;b.vy=Math.max(tv.y,3);b.stun=1.2;say(b,['wheee!','put me down!','aaaah!','again!'][Math.floor(Math.random()*4)],1200)}
+  else if(o.type==='friend'&&p2p&&p2p.gr)p2p.gr.send({t:o.g.uid,on:0,vx:+tv.x.toFixed(2),vy:+tv.y.toFixed(2),vz:+tv.z.toFixed(2)},{target:o.g.pid}).catch(()=>{})}
+function onGrabMsg(d,peerId){if(d.t!==myUid)return;const now=performance.now();if(now<GR.ignoreT)return;
+  if(d.on){if(![d.x,d.y,d.z].every(Number.isFinite))return;if(!GR.by){GR.taps=0;const g=friends.get(peerId);note('🤲 '+(g?g.nm:'Someone')+' grabbed you! Jump 3× to wriggle free',1600)}GR.by={x:d.x,y:d.y,z:d.z,t:now}}
+  else{GR.by=null;GR.ignoreT=now+400;if([d.vx,d.vy,d.vz].every(Number.isFinite)){vel.set(d.vx,Math.max(d.vy,4),d.vz);vel.clampLength(0,22);grounded=false;rig.position.y+=.15;GR.launch=.9;note('Yeet!',700)}}}
+// incoming ball update from another player
+function netBall(d){const b=balls[d.i|0];if(!b)return;
+  if(d.h){if(b.held==='me'){dropBall(b)}b.rHeld=true;b.rT=performance.now();b.tx=d.x;b.ty=d.y;b.tz=d.z}
+  else{b.rHeld=false;if(b.held==='me')dropBall(b);Object.assign(b,{x:d.x,y:d.y,z:d.z,vx:d.vx,vy:d.vy,vz:d.vz,cd:.15})}
+  b.owner=String(d.o||'').slice(0,12);b.hot=!!d.ht}
+// ================= dodgeball =================
+// a fast thrown ball from someone else knocks you out; everyone checks themselves, the bot host checks the bots
+function dodgeHits(b){if(!DODGE()||SANDBOX()||!b.hot||b.held||b.rHeld)return;const sp=Math.hypot(b.vx,b.vy,b.vz);if(sp<5){b.hot=false;return}
+  const hit=(p,dz)=>Math.hypot(b.x-p.x,b.z-p.z)<b.r+.45&&b.y>p.y-.1&&b.y<p.y+2.1;
+  if(started&&!me.it&&b.owner!==myUid&&hit(rig.position)){setIt(me,true);note('💥 You’re out!',1600);b.vx*=-.3;b.vz*=-.3;b.hot=false;sendBall(b);return}
+  if(botHost())bots.forEach((bt,i)=>{if(bt.it||!bt.visible||b.owner==='b'+i||!b.hot)return;if(hit(bt.position)){setIt(bt,true);say(bt,['ow!','nooo','I’m out','lucky shot'][Math.floor(Math.random()*4)]);b.vx*=-.3;b.vz*=-.3;b.hot=false;if(bt.hasBall){dropBall(bt.hasBall);bt.hasBall=null}sendBall(b)}})}
+function dodgeBot(b,i,dt,ents,mr,src){
+  if(b.it){if(b.hasBall){dropBall(b.hasBall);b.hasBall=null}const sx=(b.position.x>=0?1:-1)*(half-3.2);steer(b,sx,b.position.z*.98,3,dt);return}
+  // dodge a hot ball coming this way
+  for(const ball of balls){if(!ball.hot||ball.owner==='b'+i)continue;const dx=b.position.x-ball.x,dz=b.position.z-ball.z,d=Math.hypot(dx,dz);if(d<5&&(ball.vx*dx+ball.vz*dz)>0){const s=(i%2?1:-1);steer(b,b.position.x-dz/d*s*2,b.position.z+dx/d*s*2,5.5,dt);return}}
+  if(b.hasBall){const bl=b.hasBall;if(bl.held!=='bot'||bl.bot!==b){b.hasBall=null;return}
+    let tgt=null,bd=1e9;for(const o of ents){if(o===b||o.it||(o.visible===false))continue;const d=Math.hypot(o.position.x-b.position.x,o.position.z-b.position.z);if(d<bd){bd=d;tgt=o}}
+    if(!tgt)return;b.rotation.y=Math.atan2(tgt.position.x-b.position.x,tgt.position.z-b.position.z);b.aimT=(b.aimT||0)-dt;
+    if(bd>16){steer(b,tgt.position.x,tgt.position.z,3,dt);return}
+    if(b.aimT<=0){const lead=tgt===me?.25:.15,tx=tgt.position.x+(tgt===me?vel.x*lead:0),tz=tgt.position.z+(tgt===me?vel.z*lead:0),dx=tx-bl.x,dz=tz-bl.z,d=Math.hypot(dx,dz)||1,sp=11+(b.pe&&b.pe.k==='zoom'?4:0)+Math.random()*2,t=d/sp;
+      bl.held=false;bl.bot=null;bl.vx=dx/d*sp;bl.vz=dz/d*sp;bl.vy=(tgt.position.y+1.1-bl.y)/t+TH.g*t/2;bl.owner='b'+i;bl.hot=true;bl.cd=.3;b.hasBall=null;sendBall(bl);say(b,['take that!','incoming!','catch!'][Math.floor(Math.random()*3)],900)}
+    return}
+  // go get the nearest free ball on my side-ish
+  let near=null,nd=1e9;for(const bl of balls){if(bl.held||bl.rHeld||bl.hot)continue;const d=Math.hypot(bl.x-b.position.x,bl.z-b.position.z);if(d<nd&&!bots.some(o=>o!==b&&o.want===bl&&!o.it)){nd=d;near=bl}}
+  b.want=near;if(near){if(nd<.9){near.held='bot';near.bot=b;near.owner='b'+i;b.hasBall=near;b.aimT=.6+Math.random()*.9;sendBall(near)}else steer(b,near.x,near.z,3.6,dt)}}
 // loop
 const clock=new THREE.Clock();
 renderer.setAnimationLoop(()=>{
   const dt=Math.min(clock.getDelta(),.05),t=clock.elapsedTime;camTick();
   if(started){if(flash>0){flash-=dt;if(flash<=0)drawPanel()}
     renderer.xr.isPresenting?moveVR(dt):moveDesk(dt);
-    pushOut();settle();if(grounded&&onPad(rig.position)){vel.y=TH.g<15?13:21;grounded=false;rig.position.y+=.05}updBots(dt,t);updStyle(dt,t);if(renderer.xr.isPresenting){updArms();updVRHands()}updFp(t);updFriends(dt,t);updBall(dt)}
+    pushOut();settle();if(grounded&&onPad(rig.position)){vel.y=TH.g<15?13:21;grounded=false;rig.position.y+=.05}updBots(dt,t);updGrab(dt);updStyle(dt,t);if(renderer.xr.isPresenting){updArms();updVRHands()}updFp(t);updFriends(dt,t);updBall(dt)}
   {const k=1+Math.sin(clock.elapsedTime*6)*.12;for(const d of pads){d.r.scale.setScalar(k);d.r.position.y=.14+(k-1)*.8}}tickMap();renderView()});
 drawPanel();
 
@@ -498,7 +587,7 @@ function playersChanged(n){curPlayers=n;clearTimeout(mapT);if(sizeFor(n)===N&&bo
 let lastLbl='';
 function switchMap(i,why){curMap=i;TH=MAPS[i];buildWorld(N);bots.forEach(b=>{b.dest=null;b.mode=null});startRound();note(why||('Map: '+TH.name),3000);paintPicker()}
 function tickMap(){const want=mapNow();if(want!==curMap){switchMap(want);return}
-  const sec=Math.ceil(msToNext()/1000),l='· 🗺 '+TH.name+(lockedMap>=0?'':' · next '+MAPS[(curMap+1)%MAPS.length].name+' in '+Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0'));
+  const sec=Math.ceil(msToNext()/1000),l=(SANDBOX()?'· 🧪 Sandbox ':'')+'· 🗺 '+TH.name+(lockedMap>=0?'':' · next '+MAPS[(curMap+1)%MAPS.length].name+' in '+Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0'));
   if(l!==lastLbl){lastLbl=l;$('mapLbl').textContent=l}}
 function paintPicker(){const el=$('maps');if(!el)return;el.innerHTML='';[{id:'',name:'🔄 Rotate'},...MAPS].forEach((m,i)=>{const b=document.createElement('button');b.textContent=m.name;
   if((i===0&&lockedMap<0)||(i>0&&lockedMap===i-1))b.className='on';
@@ -542,6 +631,7 @@ if(window.claude&&claude.use)claude.use('room').then(r=>{if(!r)return;roomApi=r;
 const standalone=!(window.claude&&claude.use);let p2p=null,voiceStream=null,myMsgVoice=false,dir=null,pendingInvite=null;const voiceIn=new Map(),online=new Map();
 const LS={get(k,d){try{const v=localStorage.getItem('gb_'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('gb_'+k,JSON.stringify(v))}catch(e){}}};
 const CODE_CH='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',mkCode=n=>Array.from({length:n},()=>CODE_CH[Math.floor(Math.random()*CODE_CH.length)]).join('');
+const tagCode=()=>{let c;do c=mkCode(5);while(c.startsWith('SB'));return c},sbCode=()=>'SB'+mkCode(4);
 const cleanCode=v=>{const c=String(v||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,12);return !c||c==='LOBBY'?'lobby':c};
 const cleanUid=v=>{const c=String(v||'').toUpperCase().replace(/[^A-Z0-9]/g,'');return c.length===8?c.slice(0,4)+'-'+c.slice(4):''};
 const myUid=cleanUid(LS.get('uid',''))||(()=>{const u=mkCode(4)+'-'+mkCode(4);LS.set('uid',u);return u})();
@@ -554,7 +644,7 @@ function copyText(t,btn,label){(navigator.clipboard?navigator.clipboard.writeTex
 const roomLabel=()=>roomName==='lobby'?'public lobby':'private game '+roomName;
 function p2pCount(){if(!p2p)return;const n=p2p.peers.size;playersChanged(n+1);$('mp').textContent=(n?'Players with you: '+n:'Waiting for players…')+' · '+roomLabel();$('fr').textContent=n?'Friends: '+n:'';paintSocial()}
 function dropPeer(id){const g=friends.get(id);if(g){scene.remove(g);friends.delete(id)}const a=voiceIn.get(id);if(a){a.srcObject=null;a.remove();voiceIn.delete(id)}if(p2p)p2p.peers.delete(id);p2pCount()}
-function joinGame(code){
+function joinGame(code){const wasSB=SANDBOX();setTimeout(()=>{if(SANDBOX()!==wasSB){buildWorld(N);bots.forEach(b=>{b.dest=null;b.mode=null});startRound()}},0);
   code=cleanCode(code);
   if(p2p){const old=p2p;[...friends.keys()].forEach(dropPeer);voiceIn.forEach(a=>{a.srcObject=null;a.remove()});voiceIn.clear();clearInterval(old.t1);clearInterval(old.t2);try{old.room.leave()}catch(e){}}
   p2p=null;roomApi=null;roomName=code;playersChanged(1);$('fr').textContent='';
@@ -565,7 +655,8 @@ function joinGame(code){
     const st=room.makeAction('st'),bl=room.makeAction('ball');const me2={room,st,bl,peers:new Map()};p2p=me2;
     roomApi={presence:o=>st.send(o)};
     st.onMessage((d,{peerId})=>{if(p2p!==me2||!d||typeof d!=='object')return;const isNew=!me2.peers.has(peerId);me2.peers.set(peerId,performance.now());syncPeer({peer:peerId,kind:'viewer',presence:d});if(isNew)p2pCount()});
-    bl.onMessage(d=>{if(p2p===me2&&ball&&d&&d.m===curMap&&[d.x,d.y,d.z,d.vx,d.vy,d.vz].every(Number.isFinite))Object.assign(ball,{x:d.x,y:d.y,z:d.z,vx:d.vx,vy:d.vy,vz:d.vz,cd:.15})});
+    bl.onMessage(d=>{if(p2p===me2&&d&&d.m===curMap&&[d.x,d.y,d.z,d.vx,d.vy,d.vz].every(Number.isFinite))netBall(d)});
+    const gr=room.makeAction('grab');me2.gr=gr;gr.onMessage((d,{peerId})=>{if(p2p===me2&&d&&typeof d==='object')onGrabMsg(d,peerId)});
     room.onPeerJoin(({peerId})=>{if(p2p!==me2)return;p2pCount();if(voiceStream)room.addStream(voiceStream,{target:peerId}).catch(()=>{})});
     room.onPeerLeave(({peerId})=>{if(p2p===me2)dropPeer(peerId)});
     room.onPeerStream((stream,{peerId})=>{if(p2p!==me2)return;let a=voiceIn.get(peerId);if(!a){a=document.createElement('audio');a.autoplay=true;a.playsInline=true;document.body.appendChild(a);voiceIn.set(peerId,a)}a.srcObject=stream;a.play().catch(()=>{})});
@@ -574,7 +665,7 @@ function joinGame(code){
     me2.t1=setInterval(()=>{const now=performance.now();me2.peers.forEach((t,id)=>{if(now-t>15000)dropPeer(id)})},3000);
     me2.t2=setInterval(()=>{if(started&&document.hidden)st.send(Object.assign({x:+rig.position.x.toFixed(2),y:+rig.position.y.toFixed(2),z:+rig.position.z.toFixed(2),it:me.it,name:myName,msg:myMsg,mid:myMid,v:myMsgVoice,uid:myUid,rs:roundSeq,itu:roundItu},extraPresence())).catch(()=>{})},2000);
     p2pCount()}).catch(()=>{$('mp').textContent='Couldn’t reach the multiplayer network. Check your connection and reload.'})}
-function sendBall(){if(p2p&&ball)p2p.bl.send({m:curMap,x:+ball.x.toFixed(2),y:+ball.y.toFixed(2),z:+ball.z.toFixed(2),vx:+ball.vx.toFixed(2),vy:+ball.vy.toFixed(2),vz:+ball.vz.toFixed(2)}).catch(()=>{})}
+function sendBall(b){b=b||ball;if(p2p&&b)p2p.bl.send({m:curMap,i:b.id,x:+b.x.toFixed(2),y:+b.y.toFixed(2),z:+b.z.toFixed(2),vx:+b.vx.toFixed(2),vy:+b.vy.toFixed(2),vz:+b.vz.toFixed(2),h:b.held?1:0,o:b.owner||'',ht:b.hot?1:0}).catch(()=>{})}
 // who is online (so you can invite friends)
 function startDirectory(){trysteroP.then(({joinRoom})=>{
   const room=joinRoom({appId:'gorilla-backrooms-vr-game',identity:'none'},'online-directory-v1'),hi=room.makeAction('hi'),inv=room.makeAction('inv');dir={room,hi,inv};
@@ -590,14 +681,14 @@ function showInvite(from,code,map){if(code==='lobby')return;pendingInvite={code,
   el.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.a==='yes')acceptInvite();else{pendingInvite=null;el.style.display='none'}};
   clearTimeout(showInvite.t);showInvite.t=setTimeout(()=>{el.style.display='none';pendingInvite=null},45000)}
 function acceptInvite(){const pi=pendingInvite;if(!pi)return;pendingInvite=null;$('invite').style.display='none';const mi=MAPS.findIndex(m=>m.id===pi.map);if(mi>=0)pickMap(mi);joinGame(pi.code);note('Joined '+roomLabel()+'!',2000)}
-function inviteFriend(u){const o=online.get(u);if(!o||!dir)return;if(roomName==='lobby')joinGame(mkCode(5));
+function inviteFriend(u){const o=online.get(u);if(!o||!dir)return;if(roomName==='lobby')joinGame(tagCode());
   dir.inv.send({to:u,name:myName,code:roomName,map:lockedMap>=0?MAPS[lockedMap].id:''},{target:o.peerId}).then(()=>addLog('Invite','Sent to '+o.name+'. Waiting for them to join '+roomName+'.'),()=>addLog('Invite','Couldn’t reach '+o.name+'.'))}
 // the "Play together" panel
 function openSocial(){try{document.exitPointerLock()}catch(e){}const el=$('social');if(!el.firstChild)buildSocial();el.style.display='flex';paintSocial()}
 function closeSocial(){$('social').style.display='none'}
 function buildSocial(){const el=$('social');
   el.innerHTML='<div class="box"><div class="row" style="justify-content:space-between"><h2>👥 Play together</h2><button data-a="close" class="sec">✕</button></div>'+
-  '<div id="socRoom"></div><div class="row"><button data-a="host">🏠 Host a private game</button><button data-a="lobby" class="sec">🌍 Public lobby</button></div>'+
+  '<div id="socRoom"></div><div class="row"><button data-a="host">🏠 Host a private game</button><button data-a="sandbox">🧪 Host a sandbox</button><button data-a="lobby" class="sec">🌍 Public lobby</button></div><p class="mut" style="margin-top:4px">Sandbox: no tag, no rounds. Grab, throw and mess around with your friends.</p>'+
   '<h3>Join with a code</h3><div class="row"><input id="joinCode" maxlength="12" placeholder="Game code" autocomplete="off"><button data-a="join">Join</button></div>'+
   '<h3>Players in this game</h3><div id="socHere"></div>'+
   '<h3>Your friends</h3><div id="socFriends"></div>'+
@@ -605,7 +696,8 @@ function buildSocial(){const el=$('social');
   '<p class="mut">Your friend code: <b id="myCode"></b> <button data-a="copyme" class="sec" style="padding:4px 8px;font-size:12px">Copy</button><br>Friends you add show up here when they have the game open, and you can invite them with one tap.</p></div>';
   el.onclick=e=>{if(e.target===el){closeSocial();return}const b=e.target.closest('button');if(!b)return;const a=b.dataset.a,v=b.dataset.v||'';
     if(a==='close')closeSocial();
-    else if(a==='host'){joinGame(mkCode(5));addLog('Game','You’re hosting '+roomName+'. Share the code or invite friends.')}
+    else if(a==='sandbox'){joinGame(sbCode());addLog('Game','Sandbox '+roomName+': no tag, just grab, throw and play. Share the code or invite friends.')}
+    else if(a==='host'){joinGame(tagCode());addLog('Game','You’re hosting '+roomName+'. Share the code or invite friends.')}
     else if(a==='lobby')joinGame('lobby');
     else if(a==='join'){const c=cleanCode($('joinCode').value);if(c!=='lobby'||$('joinCode').value){joinGame(c);$('joinCode').value='';note('Joined '+roomLabel()+'!',1800)}}
     else if(a==='copy')copyText(inviteLink(),b,'Copy invite link');
@@ -619,7 +711,7 @@ function buildSocial(){const el=$('social');
 function paintSocial(){const el=$('social');if(!el||!el.firstChild||el.style.display==='none')return;
   $('myCode').textContent=myUid;
   $('socRoom').innerHTML=roomName==='lobby'?'<p class="mut">You’re in the <b>public lobby</b>: anyone who opens the game can join. Host a private game to play only with people you choose.</p>':
-    '<p class="mut" style="margin-bottom:0">You’re in a private game. Give people this code:</p><div class="code">'+roomName+'</div><div class="row" style="justify-content:center"><button data-a="copycode" class="sec">Copy code</button><button data-a="copy" class="sec">Copy invite link</button></div>';
+    (SANDBOX()?'<p class="mut" style="margin-bottom:0">🧪 You’re in a <b>sandbox</b> (no tag). Give people this code:</p>':'<p class="mut" style="margin-bottom:0">You’re in a private game. Give people this code:</p>')+'<div class="code">'+roomName+'</div><div class="row" style="justify-content:center"><button data-a="copycode" class="sec">Copy code</button><button data-a="copy" class="sec">Copy invite link</button></div>';
   const here=[...friends.values()];
   $('socHere').innerHTML=here.length?here.map(g=>'<div class="fr"><span class="dot on"></span><span class="n">'+g.nm+'</span>'+(g.uid&&g.uid!==myUid&&!isFriend(g.uid)?'<button data-a="addhere" data-v="'+g.uid+'|'+g.nm+'" class="sec">+ Friend</button>':(g.uid&&isFriend(g.uid)?'<span class="mut">friend</span>':''))+'</div>').join(''):'<p class="mut">Nobody else here yet.</p>';
   $('socFriends').innerHTML=friendList.length?friendList.map(f=>{const o=online.get(f.id);return '<div class="fr"><span class="dot'+(o?' on':'')+'"></span><span class="n">'+(o?o.name:f.name)+' <span class="mut">'+(o?'online':'offline')+'</span></span>'+(o?'<button data-a="inv" data-v="'+f.id+'">Invite</button>':'')+'<button data-a="rm" data-v="'+f.id+'" class="sec" title="Remove">✕</button></div>'}).join(''):'<p class="mut">No friends yet. Tap “+ Friend” next to someone you’re playing with, or swap friend codes.</p>'}
@@ -682,7 +774,7 @@ function friendExtra(g,dt,t){
     g.handsW=hw}
   // a friend who is lava tags you with their body or a tracked hand
   const P=rig.position,hd=Math.hypot(P.x-g.position.x,P.z-g.position.z);
-  if(started&&g.it&&!me.it&&me.cool<=0&&((hd<.9&&Math.abs(P.y-g.position.y)<1.6)||(g.handsW&&g.handsW.some(h=>h.distanceTo(tmp.set(P.x,P.y+1,P.z))<.75)))){setIt(me,true);me.cool=1.2;note('Tagged by '+g.nm+'!')}}
+  if(started&&!noIt()&&g.it&&!me.it&&me.cool<=0&&((hd<.9&&Math.abs(P.y-g.position.y)<1.6)||(g.handsW&&g.handsW.some(h=>h.distanceTo(tmp.set(P.x,P.y+1,P.z))<.75)))){setIt(me,true);me.cool=1.2;note('Tagged by '+g.nm+'!')}}
 const DOWN=new THREE.Vector3(0,-1,0);
 function paintMe(){const fc=COS.fur[EQ.fur]||COS.fur[0];const c=me.it?0xff3b1a:(fc.c<0?0xff66aa:fc.arm||fc.c);armMat.color.setHex(c);hands.forEach(h=>h.c.children[0].material.color.setHex(c))}
 // ---------- cosmetics ----------
@@ -728,20 +820,20 @@ function updBots(dt,t){
   if(!botHost()){const P=rig.position,k=Math.min(1,dt*10);bots.forEach((b,i)=>{if(b.sx==null)return;const ox=b.position.x,oz=b.position.z;b.position.x+=(b.sx-ox)*k;b.position.y+=(b.sy-b.position.y)*k;b.position.z+=(b.sz-oz)*k;
       let d=b.sr-b.rotation.y;d=Math.atan2(Math.sin(d),Math.cos(d));b.rotation.y+=d*k;const sp=Math.hypot(b.position.x-ox,b.position.z-oz)/Math.max(dt,1e-3),w=sp>.5?Math.sin(t*9+i):0;
       b.userData.l.rotation.x=w;b.userData.r.rotation.x=-w;b.userData.ll.rotation.x=-w*.5;b.userData.lr.rotation.x=w*.5;
-      if(b.it&&!me.it&&me.cool<=0&&Math.hypot(P.x-b.position.x,P.z-b.position.z)<.9&&Math.abs(P.y-b.position.y)<1.6){setIt(me,true);me.cool=1.2;say(b,['gotcha!','tag!','too slow lol'][Math.floor(Math.random()*3)]);note('Tagged! You’re lava now.')}});
+      if(!noIt()&&b.it&&!me.it&&me.cool<=0&&Math.hypot(P.x-b.position.x,P.z-b.position.z)<.9&&Math.abs(P.y-b.position.y)<1.6){setIt(me,true);me.cool=1.2;say(b,['gotcha!','tag!','too slow lol'][Math.floor(Math.random()*3)]);note('Tagged! You’re lava now.')}});
     return}
   const ents=[me,...bots,...friends.values()],P=rig.position;
   bots.forEach((b,i)=>{
     b.cool=Math.max(0,b.cool-dt);b.rt=(b.rt||0)-dt;b.modeT=(b.modeT||0)-dt;b.stun=(b.stun||0)-dt;
     const pr=cellOf(b.position.z),pc=cellOf(b.position.x),src=pr*N+pc,mr=bfs(pr,pc);
-    if(b.it){
+    if(b.grabbed){b.stun=.3}else if(DODGE()&&!SANDBOX())dodgeBot(b,i,dt,ents,mr,src);else if(b.it){
       let tgt=null,bd=1e9;
       for(const o of ents){if(o===b||o.it)continue;const u=cellOf(o.position.z)*N+cellOf(o.position.x);let dd=mr.d[u]<0?1e3+Math.hypot(o.position.x-b.position.x,o.position.z-b.position.z):mr.d[u];
         if(b.pe.k==='explore'&&bots.includes(o))dd+=3;if(b.pe.k==='goofy')dd+=Math.random()*.01+(o===b.tg?-2:0);if(dd<bd){bd=dd;tgt=o}}
       if(b.pe.k==='goofy'){b.tgT=(b.tgT||0)-dt;if(b.tgT<=0||!b.tg||b.tg.it){const c=ents.filter(o=>o!==b&&!o.it);b.tg=c[Math.floor(Math.random()*c.length)];b.tgT=3}if(b.tg)tgt=b.tg}
       if(tgt){const lead=b.pe.k==='sneak'?1.1:.35,tx=tgt.position.x+(tgt===me?vel.x*lead:0),tz=tgt.position.z+(tgt===me?vel.z*lead:0),u=cellOf(tz)*N+cellOf(tx),nx=nextCell(mr,src,u),cs=b.pe.k==='zoom'?3.9:3.6;
         if(nx>=0&&!los(b.position,tgt.position)){const c=cc(nx);steer(b,c[0],c[1],cs,dt)}else steer(b,tx,tz,cs,dt)}
-      if(b.cool<=0)for(const o of ents){if(o===b||o.it||o.isFriend)continue;if(Math.hypot(o.position.x-b.position.x,o.position.z-b.position.z)<.9&&Math.abs(o.position.y-b.position.y)<1.6){setIt(o,true);say(b,['gotcha!','tag!','too slow lol'][Math.floor(Math.random()*3)]);b.cool=.8;o.cool=1.2;if(o===me)note('Tagged! You’re lava now.');break}}
+      if(b.cool<=0&&!noIt())for(const o of ents){if(o===b||o.it||o.isFriend)continue;if(Math.hypot(o.position.x-b.position.x,o.position.z-b.position.z)<.9&&Math.abs(o.position.y-b.position.y)<1.6){setIt(o,true);say(b,['gotcha!','tag!','too slow lol'][Math.floor(Math.random()*3)]);b.cool=.8;o.cool=1.2;if(o===me)note('Tagged! You’re lava now.');break}}
     }else{
       let thr=null,td=1e9;for(const o of ents){if(!o.it)continue;const d=Math.hypot(o.position.x-b.position.x,o.position.z-b.position.z);if(d<td){td=d;thr=o}}
       if(b.modeT>0&&b.mode==='dance'){b.rotation.y+=dt*7}else if(b.modeT>0&&(b.mode==='follow'||b.mode==='chase')){const u=cellOf(me.position.z)*N+cellOf(me.position.x),nx=nextCell(mr,src,u),dm=Math.hypot(me.position.x-b.position.x,me.position.z-b.position.z),ch=b.mode==='chase',ds=ch?1.2:2.5,sp=ch?5.5:4;if(dm>ds){if(nx>=0){const c=cc(nx);steer(b,c[0],c[1],sp,dt)}else steer(b,me.position.x,me.position.z,sp,dt)}}else if(thr){
@@ -756,9 +848,11 @@ function updBots(dt,t){
           b.dest=best;b.seen[best]=1;if(pe.k==='brave'&&Math.random()<.3)say(b,pe.lines[Math.floor(Math.random()*pe.lines.length)],1200)}
         const nx=nextCell(mr,src,b.dest);
         if(nx>=0){const c=cc(nx);steer(b,c[0],c[1],3.4,dt)}else{const dx=b.position.x-thr.position.x,dz=b.position.z-thr.position.z,d=Math.hypot(dx,dz)||1;steer(b,b.position.x+dx/d,b.position.z+dz/d,3.4,dt)}}
+      else{if(b.rt<=0||b.dest==null){b.rt=2+Math.random()*3;b.dest=Math.floor(Math.random()*N*N)}const nx=nextCell(mr,src,b.dest);if(nx>=0){const c=cc(nx);steer(b,c[0],c[1],2.2,dt)}}
     }
     b.kx=(b.kx||0)*Math.exp(-3*dt);b.kz=(b.kz||0)*Math.exp(-3*dt);b.position.x+=b.kx*dt;b.position.z+=b.kz*dt;
     botWalls(b);
+    if(b.grabbed)return;
     b.vy=(b.vy||0)-TH.g*dt;b.position.y+=b.vy*dt;const gy=topAt(b.position.x,b.position.z,b.position.y,.4,.3);b.ground=false;if(b.position.y<=gy){b.position.y=gy;if(b.vy<0)b.vy=0;b.ground=true}
     if(b.ground&&onPad(b.position)&&!(b.hv>0))b.hv=19;
     if(b.ground){if(b.hv>0){b.vy=b.hv;b.hv=0}else if(b.blk&&b.blk-b.position.y<=4.6&&b.stun<=0)b.vy=14;else if(Math.random()<dt*.4)b.vy=7}
@@ -767,23 +861,24 @@ function updBots(dt,t){
       (myHandsWorld()||[]).forEach(hw=>{if(Math.hypot(hw.x-b.position.x,hw.z-b.position.z)<.6&&Math.abs(hw.y-(b.position.y+.9))<1){hit=true;hs=9;const hx=b.position.x-hw.x,hz=b.position.z-hw.z,hl=Math.hypot(hx,hz)||1;ux=hx/hl;uz=hz/hl}});
       if(hit&&!(b.pushCool>0)){b.kx=ux*hs;b.kz=uz*hs;b.stun=.45;b.pushCool=.6;if(b.ground)b.vy=Math.max(b.vy,5);say(b,['hey!','rude!','haha!','whoa!'][Math.floor(Math.random()*4)],1000)}}
     const dn=b.modeT>0&&b.mode==='dance',w=dn?Math.sin(t*12):Math.sin(t*(7+b.spd*2)+i);b.userData.l.rotation.x=dn?-2.4+w*.5:w*1;b.userData.r.rotation.x=dn?-2.4-w*.5:-w*1;if(!b.it&&!(b.modeT>0)&&Math.random()<dt*.015*b.pe.dance){b.mode=Math.random()<.5?'dance':'hop';b.modeT=b.mode==='dance'?2.5:.2;if(b.mode==='hop')b.hv=9}if(Math.random()<dt*.04)say(b,b.pe.lines[Math.floor(Math.random()*b.pe.lines.length)]);b.userData.ll.rotation.x=-w*.5;b.userData.lr.rotation.x=w*.5});
-  if(me.it&&me.cool<=0){const pts=myHandsWorld()||[];
+  if(!noIt()&&me.it&&me.cool<=0){const pts=myHandsWorld()||[];
     bots.forEach(b=>{if(b.it)return;const hd=Math.hypot(P.x-b.position.x,P.z-b.position.z);
       const hit=(hd<1&&Math.abs(P.y-b.position.y)<1.6)||pts.some(p=>p.distanceTo(tmp.set(b.position.x,b.position.y+1,b.position.z))<.7);
       if(hit){setIt(b,true);b.cool=1.2;note('Tagged one!',900)}})}
-  friends.forEach(g=>{if(!g.it)return;bots.forEach(b=>{if(b.it||b.cool>0)return;if(Math.hypot(g.position.x-b.position.x,g.position.z-b.position.z)<1&&Math.abs(g.position.y-b.position.y)<1.6){setIt(b,true);b.cool=1.2}})});
+  if(!noIt())friends.forEach(g=>{if(!g.it)return;bots.forEach(b=>{if(b.it||b.cool>0)return;if(Math.hypot(g.position.x-b.position.x,g.position.z-b.position.z)<1&&Math.abs(g.position.y-b.position.y)<1.6){setIt(b,true);b.cool=1.2}})});
   roundCheck(ents)}
 function spawnMe(){if(!mpOn()){rig.position.set(0,0,8);return}const ids=[myUid,...[...friends.values()].map(g=>g.uid).filter(Boolean)].sort(),a=ids.indexOf(myUid)/ids.length*Math.PI*2;rig.position.set(Math.cos(a)*5,0,8+Math.sin(a)*5)}
 function leaderUid(){let l=myUid;friends.forEach(g=>{if(g.uid&&g.uid<l)l=g.uid});return l}
 function startRound(itMe){ending=false;roundStart=performance.now();setIt(me,false);bots.forEach(b=>setIt(b,false));
   if(mpOn()){if(itMe===undefined){if(leaderUid()!==myUid){roundT=msToNext()/1000;spawnMe();vel.set(0,0,0);note('Get ready…',1500);return}
       const ids=[myUid,...[...friends.values()].map(g=>g.uid).filter(Boolean)];roundSeq=Math.max(roundSeq,seenSeq)+1;roundItu=ids[Math.floor(Math.random()*ids.length)];itMe=roundItu===myUid}
-    if(itMe)setIt(me,true)}
-  else{const r=Math.floor(rnd()*(bots.length+1));if(r===bots.length)setIt(me,true);else setIt(bots[r],true)}
+    if(itMe&&!noIt())setIt(me,true)}
+  else if(!noIt()){const r=Math.floor(rnd()*(bots.length+1));if(r===bots.length)setIt(me,true);else setIt(bots[r],true)}
+  if(DODGE())balls.forEach(b=>{if(b.held)dropBall(b);b.x=b.hx;b.z=b.hz;b.y=b.hy;b.vx=b.vy=b.vz=0;b.hot=false;b.owner=''});
   roundT=msToNext()/1000;survived=0;setScore(0);spawnMe();vel.set(0,0,0);respawnBots();me.cool=1.5;bots.forEach(b=>b.cool=1.5);
-  note(me.it?'You’re IT! Tag everyone!':'Run! Red gorilla is lava!',2500)}
-function roundCheck(ents){const all=mpOn()?[me,...friends.values(),...bots]:ents;if(mpOn()&&(leaderUid()!==myUid||performance.now()-roundStart<3000))return;
-  if(all.every(e=>e.it)){if(!ending){ending=true;note('Round over!');setTimeout(()=>startRound(),2500)}}else if(roundT<=0&&!ending)startRound()}
+  note(SANDBOX()?'🧪 Sandbox: grab (E / right-click / GRAB) and throw stuff!':DODGE()?'🔴 Dodgeball! Grab a ball and throw it. Get hit = you’re out.':me.it?'You’re IT! Tag everyone!':'Run! Red gorilla is lava!',2800)}
+function roundCheck(ents){if(SANDBOX())return;const all=mpOn()?[me,...friends.values(),...bots]:ents;if(mpOn()&&(leaderUid()!==myUid||performance.now()-roundStart<3000))return;
+  const alive=all.filter(e=>!e.it);if(DODGE()?(all.length>1&&alive.length<=1&&performance.now()-roundStart>3000):all.every(e=>e.it)){if(!ending){ending=true;note(DODGE()?(alive[0]?(alive[0]===me?'🏆 You win!':'🏆 '+(alive[0].nm||'Someone')+' wins!'):'Round over!'):'Round over!');setTimeout(()=>startRound(),2500)}}else if(roundT<=0&&!ending)startRound()}
 // ---------- first-person arms: camera tracking, emotes, swing ----------
 // camera mode draws a jointed arm (shoulder -> elbow -> wrist -> five-finger hand), longer than real life so the elbow shows on screen
 const ARM_S=1.85,HAND_S=1.75,CAM_SH=[new THREE.Vector3(-.3,-.35,-.4),new THREE.Vector3(.3,-.35,-.4)];
