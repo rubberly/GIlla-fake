@@ -577,8 +577,8 @@ let roundStart=0;
 
 // map size follows player count
 let mapT=0,curPlayers=1;
-function playersChanged(n){curPlayers=n;clearTimeout(mapT);if(sizeFor(n)===N&&botsFor(n)===bots.length)return;
-  mapT=setTimeout(()=>{const w=sizeFor(curPlayers),nb=botsFor(curPlayers),wb=nb>bots.length,rs=w!==N,bc=nb!==bots.length;if(!rs&&!bc)return;const grow=w>N;
+function playersChanged(n){curPlayers=n;clearTimeout(mapT);if((sizeFor(n)===N||leadMap())&&botsFor(n)===bots.length)return;
+  mapT=setTimeout(()=>{const w=sizeFor(curPlayers),nb=botsFor(curPlayers),wb=nb>bots.length,rs=w!==N&&!leadMap(),bc=nb!==bots.length;if(!rs&&!bc)return;const grow=w>N;
     if(bc)setBots(nb);if(rs)buildWorld(w);bots.forEach(b=>{b.dest=null;b.mode=null});startRound();
     const m=rs?(grow?'Map got bigger':'Map got smaller')+' for '+curPlayers+(curPlayers===1?' player':' players')+'!':'';
     note(bc?(nb===0?'Bots left: just you and your friends now!':(nb===1?'1 bot':nb+' bots')+' playing with '+curPlayers+(curPlayers===1?' player':' players')+(m?'. '+m:'')):m,3500)},4000)}
@@ -586,14 +586,17 @@ function playersChanged(n){curPlayers=n;clearTimeout(mapT);if(sizeFor(n)===N&&bo
 // map rotation (shared clock, so every player in a room is on the same map)
 let lastLbl='';
 function switchMap(i,why){curMap=i;TH=MAPS[i];buildWorld(N);bots.forEach(b=>{b.dest=null;b.mode=null});startRound();note(why||('Map: '+TH.name),3000);paintPicker()}
-function tickMap(){const want=mapNow();if(want!==curMap){switchMap(want);return}
+// everyone in a room plays the same map: the room leader decides which map and how big, the others follow it
+let mapPickT=0;
+function leadMap(){if(!mpOn()||leaderUid()===myUid)return null;for(const g of friends.values())if(g.uid===leaderUid()&&g.lead&&performance.now()-g.lead.t<4000)return g.lead;return null}
+function tickMap(){const L=leadMap();if(L){if(L.m!==curMap||L.n!==N){N=L.n;switchMap(L.m);return}}else{const want=mapNow();if(want!==curMap){switchMap(want);return}}
   const sec=Math.ceil(msToNext()/1000),l=(SANDBOX()?'· 🧪 Sandbox ':'')+'· 🗺 '+TH.name+(lockedMap>=0?'':' · next '+MAPS[(curMap+1)%MAPS.length].name+' in '+Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0'));
   if(l!==lastLbl){lastLbl=l;$('mapLbl').textContent=l}}
 function paintPicker(){const el=$('maps');if(!el)return;el.innerHTML='';[{id:'',name:'🔄 Rotate'},...MAPS].forEach((m,i)=>{const b=document.createElement('button');b.textContent=m.name;
   if((i===0&&lockedMap<0)||(i>0&&lockedMap===i-1))b.className='on';
-  b.onclick=()=>pickMap(i-1);el.appendChild(b)})}
+  b.onclick=()=>{mapPickT=Date.now();pickMap(i-1)};el.appendChild(b)})}
 function pickMap(mi){{lockedMap=mi;try{const u=new URL(location.href);if(lockedMap>=0)u.searchParams.set('map',MAPS[lockedMap].id);else u.searchParams.delete('map');history.replaceState(null,'',u)}catch(e){}
-    const w=mapNow();if(w!==curMap)switchMap(w);else paintPicker()}}
+    const w=mapNow();if(w!==curMap&&!leadMap())switchMap(w);else paintPicker()}}
 paintPicker();
 
 // multiplayer
@@ -608,6 +611,9 @@ function syncPeer(p){if(p.isMe||p.kind!=='viewer')return;const pr=p.presence||{}
   let g=friends.get(p.peer);
   if(!g){g=makeGorilla();g.isFriend=true;g.pid=p.peer;g.col=colorFor(p.peer);g.userData.fur.color.setHex(g.col);g.it=false;g.nm='';g.mid=pr.mid;g.position.set(pr.x,typeof pr.y==='number'?pr.y:0,pr.z);friends.set(p.peer,g)}
   if(typeof pr.uid==='string')g.uid=pr.uid.slice(0,9);
+  // map: whoever picked a map most recently wins for everyone; the leader's current map + size is what everyone builds
+  if(Array.isArray(pr.mc)&&Number.isInteger(pr.mc[0])&&pr.mc[0]>=-1&&pr.mc[0]<MAPS.length&&+pr.mc[1]>mapPickT){mapPickT=+pr.mc[1];if(pr.mc[0]!==lockedMap)pickMap(pr.mc[0])}
+  if(Number.isInteger(pr.cm)&&pr.cm>=0&&pr.cm<MAPS.length&&Number.isInteger(pr.mn)&&pr.mn>=3&&pr.mn<=12)g.lead={m:pr.cm,n:pr.mn,t:performance.now()};
   if(typeof pr.rs==='number'){seenSeq=Math.max(seenSeq,pr.rs);if(pr.rs>roundSeq&&mpOn()&&g.uid===leaderUid()){roundSeq=pr.rs;roundItu=String(pr.itu||'');startRound(roundItu===myUid)}}g.tx=pr.x;g.tz=pr.z;g.ty=typeof pr.y==='number'?pr.y:0;
   const nm=clean(pr.name)||'Friend';if(nm!==g.nm){g.nm=nm;if(g.tag)g.remove(g.tag);g.tag=nameTag(nm);g.add(g.tag)}
   syncExtra(g,pr);const it=!!pr.it;if(it!==g.it)setIt(g,it);
@@ -745,7 +751,7 @@ function myArmPose(){const a=myYaw(),c=Math.cos(a),s=Math.sin(a),P=rig.position,
       const q=cq.clone().multiply(cam.hq[k]).premultiply(qy);hq.push(q.x,q.y,q.z,q.w);fc.push(...cam.curl[k].flat())}}
   else return null;
   return {ap:ap.map(n=>+n.toFixed(2)),hq:hq.map(n=>+n.toFixed(2)),fc:fc.map(n=>+Math.max(0,Math.min(2,n)).toFixed(1))}}
-function extraPresence(){const o={ry:+myYaw().toFixed(2),cs:cosIdx()};if(mpOn()&&botHost()&&bots.length)o.bt=bots.map(b=>[+b.position.x.toFixed(2),+b.position.y.toFixed(2),+b.position.z.toFixed(2),+b.rotation.y.toFixed(2),b.it?1:0]);const a=myArmsLocal();if(a)o.ar=a;const ah=myArmPose();if(ah){o.ap=ah.ap;o.hq=ah.hq;o.fc=ah.fc}return o}
+function extraPresence(){const o={ry:+myYaw().toFixed(2),cs:cosIdx(),mc:[lockedMap,mapPickT],cm:curMap,mn:N};if(mpOn()&&botHost()&&bots.length)o.bt=bots.map(b=>[+b.position.x.toFixed(2),+b.position.y.toFixed(2),+b.position.z.toFixed(2),+b.rotation.y.toFixed(2),b.it?1:0]);const a=myArmsLocal();if(a)o.ar=a;const ah=myArmPose();if(ah){o.ap=ah.ap;o.hq=ah.hq;o.fc=ah.fc}return o}
 function syncExtra(g,pr){if(typeof pr.ry==='number')g.ry=pr.ry;
   g.arm=Array.isArray(pr.ar)&&pr.ar.length===6&&pr.ar.every(v=>Number.isFinite(v)&&Math.abs(v)<4)?pr.ar:null;
   const okA=(v,n,m)=>Array.isArray(v)&&v.length===n&&v.every(x=>Number.isFinite(x)&&Math.abs(x)<=m);
@@ -869,8 +875,11 @@ function updBots(dt,t){
   roundCheck(ents)}
 function spawnMe(){if(!mpOn()){rig.position.set(0,0,8);return}const ids=[myUid,...[...friends.values()].map(g=>g.uid).filter(Boolean)].sort(),a=ids.indexOf(myUid)/ids.length*Math.PI*2;rig.position.set(Math.cos(a)*5,0,8+Math.sin(a)*5)}
 function leaderUid(){let l=myUid;friends.forEach(g=>{if(g.uid&&g.uid<l)l=g.uid});return l}
-function startRound(itMe){ending=false;roundStart=performance.now();setIt(me,false);bots.forEach(b=>setIt(b,false));
-  if(mpOn()){if(itMe===undefined){if(leaderUid()!==myUid){roundT=msToNext()/1000;spawnMe();vel.set(0,0,0);note('Get ready…',1500);return}
+function startRound(itMe){ending=false;roundStart=performance.now();
+  // not the leader and no word from it: keep who's IT (the leader decides), just respawn on the new map
+  if(mpOn()&&itMe===undefined&&leaderUid()!==myUid){roundT=msToNext()/1000;spawnMe();vel.set(0,0,0);note('Get ready…',1500);return}
+  setIt(me,false);bots.forEach(b=>setIt(b,false));
+  if(mpOn()){if(itMe===undefined){
       const ids=[myUid,...[...friends.values()].map(g=>g.uid).filter(Boolean)];roundSeq=Math.max(roundSeq,seenSeq)+1;roundItu=ids[Math.floor(Math.random()*ids.length)];itMe=roundItu===myUid}
     if(itMe&&!noIt())setIt(me,true)}
   else if(!noIt()){const r=Math.floor(rnd()*(bots.length+1));if(r===bots.length)setIt(me,true);else setIt(bots[r],true)}
