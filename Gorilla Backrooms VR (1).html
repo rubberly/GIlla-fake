@@ -287,51 +287,45 @@ const A=2*half-4,k2=(N/5)**2,sc=(2*half+20)/90;
       if(tp==='H'){const m=(q.x0+q.x1)/2;addDeck(q.x0-.2,q.x1+.2,q.z-.2,q.z+.2,top,roomH);addDeck(q.x0-.2,m-o,q.z-.2,q.z+.2,L2T,top);addDeck(m+o,q.x1+.2,q.z-.2,q.z+.2,L2T,top)}
       else{const m=(q.z0+q.z1)/2;addDeck(q.x-.2,q.x+.2,q.z0-.2,q.z1+.2,top,roomH);addDeck(q.x-.2,q.x+.2,q.z0-.2,m-o,L2T,top);addDeck(q.x-.2,q.x+.2,m+o,q.z1+.2,L2T,top)}})}
   const inBig=(r,c)=>big&&r>=big.r&&r<=big.r+1&&c>=big.c&&c<=big.c+1;
-  // --- hallways out of the map: a doorway in the outer wall, a covered hallway going outside, and a room at the end ---
-  ext=half;const CL=16,RS=14,DW=1.6,CH=4.2,RH=TH.two?8:7,want=(TH.noHalls||!TH.wallP)?0:(N>=6?3:2);
+  // --- hallway loops: out of the map through one doorway, through a room outside, and back in through the doorway next to it ---
+  ext=half;const CL=16,DW=1.6,CH=4.2,RH=TH.two?8:7,want=(TH.noHalls||!TH.wallP||N<4)?0:(N>=6?3:2);
   const sideJ={0:[],1:[],2:[],3:[]};
-  for(let t=0;t<60&&halls.length<want;t++){const sd=Math.floor(rnd()*4),j=1+Math.floor(rnd()*(N-2));if(sideJ[sd].some(q=>Math.abs(q-j)<2))continue;
-    const W=sd<2?WH:WV,key=(sd%2?N:0)+','+j,w=W[key];if(!w||w.tun)continue;const m=-half+j*cell+cell/2;
-    // world rect from (u = across the hallway, v = distance out from the map's wall)
+  const fl2=mt.floor.clone();if(fl2.map){fl2.map=fl2.map.clone();fl2.map.needsUpdate=true;fl2.map.repeat.set(6,6)}const FM=[deckMat,deckMat,fl2,deckMat,deckMat,deckMat];
+  const light=(r,y)=>{const p=new THREE.Mesh(new THREE.BoxGeometry(r[1]-r[0],.05,r[3]-r[2]),panelMat);p.position.set((r[0]+r[1])/2,y,(r[2]+r[3])/2);scene.add(p);worldObjs.push(p)};
+  function loopAt(sd,j,up){
+    if(sideJ[sd].some(q=>Math.abs(q-(j+.5))<3.5))return false;
+    const W=sd<2?WH:WV,e=sd%2?N:0,w1=W[e+','+j],w2=W[e+','+(j+1)];if(!w1||!w2||w1.tun||w2.tun)return false;
+    const m=-half+j*cell+cell/2;
+    // world rect from (u = sideways along the map's wall, v = distance out from it); doors at u=0 and u=cell
     const R=(u0,u1,v0,v1)=>sd===0?[m+u0,m+u1,-half-v1,-half-v0]:sd===1?[m+u0,m+u1,half+v0,half+v1]:sd===2?[-half-v1,-half-v0,m+u0,m+u1]:[half+v0,half+v1,m+u0,m+u1];
-    const ins=R(-2.2,2.2,-4,-.3);if(hit(ins[0],ins[1],ins[2],ins[3]))continue;
+    const ins=[R(-2.2,2.2,-4.5,-.3),R(cell-2.2,cell+2.2,-4.5,-.3)];
+    if(up){for(const jj of [j,j+1]){const ir=sd===0?0:sd===1?N-1:jj,ic=sd===2?0:sd===3?N-1:jj;if(inBig(ir,ic))return false}}
+    else if(ins.some(r=>hit(r[0],r[1],r[2],r[3])))return false;
+    [w1,w2].forEach(w=>{scene.remove(w);cols.splice(cols.indexOf(w.col),1);w.tun=true});sideJ[sd].push(j,j+1);keep.push(...ins);
+    const Y=up?L2T:0,DEP=up?20:14,RH_=up?6:RH,hw=up?9:7,V0=CL,V1=CL+DEP,L0=-hw,L1=cell+hw;
     const B=(u0,u1,v0,v1,bot,top,mat)=>{const r=R(u0,u1,v0,v1);return addDeck(r[0],r[1],r[2],r[3],bot,top,mat)};
-    scene.remove(w);cols.splice(cols.indexOf(w.col),1);w.tun=true;sideJ[sd].push(j);
-    // outer wall with a doorway
-    B(-cell/2-.2,-DW,-.2,.2,0,roomH);B(DW,cell/2+.2,-.2,.2,0,roomH);B(-DW,DW,-.2,.2,CH,roomH);
-    // the hallway: two walls and a roof
-    B(-DW-.4,-DW,.2,CL,0,CH+.4);B(DW,DW+.4,.2,CL,0,CH+.4);B(-DW,DW,.2,CL,CH,CH+.4,deckMat);
-    for(let v=3;v<CL;v+=5){const r=R(-.35,.35,v-.25,v+.25),lt=new THREE.Mesh(new THREE.BoxGeometry(r[1]-r[0],.05,r[3]-r[2]),panelMat);lt.position.set((r[0]+r[1])/2,CH-.03,(r[2]+r[3])/2);scene.add(lt);worldObjs.push(lt)}
-    // the room at the end
-    const h=RS/2,V0=CL,V1=CL+RS;B(-h-.2,-DW,V0-.2,V0+.2,0,RH);B(DW,h+.2,V0-.2,V0+.2,0,RH);B(-DW,DW,V0-.2,V0+.2,CH,RH);
-    B(-h-.2,h+.2,V1-.2,V1+.2,0,RH);B(-h-.2,-h+.2,V0,V1,0,RH);B(h-.2,h+.2,V0,V1,0,RH);
-    if(TH.roof){B(-h-.2,h+.2,V0-.2,V1+.2,RH,RH+.3,deckMat);const r=R(-.7,.7,V0+RS/2-.35,V0+RS/2+.35),p=new THREE.Mesh(new THREE.BoxGeometry(r[1]-r[0],.06,r[3]-r[2]),panelMat);p.position.set((r[0]+r[1])/2,RH-.03,(r[2]+r[3])/2);scene.add(p);worldObjs.push(p)}
-    // something to climb in each room
-    const sg=rnd()<.5?1:-1;[[3.2,1.2],[5.4,2.4],[5.4,3.6]].forEach(([u,ht],k)=>{const r=R(sg*u-1.1,sg*u+1.1,V1-2.6-(k===2?2.2:0),V1-.4-(k===2?2.2:0));addBox((r[0]+r[1])/2,(r[2]+r[3])/2,r[1]-r[0],ht,r[3]-r[2],crateCol())});
-    if(TH.pads){const r=R(-1,1,V0+5,V0+7);makePad((r[0]+r[1])/2,(r[2]+r[3])/2)}
-    keep.push(ins);ext=half+V1+1;const dc=R(0,0,-.2,-.2);halls.push({sd,x:dc[0],z:dc[2],out:R(0,0,V0+RS/2,V0+RS/2)})}
-  if(TH.two&&want){const upWant=N>=6?3:2,RS2=22,RH2=6,Y=L2T;let made=0;
-    const fl2=mt.floor.clone();if(fl2.map){fl2.map=fl2.map.clone();fl2.map.needsUpdate=true;fl2.map.repeat.set(6,6)}const FM=[deckMat,deckMat,fl2,deckMat,deckMat,deckMat];
-    for(let t=0;t<80&&made<upWant;t++){const sd=Math.floor(rnd()*4),j=1+Math.floor(rnd()*(N-2));if(sideJ[sd].some(q=>Math.abs(q-j)<2))continue;
-      const W=sd<2?WH:WV,key=(sd%2?N:0)+','+j,w=W[key];if(!w||w.tun)continue;const ir=sd===0?0:sd===1?N-1:j,ic=sd===2?0:sd===3?N-1:j;if(inBig(ir,ic))continue;const m=-half+j*cell+cell/2;
-      const R=(u0,u1,v0,v1)=>sd===0?[m+u0,m+u1,-half-v1,-half-v0]:sd===1?[m+u0,m+u1,half+v0,half+v1]:sd===2?[-half-v1,-half-v0,m+u0,m+u1]:[half+v0,half+v1,m+u0,m+u1];
-      keep.push(R(-2.2,2.2,-4.5,-.3));
-      const B=(u0,u1,v0,v1,bot,top,mat)=>{const r=R(u0,u1,v0,v1);return addDeck(r[0],r[1],r[2],r[3],bot,top,mat)};
-      scene.remove(w);cols.splice(cols.indexOf(w.col),1);w.tun=true;sideJ[sd].push(j);made++;
-      // outer wall: solid downstairs, doorway upstairs
-      B(-cell/2-.2,cell/2+.2,-.2,.2,0,Y);B(-cell/2-.2,-DW,-.2,.2,Y,roomH);B(DW,cell/2+.2,-.2,.2,Y,roomH);B(-DW,DW,-.2,.2,Y+CH,roomH);
-      // raised hallway: floor, walls, roof, and posts holding it up
-      B(-DW-.4,DW+.4,.2,CL,L2B,Y,FM);B(-DW-.4,-DW,.2,CL,Y,Y+CH+.4);B(DW,DW+.4,.2,CL,Y,Y+CH+.4);B(-DW,DW,.2,CL,Y+CH,Y+CH+.4,deckMat);
-      for(let v=3;v<CL;v+=5){const r=R(-.35,.35,v-.25,v+.25),lt=new THREE.Mesh(new THREE.BoxGeometry(r[1]-r[0],.05,r[3]-r[2]),panelMat);lt.position.set((r[0]+r[1])/2,Y+CH-.03,(r[2]+r[3])/2);scene.add(lt);worldObjs.push(lt)}
-      // the big upstairs room
-      const h=RS2/2,V0=CL,V1=CL+RS2;B(-h-.2,h+.2,V0-.2,V1+.2,L2B,Y,FM);
-      B(-h-.2,-DW,V0-.2,V0+.2,Y,Y+RH2);B(DW,h+.2,V0-.2,V0+.2,Y,Y+RH2);B(-DW,DW,V0-.2,V0+.2,Y+CH,Y+RH2);
-      B(-h-.2,h+.2,V1-.2,V1+.2,Y,Y+RH2);B(-h-.2,-h+.2,V0,V1,Y,Y+RH2);B(h-.2,h+.2,V0,V1,Y,Y+RH2);
-      if(TH.roof){B(-h-.2,h+.2,V0-.2,V1+.2,Y+RH2,Y+RH2+.3,deckMat);[[-5,V0+6],[5,V0+6],[-5,V1-6],[5,V1-6]].forEach(([u,v])=>{const r=R(u-.7,u+.7,v-.35,v+.35),p=new THREE.Mesh(new THREE.BoxGeometry(r[1]-r[0],.06,r[3]-r[2]),panelMat);p.position.set((r[0]+r[1])/2,Y+RH2-.03,(r[2]+r[3])/2);scene.add(p);worldObjs.push(p)})}
-      [[-h+1,V0+1],[h-1,V0+1],[-h+1,V1-1],[h-1,V1-1],[-DW,CL/2],[DW,CL/2]].forEach(([u,v])=>{const r=R(u-.5,u+.5,v-.5,v+.5);addBox((r[0]+r[1])/2,(r[2]+r[3])/2,1,L2B,1,wallMat)});
-      // crates to climb, sitting on the upstairs floor
-      [[-6,V1-3,1.4],[-3.6,V1-3,2.6],[6,V0+5,1.6],[2,V0+RS2/2,1]].forEach(([u,v,ht])=>B(u-1.1,u+1.1,v-1.1,v+1.1,Y,Y+ht,crateCol()));
-      ext=Math.max(ext,half+V1+1);const dc=R(0,0,-.2,-.2);halls.push({sd,x:dc[0],z:dc[2],up:true,out:R(0,0,V0+RS2/2,V0+RS2/2)})}}
+    for(const uc of [0,cell]){
+      // the map's outer wall with a doorway (upstairs: solid below)
+      if(up)B(uc-cell/2-.2,uc+cell/2+.2,-.2,.2,0,Y);B(uc-cell/2-.2,uc-DW,-.2,.2,Y,roomH);B(uc+DW,uc+cell/2+.2,-.2,.2,Y,roomH);B(uc-DW,uc+DW,-.2,.2,Y+CH,roomH);
+      // a covered hallway from the doorway to the room
+      if(up)B(uc-DW-.4,uc+DW+.4,.2,CL,L2B,Y,FM);
+      B(uc-DW-.4,uc-DW,.2,CL,Y,Y+CH+.4);B(uc+DW,uc+DW+.4,.2,CL,Y,Y+CH+.4);B(uc-DW,uc+DW,.2,CL,Y+CH,Y+CH+.4,deckMat);
+      for(let v=3;v<CL;v+=5)light(R(uc-.35,uc+.35,v-.25,v+.25),Y+CH-.03);
+      if(up)[[uc-DW,CL/2],[uc+DW,CL/2]].forEach(([u,v])=>{const r=R(u-.5,u+.5,v-.5,v+.5);addBox((r[0]+r[1])/2,(r[2]+r[3])/2,1,L2B,1,wallMat)})}
+    // the room both hallways open into
+    if(up)B(L0-.2,L1+.2,V0-.2,V1+.2,L2B,Y,FM);
+    B(L0-.2,-DW,V0-.2,V0+.2,Y,Y+RH_);B(DW,cell-DW,V0-.2,V0+.2,Y,Y+RH_);B(cell+DW,L1+.2,V0-.2,V0+.2,Y,Y+RH_);
+    B(-DW,DW,V0-.2,V0+.2,Y+CH,Y+RH_);B(cell-DW,cell+DW,V0-.2,V0+.2,Y+CH,Y+RH_);
+    B(L0-.2,L1+.2,V1-.2,V1+.2,Y,Y+RH_);B(L0-.2,L0+.2,V0,V1,Y,Y+RH_);B(L1-.2,L1+.2,V0,V1,Y,Y+RH_);
+    if(TH.roof){B(L0-.2,L1+.2,V0-.2,V1+.2,Y+RH_,Y+RH_+.3,deckMat);[[cell*.2,V0+DEP*.3],[cell*.8,V0+DEP*.3],[cell*.2,V0+DEP*.75],[cell*.8,V0+DEP*.75]].forEach(([u,v])=>light(R(u-.7,u+.7,v-.35,v+.35),Y+RH_-.03))}
+    if(up)[[L0+1,V0+1],[L1-1,V0+1],[L0+1,V1-1],[L1-1,V1-1],[cell/2,V1-1]].forEach(([u,v])=>{const r=R(u-.5,u+.5,v-.5,v+.5);addBox((r[0]+r[1])/2,(r[2]+r[3])/2,1,L2B,1,wallMat)});
+    // things to climb (kept out of the paths between the two hallways)
+    const c=cell/2;[[c-2.4,V1-1.6,1.2],[c,V1-1.6,2.4],[c+2.4,V1-1.6,3.6],[L0+2,V1-2,1.4],[L1-2,V1-2,1.4]].forEach(([u,v,ht])=>{if(up)B(u-1.1,u+1.1,v-1.1,v+1.1,Y,Y+ht,crateCol());else{const r=R(u-1.1,u+1.1,v-1.1,v+1.1);addBox((r[0]+r[1])/2,(r[2]+r[3])/2,r[1]-r[0],ht,r[3]-r[2],crateCol())}});
+    if(TH.pads&&!up){const r=R(c-1,c+1,V0+DEP/2-1,V0+DEP/2+1);makePad((r[0]+r[1])/2,(r[2]+r[3])/2)}
+    ext=Math.max(ext,half+V1+1);const d1=R(0,0,-.2,-.2),d2=R(cell,cell,-.2,-.2),mid=R(c,c,V0+3,V0+3);
+    halls.push({sd,up,x:d1[0],z:d1[2],x2:d2[0],z2:d2[2],out:[(mid[0]+mid[1])/2,0,(mid[2]+mid[3])/2],c1:R(0,0,V0+3,V0+3),c2:R(cell,cell,V0+3,V0+3)});return true}
+  {let made=0;for(let t=0;t<80&&made<want;t++){const sd=Math.floor(rnd()*4),j=1+Math.floor(rnd()*(N-3));if(loopAt(sd,j,false))made++}}
+  if(TH.two&&want){let made=0;const upWant=N>=6?3:2;for(let t=0;t<80&&made<upWant;t++){const sd=Math.floor(rnd()*4),j=1+Math.floor(rnd()*(N-3));if(loopAt(sd,j,true))made++}}
   windowize(WH,'H');windowize(WV,'V');balconies();
   // --- stairs + second-floor slabs ---
   if(TH.two){const SW=3,NS=19,stairs={};
