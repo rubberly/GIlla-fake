@@ -54,6 +54,12 @@ html,body,canvas{touch-action:none;-webkit-user-select:none;user-select:none}
 #toast{position:fixed;top:calc(64px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);background:rgba(0,0,0,.7);padding:6px 14px;border-radius:999px;font-weight:700;opacity:0;transition:opacity .3s;pointer-events:none;z-index:6;white-space:nowrap}
 #camBox{position:fixed;left:12px;bottom:calc(170px + env(safe-area-inset-bottom,0px));display:none;background:var(--panel);padding:6px;border-radius:10px;z-index:4;width:200px}
 #camC{width:200px;height:150px;border-radius:6px;background:#000}#camS{font-size:12px;margin-top:4px;line-height:1.3}
+#setBtn2{position:fixed;top:calc(288px + env(safe-area-inset-top,0px));right:calc(12px + env(safe-area-inset-right,0px));display:none;margin:0;padding:8px 14px;z-index:4}
+#settings{position:fixed;inset:0;display:none;align-items:flex-start;justify-content:center;background:rgba(5,15,9,.72);z-index:8;overflow-y:auto;padding:16px;box-sizing:border-box;touch-action:pan-y}
+#settings .box{background:#0f2418;border:1px solid rgba(255,255,255,.15);border-radius:16px;padding:16px;width:min(440px,100%);margin:auto;box-sizing:border-box}
+#settings label{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:12px 0}#settings input[type=range]{flex:1;max-width:220px}#settings select{font:inherit;padding:6px;border-radius:8px}
+#fpsBox{position:fixed;left:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));background:rgba(0,0,0,.55);color:#fff;font:600 12px monospace;padding:4px 8px;border-radius:6px;z-index:4;display:none;pointer-events:none}
+#danger{position:fixed;inset:0;pointer-events:none;z-index:3;opacity:0;background:radial-gradient(ellipse at center,rgba(0,0,0,0) 55%,rgba(255,40,20,.6) 100%)}
 #styleBtn2{position:fixed;top:calc(150px + env(safe-area-inset-top,0px));right:calc(12px + env(safe-area-inset-right,0px));display:none;margin:0;padding:8px 14px;z-index:4}
 #camBtn2{position:fixed;top:calc(196px + env(safe-area-inset-top,0px));right:calc(12px + env(safe-area-inset-right,0px));display:none;margin:0;padding:8px 14px;z-index:4}
 #camBtn,#styleBtn,#handBtn,#sbsBtn{order:-1}#camBtn{background:#7cff4f}
@@ -86,10 +92,10 @@ body.sbs::after{content:"";position:fixed;top:0;bottom:0;left:50%;width:2px;marg
 <p><b>VR:</b> Push your hands against the carpet, walls and crates and swing your arms like a gorilla to run, climb and leap.</p>
 <p><b>Camera arms (no headset):</b> tap the 📷 button and stand back so the webcam sees your shoulders and arms. Your gorilla arms copy your real arms. Pump your arms or run in place to run, turn your shoulders (or lean) left or right to turn, and hop (or push both hands down fast) to jump. Your on-screen arms are extra long so you can see your elbows bend, and all five fingers on each hand copy your real fingers. In VR, the trigger and grip curl your gorilla fingers. In VR and camera mode, other players see your real arm moves.</p><p><b>Desktop:</b> W A S D or arrow keys to move, mouse to look (click and drag), Space to jump.</p><p><b>Grab &amp; throw:</b> hold <b>E</b> or right-click (or the GRAB button) near a ball, a bot or a friend, then let go to throw. In VR squeeze the grip; with camera arms make a fist. 🔴 <b>Dodgeball Court</b>: hit people with balls, get hit and you’re out. 🧪 Host a <b>sandbox</b> in 👥 Friends to just play with no tag.</p><p><b>Phone headset (split screen):</b> tap 🥽 to split the screen into two pictures, one per eye, for a phone headset like Cardboard. Turn your head to look around. Hand mode turns on too, so the back camera sees your hands in front of you. Take the phone out and tap ✕ at the top to exit.</p><p><b>Phone hand mode:</b> tap ✋ and hold your hands behind the phone (prop it up, or hold it in one hand and use the other). The back camera watches your hands but nothing is shown on screen. Your gorilla hands copy yours. Make a fist or pump your hands to run, move your hands to the left or right to turn, and flick your hand up to jump.</p><p><b>Phone:</b> left stick to move, drag anywhere else to look, tap JUMP (tap it again against a wall to wall-jump). Landscape works best.</p><p><b>Talk:</b> press Enter (or tap Talk) and type. The gorillas answer you, and friends see what you say. The mic turns on when you press Play (tap the mic button or press V to turn it off). What you say is turned into text that friends in the room see and hear, and nearby gorillas answer. Try saying “follow me” or “dance”.</p>
 <p style="font-size:13px" id="inviteTxt">Play with friends: invite them from the Share menu and have them open this page. Everyone shows up as a gorilla, and the bots stay.</p><input id="nm" maxlength="14" placeholder="Your name" style="font:inherit;padding:8px 12px;border-radius:8px;border:0;margin:6px"><p id="mp" style="font-size:13px;opacity:.8">Solo</p><p style="font-size:13px;margin:6px 0 2px"><b>Map</b> (rotates every 2 min, or pick one)</p><div id="maps" style="display:flex;flex-wrap:wrap;justify-content:center;gap:4px;max-width:420px"></div><button id="copyBtn" style="display:none;font-size:14px;padding:10px 16px">👥 Host a game · Join with code · Friends</button>
-<button id="playBtn">Play on screen</button><button id="vrBtn">Enter VR</button><button id="camBtn">📷 Play with camera arms (no headset)</button><button id="sbsBtn" style="display:none">🥽 Phone headset view (split screen)</button><button id="handBtn" style="display:none;background:#21e6ff">✋ Phone: play with your hands (back camera)</button><button id="styleBtn" class="sec" style="background:rgba(255,255,255,.14);color:var(--fg)">🎩 Style</button>
+<button id="playBtn">Play on screen</button><button id="vrBtn">Enter VR</button><button id="camBtn">📷 Play with camera arms (no headset)</button><button id="sbsBtn" style="display:none">🥽 Phone headset view (split screen)</button><button id="handBtn" style="display:none;background:#21e6ff">✋ Phone: play with your hands (back camera)</button><button id="styleBtn" class="sec" style="background:rgba(255,255,255,.14);color:var(--fg)">🎩 Style</button><button id="setBtn" class="sec" style="background:rgba(255,255,255,.14);color:var(--fg)">⚙️ Settings</button>
 </div></div>
 <div id="touch"><div id="joy"><div id="knob"></div></div><button id="jump">JUMP</button><button id="grabB">GRAB</button></div>
-<button id="chatBtn">💬 Talk</button><button id="micBtn">🎤 Speak</button><button id="socBtn">👥 Friends</button><button id="styleBtn2">🎩 Style</button><button id="camBtn2">📷 Cam</button><button id="sbsBtn2">🥽 Headset</button>
+<button id="chatBtn">💬 Talk</button><button id="micBtn">🎤 Speak</button><button id="socBtn">👥 Friends</button><button id="styleBtn2">🎩 Style</button><button id="camBtn2">📷 Cam</button><button id="setBtn2">⚙️</button><div id="settings"></div><div id="fpsBox"></div><div id="danger"></div><button id="sbsBtn2">🥽 Headset</button>
 <div id="social"></div><div id="invite"></div>
 <div id="chat"><input id="ci" maxlength="140" placeholder="Say something to the gorillas…"><button id="mic">🎤</button><button id="send">Send</button></div>
 <div id="log"></div>
@@ -411,15 +417,43 @@ hands.forEach((h,i)=>h.c.addEventListener('connected',e=>{if(e.data){h.hand=e.da
 function setScore(v){score=v;best=Math.max(best,v);$('sc').textContent=score;$('bs').textContent=best;drawPanel()}
 
 // gorillas
+// shared fur texture: soft strands, tinted per gorilla by the material colour
+const FUR_T=(()=>{const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d');x.fillStyle='#d9d9d9';x.fillRect(0,0,128,128);
+  for(let i=0;i<1500;i++){const v=150+Math.random()*105|0;x.strokeStyle='rgba('+v+','+v+','+v+',.55)';x.lineWidth=.8+Math.random()*1.4;const px=Math.random()*128,py=Math.random()*128;x.beginPath();x.moveTo(px,py);x.quadraticCurveTo(px+(Math.random()-.5)*4,py+5,px+(Math.random()-.5)*6,py+9+Math.random()*8);x.stroke()}
+  const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(2,2);return t})();
+const G_SPH=new THREE.SphereGeometry(1,22,16),G_SH=new THREE.CircleGeometry(.6,24),G_SHM=new THREE.MeshBasicMaterial({color:0x000000,transparent:true,opacity:.28,depthWrite:false});
+const G_WHITE=new THREE.MeshBasicMaterial({color:0xf4efe6}),G_PUP=new THREE.MeshBasicMaterial({color:0x2a1a0a}),G_GLINT=new THREE.MeshBasicMaterial({color:0xffffff});
 function makeGorilla(){
-  const g=new THREE.Group(),U=new THREE.SphereGeometry(1,14,10),fur=M(0x2b2521),dk=M(0x1c1815),sk=M(0x4a3f38),sv=M(0x85857f),eye=new THREE.MeshBasicMaterial({color:0xffb000});
+  const g=new THREE.Group(),U=G_SPH,fur=new THREE.MeshLambertMaterial({color:0x2b2521,map:FUR_T}),dk=new THREE.MeshLambertMaterial({color:0x1c1815}),sk=new THREE.MeshLambertMaterial({color:0x4a3f38}),sv=new THREE.MeshLambertMaterial({color:0x9a9a94,map:FUR_T});
   const sp=(m,x,y,z,sx,sy,sz,par)=>{const b=new THREE.Mesh(U,m);b.position.set(x,y,z);b.scale.set(sx,sy,sz);(par||g).add(b);return b};
-  sp(fur,0,1.05,0,.38,.55,.36);sp(fur,0,1.42,0,.5,.32,.38);sp(sv,0,1.38,-.1,.36,.24,.33);sp(sk,0,1.1,.24,.24,.28,.16);
-  sp(dk,0,1.74,.15,.27,.27,.27);sp(dk,0,1.97,.1,.13,.13,.26);sp(dk,0,1.8,.36,.25,.07,.12);
-  sp(sk,0,1.66,.38,.17,.13,.12);sp(eye,-.1,1.76,.4,.035,.035,.03);sp(eye,.1,1.76,.4,.035,.035,.03);
-  const lim=x=>{const p=new THREE.Group();p.position.set(x,1.4,0);g.add(p);sp(fur,0,-.45,0,.11,.5,.11,p);sp(dk,0,-.98,.02,.16,.15,.17,p);return p};
-  const leg=x=>new THREE.Group();
-  g.userData.fur=fur;g.userData.dk=dk;g.userData.l=lim(-.5);g.userData.r=lim(.5);g.userData.ll=leg(-.25);g.userData.lr=leg(.25);g.children.forEach(c=>c.position.y-=.3);g.scale.setScalar(1.25);scene.add(g);return g}
+  // body (its own group so it can breathe)
+  const body=new THREE.Group();g.add(body);
+  sp(fur,0,1.0,0,.4,.5,.34,body);sp(fur,0,1.38,-.02,.53,.35,.4,body);sp(sv,0,1.36,-.17,.41,.27,.3,body);
+  sp(sk,-.14,1.4,.27,.15,.12,.08,body);sp(sk,.14,1.4,.27,.15,.12,.08,body);sp(sk,0,1.05,.21,.22,.27,.14,body);
+  // head: skull + crest, heavy brow, muzzle with nostrils and mouth, ears, eyes that blink
+  const head=new THREE.Group();head.position.set(0,1.74,.12);g.add(head);
+  sp(fur,0,0,0,.25,.26,.25,head);sp(fur,0,.2,-.04,.14,.12,.2,head);sp(dk,0,.12,.2,.24,.065,.11,head);
+  sp(sk,0,-.11,.21,.17,.13,.12,head);sp(dk,-.045,-.07,.325,.026,.02,.015,head);sp(dk,.045,-.07,.325,.026,.02,.015,head);sp(dk,0,-.19,.28,.08,.012,.02,head);
+  sp(sk,-.24,0,.02,.05,.07,.04,head);sp(sk,.24,0,.02,.05,.07,.04,head);
+  const eyes=[];for(const sd of [-1,1]){const e=new THREE.Group();e.position.set(sd*.088,.035,.258);head.add(e);sp(G_WHITE,0,0,0,.042,.036,.02,e);sp(G_PUP,0,-.002,.016,.023,.023,.012,e);sp(G_GLINT,-.007,.009,.026,.007,.007,.004,e);eyes.push(e)}
+  // arms: shoulder, upper arm, forearm, knuckle fist (knuckle-walking pose)
+  const lim=x=>{const p=new THREE.Group();p.position.set(x,1.42,0);g.add(p);sp(fur,0,0,0,.15,.15,.15,p);
+    const up=new THREE.Mesh(UPPER,fur);up.rotation.x=Math.PI;up.scale.set(1.3,.5,1.3);p.add(up);
+    const fo=new THREE.Mesh(FORE,fur);fo.rotation.x=Math.PI;fo.position.y=-.47;fo.scale.set(1.2,.47,1.2);p.add(fo);
+    sp(dk,0,-.99,.03,.125,.11,.14,p);for(let k=0;k<4;k++)sp(dk,(k-1.5)*.05,-1.04,.12,.03,.03,.03,p);return p};
+  // short thick legs with feet
+  const leg=x=>{const p=new THREE.Group();p.position.set(x,.8,0);g.add(p);sp(fur,0,-.14,0,.15,.22,.16,p);sp(fur,0,-.36,.02,.115,.16,.125,p);sp(dk,0,-.47,.08,.12,.05,.18,p);return p};
+  g.userData.fur=fur;g.userData.dk=dk;g.userData.l=lim(-.5);g.userData.r=lim(.5);g.userData.ll=leg(-.2);g.userData.lr=leg(.2);g.userData.head=head;g.userData.body=body;g.userData.eyes=eyes;
+  g.children.forEach(c=>c.position.y-=.3);
+  const shd=new THREE.Mesh(G_SH,G_SHM);shd.rotation.x=-Math.PI/2;shd.position.y=.02;shd.renderOrder=-1;g.add(shd);
+  g.blinkT=Math.random()*4;g.scale.setScalar(1.25);scene.add(g);return g}
+// idle life: breathing, blinking, and looking at you
+function animGorilla(g,t,dt){const u=g.userData;if(!u.body)return;const id=g.id||0;
+  u.body.scale.set(1,1+Math.sin(t*2.2+id)*.022,1+Math.sin(t*2.2+id)*.012);
+  g.blinkT-=dt;const bl=g.blinkT<.12&&g.blinkT>0;u.eyes.forEach(e=>e.scale.y=bl?.12:1);if(g.blinkT<=0)g.blinkT=2+Math.random()*4;
+  if(g===previewG)return;const dx=rig.position.x-g.position.x,dz=rig.position.z-g.position.z,d=Math.hypot(dx,dz);
+  let want=0;if(d<14){want=Math.atan2(dx,dz)-g.rotation.y;want=Math.atan2(Math.sin(want),Math.cos(want));want=Math.max(-.6,Math.min(.6,want))}
+  u.head.rotation.y+=(want-u.head.rotation.y)*Math.min(1,dt*5)}
 function makeGorillaOld(){
   const g=new THREE.Group(),dark=M(0x2a2420),face=M(0x6d5a4a),eye=new THREE.MeshBasicMaterial({color:0xff2a2a});
   const part=(w,h,d,x,y,z,m,par)=>{const b=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);b.position.set(x,y,z);(par||g).add(b);return b};
@@ -556,6 +590,35 @@ function dodgeBot(b,i,dt,ents,mr,src){
   // go get the nearest free ball on my side-ish
   let near=null,nd=1e9;for(const bl of balls){if(bl.held||bl.rHeld||bl.hot)continue;const d=Math.hypot(bl.x-b.position.x,bl.z-b.position.z);if(d<nd&&!bots.some(o=>o!==b&&o.want===bl&&!o.it)){nd=d;near=bl}}
   b.want=near;if(near){if(nd<.9){near.held='bot';near.bot=b;near.owner='b'+i;b.hasBall=near;b.aimT=.6+Math.random()*.9;sendBall(near)}else steer(b,near.x,near.z,3.6,dt)}}
+
+// ================= settings (saved per player) + danger warning =================
+var SET=Object.assign({sens:1,fov:70,q:'auto',vol:1,fps:false,invY:false},(()=>{try{return LS.get('settings',{})||{}}catch(e){return {}}})());
+const MAXPR=Math.min(devicePixelRatio||1,2);let autoPR=Math.min(MAXPR,1.5),fpsN=0,fpsT=performance.now(),fpsV=60;
+function setQuality(){const pr=SET.q==='low'?.6:SET.q==='med'?1:SET.q==='high'?MAXPR:autoPR;if(Math.abs(renderer.getPixelRatio()-pr)>.01){renderer.setPixelRatio(pr);renderer.setSize(innerWidth,innerHeight)}}
+function applySettings(){camera.fov=SET.fov;camera.updateProjectionMatrix();setQuality();$('fpsBox').style.display=SET.fps?'block':'none';try{LS.set('settings',SET)}catch(e){}}
+function openSettings(){try{document.exitPointerLock()}catch(e){}const el=$('settings');
+  el.innerHTML='<div class="box"><div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><h2 style="margin:0">⚙️ Settings</h2><button data-a="close" class="sec">✕</button></div>'+
+  '<label>Look sensitivity <input type="range" id="sSens" min="0.3" max="2.5" step="0.05" value="'+SET.sens+'"><b id="vSens">'+SET.sens.toFixed(2)+'</b></label>'+
+  '<label>Field of view <input type="range" id="sFov" min="60" max="100" step="1" value="'+SET.fov+'"><b id="vFov">'+SET.fov+'°</b></label>'+
+  '<label>Invert up/down <input type="checkbox" id="sInv"'+(SET.invY?' checked':'')+'></label>'+
+  '<label>Graphics <select id="sQ"><option value="auto">Auto (smooth)</option><option value="low">Low (fastest)</option><option value="med">Medium</option><option value="high">High (sharpest)</option></select></label>'+
+  '<label>Friends’ voice volume <input type="range" id="sVol" min="0" max="1.5" step="0.05" value="'+SET.vol+'"><b id="vVol">'+Math.round(SET.vol*100)+'%</b></label>'+
+  '<label>Show FPS <input type="checkbox" id="sFps"'+(SET.fps?' checked':'')+'></label>'+
+  '<p class="mut">Saved on this device. Shortcut: O.</p></div>';
+  $('sQ').value=SET.q;el.style.display='flex';
+  const on=(id,f)=>$(id).addEventListener('input',e=>{f(e.target);applySettings()});
+  on('sSens',t=>{SET.sens=+t.value;$('vSens').textContent=SET.sens.toFixed(2)});on('sFov',t=>{SET.fov=+t.value;$('vFov').textContent=SET.fov+'°'});on('sInv',t=>SET.invY=t.checked);
+  on('sQ',t=>SET.q=t.value);on('sVol',t=>{SET.vol=+t.value;$('vVol').textContent=Math.round(SET.vol*100)+'%'});on('sFps',t=>SET.fps=t.checked);
+  el.onclick=e=>{if(e.target===el||(e.target.closest('button')&&e.target.closest('button').dataset.a==='close'))el.style.display='none'}}
+$('setBtn').onclick=openSettings;$('setBtn2').onclick=openSettings;
+// every frame: FPS, auto graphics quality, and the red edge pulse when a lava monkey is after you
+(function perFrame(){requestAnimationFrame(perFrame);const now=performance.now();fpsN++;
+  if(now-fpsT>1000){fpsV=fpsN*1000/(now-fpsT);fpsN=0;fpsT=now;if(SET.fps)$('fpsBox').textContent=Math.round(fpsV)+' fps · '+renderer.getPixelRatio().toFixed(2)+'x';
+    if(SET.q==='auto'&&started&&!renderer.xr.isPresenting){if(fpsV<40&&autoPR>.6){autoPR=Math.max(.6,autoPR-.15);setQuality()}else if(fpsV>57&&autoPR<MAXPR){autoPR=Math.min(MAXPR,autoPR+.1);setQuality()}}}
+  let dg=0;if(started&&!me.it&&!noIt()){const P=rig.position;for(const b of bots){if(!b.it||!b.visible)continue;const d=Math.hypot(b.position.x-P.x,b.position.z-P.z);if((b.chase===me&&d<22)||d<5)dg=Math.max(dg,1-d/22)}
+    for(const g of friends.values()){if(!g.it)continue;const d=Math.hypot(g.position.x-P.x,g.position.z-P.z);if(d<10)dg=Math.max(dg,1-d/10)}}
+  $('danger').style.opacity=dg>0?(Math.min(1,dg*1.4)*(.55+.45*Math.sin(now/120))).toFixed(2):0})();
+applySettings();
 // loop
 const clock=new THREE.Clock();
 renderer.setAnimationLoop(()=>{
@@ -582,8 +645,7 @@ const PERS=[
 const fc=PERS.map(p=>p.col);
 const nm=PERS.map(p=>p.nm);
 bots.forEach((b,i)=>{b.pe=PERS[i];b.col=fc[i];b.cool=0;b.spd=PERS[i].spd;b.userData.fur.color.setHex(b.col);
-  const c=document.createElement('canvas');c.width=256;c.height=64;const x=c.getContext('2d');x.fillStyle='rgba(0,0,0,.55)';x.fillRect(0,0,256,64);x.fillStyle='#fff';x.font='bold 34px sans-serif';x.textAlign='center';x.fillText(nm[i],128,44);
-  const tag=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c)}));tag.scale.set(1.3,.33,1);tag.position.y=2.1;b.add(tag)});
+  b.add(nameTag(nm[i],fc[i]))});
 function setIt(e,v){e.it=v;if(e===me){paintMe();drawPanel();return}const u=e.userData;if(v&&started&&!e.isFriend)say(e,['nooo','ugh','oh no','my turn!'][Math.floor(Math.random()*4)]);u.fur.color.setHex(v?0xff3b1a:e.col);u.fur.emissive.setHex(v?0x771100:0);u.dk.color.setHex(v?0x7a1a0a:0x1c1815)}
 function note(s,ms){const m=$('msg'),m2=$('msg2');m.textContent=m2.textContent=s;m.style.opacity=m2.style.opacity=1;clearTimeout(note.t);note.t=setTimeout(()=>m.style.opacity=m2.style.opacity=0,ms||2000)}
 let roundSeq=0,seenSeq=0,roundItu='';
@@ -620,7 +682,10 @@ const friends=new Map(),palette=[0xe84a8a,0x4ad1c4,0xf0c040,0x8a6bff,0x6bd36b,0x
 const colorFor=p=>{let h=0;for(const ch of p)h=(h*31+ch.charCodeAt(0))|0;return palette[Math.abs(h)%palette.length]};
 const clean=s=>String(s||'').replace(/[^\w ]/g,'').slice(0,14);
 function setName(){const v=clean($('nm').value);if(v)myName=v;try{LS.set('name',myName);if(dir)dir.hi.send({uid:myUid,name:myName}).catch(()=>{})}catch(e){}}
-function nameTag(s){const c=document.createElement('canvas');c.width=256;c.height=64;const x=c.getContext('2d');x.fillStyle='rgba(0,0,0,.55)';x.fillRect(0,0,256,64);x.fillStyle='#fff';x.font='bold 34px sans-serif';x.textAlign='center';x.fillText(s,128,44);const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c)}));sp.scale.set(1.3,.33,1);sp.position.y=2.1;return sp}
+function nameTag(s,col){const c=document.createElement('canvas');c.width=512;c.height=128;const x=c.getContext('2d');x.font='bold 54px sans-serif';const w=Math.min(500,x.measureText(s).width+120),x0=(512-w)/2;
+  x.fillStyle='rgba(12,16,26,.78)';x.beginPath();x.moveTo(x0+40,18);x.arcTo(x0+w,18,x0+w,110,40);x.arcTo(x0+w,110,x0,110,40);x.arcTo(x0,110,x0,18,40);x.arcTo(x0,18,x0+w,18,40);x.fill();x.strokeStyle='rgba(255,255,255,.35)';x.lineWidth=4;x.stroke();
+  x.fillStyle='#'+((col==null?0xffd23f:col)>>>0).toString(16).padStart(6,'0');x.beginPath();x.arc(x0+46,64,18,0,7);x.fill();x.fillStyle='#fff';x.textBaseline='middle';x.fillText(s,x0+76,66,w-90);
+  const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),depthWrite:false}));sp.scale.set(1.6,.4,1);sp.position.y=2.2;sp.renderOrder=5;return sp}
 function say(b,s,ms){if(!b.bub){const c=document.createElement('canvas');c.width=256;c.height=64;b.bubc=c;b.bubt=new THREE.CanvasTexture(c);b.bub=new THREE.Sprite(new THREE.SpriteMaterial({map:b.bubt}));b.bub.scale.set(1.4,.35,1);b.bub.position.y=2.6;b.add(b.bub)}
   const x=b.bubc.getContext('2d');x.clearRect(0,0,256,64);x.fillStyle='rgba(255,255,255,.92)';x.fillRect(0,0,256,64);x.fillStyle='#222';let fs=30;x.font='bold '+fs+'px sans-serif';while(x.measureText(s).width>240&&fs>11){fs--;x.font='bold '+fs+'px sans-serif'}x.textAlign='center';x.fillText(s,128,43);b.bubt.needsUpdate=true;b.bub.visible=true;clearTimeout(b.bt);b.bt=setTimeout(()=>{b.bub.visible=false},ms||1800)}
 function syncPeer(p){if(p.isMe||p.kind!=='viewer')return;const pr=p.presence||{};if(typeof pr.x!=='number'||typeof pr.z!=='number')return;
@@ -631,7 +696,7 @@ function syncPeer(p){if(p.isMe||p.kind!=='viewer')return;const pr=p.presence||{}
   if(Array.isArray(pr.mc)&&Number.isInteger(pr.mc[0])&&pr.mc[0]>=-1&&pr.mc[0]<MAPS.length&&+pr.mc[1]>mapPickT){mapPickT=+pr.mc[1];if(pr.mc[0]!==lockedMap)pickMap(pr.mc[0])}
   if(Number.isInteger(pr.cm)&&pr.cm>=0&&pr.cm<MAPS.length&&Number.isInteger(pr.mn)&&pr.mn>=3&&pr.mn<=12)g.lead={m:pr.cm,n:pr.mn,t:performance.now()};
   if(typeof pr.rs==='number'){seenSeq=Math.max(seenSeq,pr.rs);if(pr.rs>roundSeq&&mpOn()&&g.uid===leaderUid()){roundSeq=pr.rs;roundItu=String(pr.itu||'');startRound(roundItu===myUid)}}g.tx=pr.x;g.tz=pr.z;g.ty=typeof pr.y==='number'?pr.y:0;
-  const nm=clean(pr.name)||'Friend';if(nm!==g.nm){g.nm=nm;if(g.tag)g.remove(g.tag);g.tag=nameTag(nm);g.add(g.tag)}
+  const nm=clean(pr.name)||'Friend';if(nm!==g.nm){g.nm=nm;if(g.tag)g.remove(g.tag);g.tag=nameTag(nm,g.col);g.add(g.tag)}
   syncExtra(g,pr);const it=!!pr.it;if(it!==g.it)setIt(g,it);
   if(Array.isArray(pr.bt)&&mpOn()&&g.uid===leaderUid()&&!botHost())pr.bt.slice(0,bots.length).forEach((q,i)=>{if(!Array.isArray(q)||!q.slice(0,4).every(Number.isFinite))return;const b=bots[i];b.sx=q[0];b.sy=q[1];b.sz=q[2];b.sr=q[3];const bi=!!q[4];if(bi!==b.it)setIt(b,bi)});
   if(pr.mid!==g.mid){g.mid=pr.mid;if(typeof pr.msg==='string'&&pr.msg){const m=pr.msg.replace(/[<>]/g,'').slice(0,100);say(g,m,4500);addLog(g.nm,m);if(!(pr.v&&voiceIn.has(p.peer)))speak(m,9)}}}
@@ -644,7 +709,7 @@ function updFriends(dt,t){
     if(sp>.5&&typeof g.ry!=='number')g.rotation.y=Math.atan2(vx,vz);
     const w=Math.sin(t*(6+Math.min(sp,12)*.6))*Math.min(1,sp/4);g.userData.l.rotation.set(w,0,0);g.userData.r.rotation.set(-w,0,0);
     const hd=Math.hypot(rig.position.x-g.position.x,rig.position.z-g.position.z);
-    const au=voiceIn.get(g.pid);if(au)au.volume=Math.max(.08,Math.min(1,1.25-hd/28));
+    const au=voiceIn.get(g.pid);if(au)au.volume=Math.max(0,Math.min(1,Math.max(.08,Math.min(1,1.25-hd/28))*SET.vol));
     friendExtra(g,dt,t)})}
 if(window.claude&&claude.use)claude.use('room').then(r=>{if(!r)return;roomApi=r;r.onPeers(ch=>{ch.joined.forEach(syncPeer);ch.updated.forEach(syncPeer);ch.left.forEach(p=>{const g=friends.get(p.peer);if(g){scene.remove(g);friends.delete(p.peer)}});
   const n=ch.peers.filter(p=>!p.isMe&&p.kind==='viewer').length;$('mp').textContent=n?'Friends online: '+n:'Solo. Invite friends with the Share menu.';$('fr').textContent=n?'Friends: '+n:'';playersChanged(n+1)})}).catch(()=>{});
@@ -833,7 +898,7 @@ function dress(g,cs,keepFur){cs=(Array.isArray(cs)?cs:[0,0,0,0]).map(v=>v|0);con
 }
 
 // hats that spin, rainbow fur
-function updStyle(dt,t){const gs=[...allBots,...friends.values()];if(previewG)gs.push(previewG);
+function updStyle(dt,t){const gs=[...allBots,...friends.values()];if(previewG)gs.push(previewG);for(const g of gs)if(g.visible!==false)animGorilla(g,t,dt);
   gs.forEach(g=>{if(g.cosG&&g.cosG.userData.spin)g.cosG.userData.spin.rotation.y+=dt*14;if(g.rainbow&&!g.it)g.userData.fur.color.setHSL((t*.15)%1,.75,.5)});
   if((COS.fur[EQ.fur]||{}).c<0&&!me.it)armMat.color.setHSL((t*.15)%1,.75,.6)}
 function updBots(dt,t){
@@ -1149,14 +1214,14 @@ joyEl.addEventListener('touchend',joyEnd);joyEl.addEventListener('touchcancel',j
 const jb=$('jump');jb.addEventListener('touchstart',e=>{e.preventDefault();keys.Space=true},{passive:false});jb.addEventListener('touchend',()=>{keys.Space=false});jb.addEventListener('touchcancel',()=>{keys.Space=false});
 let lookId=null,lx=0,ly=0;const cv=renderer.domElement;
 cv.addEventListener('touchstart',e=>{if(lookId!==null)return;const t=e.changedTouches[0];lookId=t.identifier;lx=t.clientX;ly=t.clientY},{passive:true});
-cv.addEventListener('touchmove',e=>{if(sbs.on)return;for(const t of e.changedTouches)if(t.identifier===lookId){yaw-=(t.clientX-lx)*.006;pitch=Math.max(-1.4,Math.min(1.4,pitch-(t.clientY-ly)*.006));lx=t.clientX;ly=t.clientY}},{passive:true});
+cv.addEventListener('touchmove',e=>{if(sbs.on)return;for(const t of e.changedTouches)if(t.identifier===lookId){yaw-=(t.clientX-lx)*.006*SET.sens;pitch=Math.max(-1.4,Math.min(1.4,pitch-(t.clientY-ly)*.006*SET.sens*(SET.invY?-1:1)));lx=t.clientX;ly=t.clientY}},{passive:true});
 const lookEnd=e=>{for(const t of e.changedTouches)if(t.identifier===lookId)lookId=null};cv.addEventListener('touchend',lookEnd);cv.addEventListener('touchcancel',lookEnd);
 
 // input and menu
-addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'){if(e.code==='Enter')sendChat();if(e.code==='Escape'){$('ci').blur();$('chat').style.display='none'}return}if(e.code==='KeyJ'&&pendingInvite){acceptInvite();return}if(e.code==='KeyF'&&started&&standalone){openSocial();return}if(e.code==='KeyV'&&started){micOn?listenOff():listenOn();return}if(e.code==='Enter'&&started){openChat();e.preventDefault();return}if(e.code==='KeyC'&&started){startCam();return}if(e.code==='KeyH'&&started){$('style').style.display==='flex'?closeStyle():openStyle();return}if(e.code==='Escape'){closeStyle()}keys[e.code]=true;if(e.code==='Space'||e.code.startsWith('Arrow'))e.preventDefault()});
+addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'){if(e.code==='Enter')sendChat();if(e.code==='Escape'){$('ci').blur();$('chat').style.display='none'}return}if(e.code==='KeyJ'&&pendingInvite){acceptInvite();return}if(e.code==='KeyF'&&started&&standalone){openSocial();return}if(e.code==='KeyV'&&started){micOn?listenOff():listenOn();return}if(e.code==='Enter'&&started){openChat();e.preventDefault();return}if(e.code==='KeyC'&&started){startCam();return}if(e.code==='KeyO'&&started){openSettings();return}if(e.code==='KeyH'&&started){$('style').style.display==='flex'?closeStyle():openStyle();return}if(e.code==='Escape'){closeStyle()}keys[e.code]=true;if(e.code==='Space'||e.code.startsWith('Arrow'))e.preventDefault()});
 addEventListener('keyup',e=>{if(e.target.tagName!=='INPUT')keys[e.code]=false});
 let drag=false;renderer.domElement.addEventListener('mousedown',()=>drag=true);addEventListener('mouseup',()=>drag=false);
-addEventListener('mousemove',e=>{if(!started||!(drag||document.pointerLockElement))return;yaw-=e.movementX*.0035;pitch=Math.max(-1.4,Math.min(1.4,pitch-e.movementY*.0035))});
+addEventListener('mousemove',e=>{if(!started||!(drag||document.pointerLockElement))return;yaw-=e.movementX*.0035*SET.sens;pitch=Math.max(-1.4,Math.min(1.4,pitch-e.movementY*.0035*SET.sens*(SET.invY?-1:1)))});
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
 // keep the phone screen from turning off while you play (Wake Lock API, with a tiny looping video as a fallback)
 var wake={lock:null,vid:null};
@@ -1164,7 +1229,7 @@ async function keepAwake(){try{if('wakeLock' in navigator){if(!wake.lock){wake.l
   try{if(!wake.vid){const c=document.createElement('canvas');c.width=c.height=2;const x=c.getContext('2d'),v=document.createElement('video');v.muted=true;v.playsInline=true;v.setAttribute('playsinline','');v.loop=true;
     v.style.cssText='position:fixed;left:0;bottom:0;width:2px;height:2px;opacity:.01;pointer-events:none';v.srcObject=c.captureStream(2);document.body.appendChild(v);let f=0;setInterval(()=>{x.fillStyle=(f^=1)?'#000':'#010101';x.fillRect(0,0,2,2)},500);wake.vid=v}wake.vid.play().catch(()=>{})}catch(e){}}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&started)keepAwake()});
-$('playBtn').onclick=()=>{keepAwake();startVoice();listenOn();setName();hum();const was=started;started=true;if(!was)note(me.it?'You’re IT! Tag everyone!':'Run! Red gorilla is lava!',2500);['chatBtn','micBtn','styleBtn2','camBtn2'].concat(isTouch()?['sbsBtn2']:[]).forEach(i=>$(i).style.display='block');if(standalone)$('socBtn').style.display='block';if(touchy)$('touch').style.display='block';$('menu').style.display='none';try{const pl=renderer.domElement.requestPointerLock();if(pl&&pl.catch)pl.catch(()=>{})}catch(e){}};
+$('playBtn').onclick=()=>{keepAwake();startVoice();listenOn();setName();hum();const was=started;started=true;if(!was)note(me.it?'You’re IT! Tag everyone!':'Run! Red gorilla is lava!',2500);['chatBtn','micBtn','styleBtn2','camBtn2','setBtn2'].concat(isTouch()?['sbsBtn2']:[]).forEach(i=>$(i).style.display='block');if(standalone)$('socBtn').style.display='block';if(touchy)$('touch').style.display='block';$('menu').style.display='none';try{const pl=renderer.domElement.requestPointerLock();if(pl&&pl.catch)pl.catch(()=>{})}catch(e){}};
 if(navigator.xr)navigator.xr.isSessionSupported('immersive-vr').then(ok=>{if(ok)$('vrBtn').style.display='inline-block'}).catch(()=>{});
 $('vrBtn').onclick=async()=>{keepAwake();startVoice();listenOn();try{const ss=await navigator.xr.requestSession('immersive-vr',{optionalFeatures:['local-floor','bounded-floor']});await renderer.xr.setSession(ss);
   setName();hum();started=true;$('menu').style.display='none';rig.rotation.y=0;camera.rotation.x=0;hands.forEach(h=>h.has=false);vel.set(0,0,0);
