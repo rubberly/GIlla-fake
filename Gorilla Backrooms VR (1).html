@@ -449,6 +449,7 @@ function makeGorilla(){
   g.blinkT=Math.random()*4;g.scale.setScalar(1.25);scene.add(g);return g}
 // idle life: breathing, blinking, and looking at you
 function animGorilla(g,t,dt){const u=g.userData;if(!u.body)return;const id=g.id||0;
+  if(g.rideA){const sp=g._lx==null?0:Math.hypot(g.position.x-g._lx,g.position.z-g._lz)/Math.max(dt,1e-3);g._rs=(g._rs||0)+(sp-(g._rs||0))*.2;animRide(g.rideA,t,dt,g._rs)}g._lx=g.position.x;g._lz=g.position.z;
   u.body.scale.set(1,1+Math.sin(t*2.2+id)*.022,1+Math.sin(t*2.2+id)*.012);
   g.blinkT-=dt;const bl=g.blinkT<.12&&g.blinkT>0;u.eyes.forEach(e=>e.scale.y=bl?.12:1);if(g.blinkT<=0)g.blinkT=2+Math.random()*4;
   if(g===previewG)return;const dx=rig.position.x-g.position.x,dz=rig.position.z-g.position.z,d=Math.hypot(dx,dz);
@@ -483,8 +484,8 @@ function pushOut(){const p=rig.position;for(const k of cols){if(p.y>=k.top-.4)co
 function moveDesk(dt){
   const camOn=cam.on&&cam.tracked;if(camOn){cam.turnS+=(cam.turn-cam.turnS)*Math.min(1,dt*7);yaw-=cam.turnS*2.4*dt}
   let f=Math.max(-1,Math.min(1,(camOn?cam.fwd:0)+(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0)-joy.y));let r=Math.max(-1,Math.min(1,(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0)+joy.x));const sn=Math.sin(yaw),cs=Math.cos(yaw);
-  const tx=(-sn*f+cs*r)*10,tz=(-cs*f-sn*r)*10,kk=GR.launch>0?Math.min(1,dt*.8):grounded?(TH.grip>=1?1:Math.min(1,dt*TH.grip*14)):Math.min(1,dt*3);GR.launch-=dt;vel.x+=(tx-vel.x)*kk;vel.z+=(tz-vel.z)*kk;
-  wallHit-=dt;const cj=camOn&&performance.now()-(cam.jumpT||0)<300;if((keys.Space||cj)&&(grounded||wallHit>0)){if(cj)cam.jumpT=0;if(grounded)vel.y=14;else{vel.x=wallNx*16;vel.z=wallNz*16;vel.y=18}grounded=false;wallHit=0}
+  const tx=(-sn*f+cs*r)*10*rideSpd(),tz=(-cs*f-sn*r)*10*rideSpd(),kk=GR.launch>0?Math.min(1,dt*.8):grounded?(TH.grip>=1?1:Math.min(1,dt*TH.grip*14)):Math.min(1,dt*3);GR.launch-=dt;vel.x+=(tx-vel.x)*kk;vel.z+=(tz-vel.z)*kk;
+  wallHit-=dt;const cj=camOn&&performance.now()-(cam.jumpT||0)<300;if((keys.Space||cj)&&(grounded||wallHit>0)){if(cj)cam.jumpT=0;if(grounded)vel.y=14*rideJump();else{vel.x=wallNx*16;vel.z=wallNz*16;vel.y=18}grounded=false;wallHit=0}
   vel.y-=TH.g*dt;rig.position.addScaledVector(vel,dt);rig.rotation.y=yaw;camera.rotation.x=pitch;camera.rotation.z=sbs.on?sbs.roll:0}
 function moveVR(dt){
   const d=new THREE.Vector3();let n=0;
@@ -520,6 +521,43 @@ function searchFor(b,dt,mr,src){const now=performance.now();
   if(S.dest==null||S.dest===src){if(S.left>0){S.left--;const r=(S.c/N)|0,c=S.c%N,opts=[];for(let i=0;i<N*N;i++){const ri=(i/N)|0,ci=i%N;if(mr.d[i]>0&&Math.abs(ri-r)<=2&&Math.abs(ci-c)<=2)opts.push(i)}S.dest=opts.length?opts[Math.floor(Math.random()*opts.length)]:Math.floor(Math.random()*N*N)}
     else S.dest=Math.floor(Math.random()*N*N);b.lookT=S.dest===src?0:.5}
   const nx=nextCell(mr,src,S.dest);if(nx>=0){const c=cc(nx);steer(b,c[0],c[1],2.8,dt)}else S.dest=null}
+
+// ---------- rides: bike, dog, horse (built in gorilla-local space: ground at y=0, facing +z) ----------
+const RIDE_BAR=new THREE.CylinderGeometry(1,1,1,10),_ry=new THREE.Vector3(0,1,0);
+function rbar(G,a,b,r,mat){const A=new THREE.Vector3(...a),B=new THREE.Vector3(...b),d=B.clone().sub(A),L=d.length(),m=new THREE.Mesh(RIDE_BAR,mat);m.position.copy(A).addScaledVector(d,.5);m.scale.set(r,L,r);m.quaternion.setFromUnitVectors(_ry,d.normalize());G.add(m);return m}
+function rsph(G,mat,x,y,z,sx,sy,sz){const m=new THREE.Mesh(G_SPH,mat);m.position.set(x,y,z);m.scale.set(sx,sy,sz);G.add(m);return m}
+function rleg(G,mat,hoof,x,y,z,len,r){const p=new THREE.Group();p.position.set(x,y,z);G.add(p);rbar(p,[0,0,0],[0,-len,0],r,mat);rsph(p,hoof,0,-len,.02,r*1.2,r*.8,r*1.4);return p}
+const RIDES={
+ bike(G){const fr=Lm(0xd62828),tire=Lm(0x1a1a1a),met=Lm(0xb8bcc2),A={legs:[],wheels:[],spd:1.75,jump:1,lift:.42,sc:1.12};
+  for(const z of [-.55,.55]){const w=new THREE.Group();w.position.set(0,.32,z);G.add(w);const t=new THREE.Mesh(new THREE.TorusGeometry(.29,.045,8,28),tire);t.rotation.y=Math.PI/2;w.add(t);
+    for(let i=0;i<4;i++){const sp=new THREE.Mesh(new THREE.BoxGeometry(.012,.56,.012),met);sp.rotation.x=i*Math.PI/4;w.add(sp)}A.wheels.push(w)}
+  rbar(G,[0,.32,-.55],[0,.78,-.12],.03,fr);rbar(G,[0,.38,0],[0,.78,-.12],.032,fr);rbar(G,[0,.38,0],[0,.86,.4],.032,fr);rbar(G,[0,.78,-.12],[0,.86,.4],.03,fr);rbar(G,[0,.32,-.55],[0,.38,0],.028,fr);rbar(G,[0,.86,.4],[0,.32,.55],.028,met);
+  rbar(G,[0,.86,.4],[0,1.05,.38],.025,met);rbar(G,[-.32,1.05,.38],[.32,1.05,.38],.022,met);rsph(G,tire,-.32,1.05,.38,.035,.035,.06);rsph(G,tire,.32,1.05,.38,.035,.035,.06);
+  const seat=new THREE.Mesh(new THREE.BoxGeometry(.16,.05,.28),tire);seat.position.set(0,.82,-.14);G.add(seat);
+  const crank=new THREE.Group();crank.position.set(0,.38,0);G.add(crank);rbar(crank,[-.16,-.12,0],[.16,.12,0],.015,met);A.wheels.push(crank);return A},
+ dog(G){const fur=new THREE.MeshLambertMaterial({color:0xc68642,map:FUR_T}),dk=Lm(0x3a2414),pink=Lm(0xff7a9c),A={legs:[],wheels:[],spd:1.45,jump:1.12,lift:.42,sc:1.25};
+  rsph(G,fur,0,.58,0,.25,.23,.58);rsph(G,fur,0,.82,.6,.18,.17,.18);rsph(G,fur,0,.77,.78,.085,.075,.12);rsph(G,dk,0,.8,.9,.035,.03,.025);rsph(G,pink,0,.71,.82,.03,.012,.05);
+  for(const sd of [-1,1]){const e=rsph(G,dk,sd*.13,.92,.56,.04,.1,.07);e.rotation.z=sd*.5;rsph(G,G_WHITE,sd*.07,.87,.74,.03,.03,.015);rsph(G,G_PUP,sd*.07,.87,.752,.016,.016,.01)}
+  [[-.13,.33],[.13,.33],[-.13,-.36],[.13,-.36]].forEach(([x,z])=>A.legs.push(rleg(G,fur,dk,x,.45,z,.43,.065)));
+  const tail=new THREE.Group();tail.position.set(0,.7,-.55);G.add(tail);rbar(tail,[0,0,0],[0,.3,-.18],.035,fur);A.tail=tail;
+  const saddle=new THREE.Mesh(new THREE.BoxGeometry(.4,.06,.36),Lm(0x2b62c4));saddle.userData.fpHide=true;saddle.position.set(0,.8,-.02);G.add(saddle);return A},
+ horse(G){const hide=new THREE.MeshLambertMaterial({color:0x8b5a2b,map:FUR_T}),dk=Lm(0x2a1a0e),A={legs:[],wheels:[],spd:1.9,jump:1.25,lift:.7,sc:1.35};
+  rsph(G,hide,0,.82,0,.32,.3,.76);rbar(G,[0,.92,.55],[0,1.25,.9],.15,hide);
+  const head=new THREE.Group();head.position.set(0,1.27,.98);head.rotation.x=.55;G.add(head);rsph(head,hide,0,0,.08,.12,.13,.27);rsph(head,dk,0,-.03,.33,.09,.08,.05);
+  for(const sd of [-1,1]){const ear=new THREE.Mesh(new THREE.ConeGeometry(.035,.12,6),hide);ear.position.set(sd*.06,.15,-.05);head.add(ear);rsph(head,G_WHITE,sd*.1,.05,.08,.025,.025,.02);rsph(head,G_PUP,sd*.112,.05,.085,.014,.014,.01)}
+  const mane=new THREE.Mesh(new THREE.BoxGeometry(.05,.12,.55),dk);mane.position.set(0,1.18,.74);mane.rotation.x=-.85;G.add(mane);
+  [[-.18,.5],[.18,.5],[-.18,-.52],[.18,-.52]].forEach(([x,z])=>A.legs.push(rleg(G,hide,dk,x,.7,z,.68,.06)));
+  const tail=new THREE.Group();tail.position.set(0,.95,-.75);G.add(tail);rbar(tail,[0,0,0],[0,-.45,-.22],.05,dk);A.tail=tail;
+  const saddle=new THREE.Mesh(new THREE.BoxGeometry(.46,.08,.44),Lm(0x7a1f1f));saddle.userData.fpHide=true;saddle.position.set(0,1.1,-.04);G.add(saddle);
+  for(const sd of [-1,1])rbar(G,[sd*.24,1.08,-.04],[sd*.26,.62,-.04],.008,Lm(0x222222));return A}};
+function animRide(A,t,dt,sp){if(!A)return;const k=Math.min(.75,sp*.1),f=4+Math.min(sp,14)*.75;
+  A.legs.forEach((l,i)=>{l.rotation.x=Math.sin(t*f+(i%2?Math.PI:0)+(i>1?Math.PI/2:0))*k});A.wheels.forEach(w=>w.rotation.x+=sp*dt/.3);if(A.tail)A.tail.rotation.z=Math.sin(t*(A.legs.length&&A.spd<1.6?12:5))*(.25+k*.3)}
+// your own ride: shown under you in first person, and makes you faster
+let myRide=null;
+function rideNow(){const it=COS.ride[EQ.ride|0];return it&&it.kind?it.kind:null}
+function updMyRide(){const k=rideNow();if(myRide&&myRide.kind===k)return;if(myRide){rig.remove(myRide.G);myRide=null}
+  if(k){const G=new THREE.Group();const A=RIDES[k](G);G.rotation.y=Math.PI;G.scale.setScalar(1.25*A.sc);G.position.y=-A.lift*1.25;G.traverse(o=>{if(o.userData.fpHide)o.visible=false});rig.add(G);myRide={kind:k,G,A}}}
+const rideSpd=()=>myRide?myRide.A.spd:1,rideJump=()=>myRide?myRide.A.jump:1;
 // ================= grabbing: balls, bots and other players =================
 function SANDBOX(){try{return roomName!=='lobby'&&roomName.startsWith('SB')}catch(e){return /[?&]room=SB/i.test(location.search)}}
 function DODGE(){return TH&&TH.mode==='dodge'}
@@ -612,7 +650,7 @@ function openSettings(){try{document.exitPointerLock()}catch(e){}const el=$('set
   el.onclick=e=>{if(e.target===el||(e.target.closest('button')&&e.target.closest('button').dataset.a==='close'))el.style.display='none'}}
 $('setBtn').onclick=openSettings;$('setBtn2').onclick=openSettings;
 // every frame: FPS, auto graphics quality, and the red edge pulse when a lava monkey is after you
-(function perFrame(){requestAnimationFrame(perFrame);const now=performance.now();fpsN++;
+let _pfT=performance.now();(function perFrame(){requestAnimationFrame(perFrame);const now=performance.now();fpsN++;const pdt=Math.min(.1,(now-_pfT)/1000);_pfT=now;if(myRide)animRide(myRide.A,now/1000,pdt,Math.hypot(vel.x,vel.z));
   if(now-fpsT>1000){fpsV=fpsN*1000/(now-fpsT);fpsN=0;fpsT=now;if(SET.fps)$('fpsBox').textContent=Math.round(fpsV)+' fps · '+renderer.getPixelRatio().toFixed(2)+'x';
     if(SET.q==='auto'&&started&&!renderer.xr.isPresenting){if(fpsV<40&&autoPR>.6){autoPR=Math.max(.6,autoPR-.15);setQuality()}else if(fpsV>57&&autoPR<MAXPR){autoPR=Math.min(MAXPR,autoPR+.1);setQuality()}}}
   let dg=0;if(started&&!me.it&&!noIt()){const P=rig.position;for(const b of bots){if(!b.it||!b.visible)continue;const d=Math.hypot(b.position.x-P.x,b.position.z-P.z);if((b.chase===me&&d<22)||d<5)dg=Math.max(dg,1-d/22)}
@@ -863,7 +901,7 @@ function friendExtra(g,dt,t){
   const P=rig.position,hd=Math.hypot(P.x-g.position.x,P.z-g.position.z);
   if(started&&!noIt()&&g.it&&!me.it&&me.cool<=0&&((hd<.9&&Math.abs(P.y-g.position.y)<1.6)||(g.handsW&&g.handsW.some(h=>h.distanceTo(tmp.set(P.x,P.y+1,P.z))<.75)))){setIt(me,true);me.cool=1.2;note('Tagged by '+g.nm+'!')}}
 const DOWN=new THREE.Vector3(0,-1,0);
-function paintMe(){const fc=COS.fur[EQ.fur]||COS.fur[0];const c=me.it?0xff3b1a:(fc.c<0?0xff66aa:fc.arm||fc.c);armMat.color.setHex(c);hands.forEach(h=>h.c.children[0].material.color.setHex(c))}
+function paintMe(){try{updMyRide()}catch(e){}const fc=COS.fur[EQ.fur]||COS.fur[0];const c=me.it?0xff3b1a:(fc.c<0?0xff66aa:fc.arm||fc.c);armMat.color.setHex(c);hands.forEach(h=>h.c.children[0].material.color.setHex(c))}
 // ---------- cosmetics ----------
 const Lm=c=>new THREE.MeshLambertMaterial({color:c}),Bm=c=>new THREE.MeshBasicMaterial({color:c});
 const addM=(G,geo,mat,x,y,z,rx,ry,rz)=>{const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);m.rotation.set(rx||0,ry||0,rz||0);G.add(m);return m};
@@ -885,16 +923,19 @@ const COS={
   {n:'Nerd glasses',cost:20,mk:G=>{addM(G,new THREE.TorusGeometry(.07,.015,6,16),Lm(0x111111),-.1,1.47,.44);addM(G,new THREE.TorusGeometry(.07,.015,6,16),Lm(0x111111),.1,1.47,.44);addM(G,new THREE.BoxGeometry(.06,.015,.015),Lm(0x111111),0,1.48,.44)}},
   {n:'3D glasses',cost:35,mk:G=>{addM(G,new THREE.BoxGeometry(.13,.07,.015),new THREE.MeshBasicMaterial({color:0xff2b2b,transparent:true,opacity:.8}),-.1,1.47,.445);addM(G,new THREE.BoxGeometry(.13,.07,.015),new THREE.MeshBasicMaterial({color:0x21e6ff,transparent:true,opacity:.8}),.1,1.47,.445);addM(G,new THREE.BoxGeometry(.36,.1,.01),Lm(0xffffff),0,1.47,.435)}},
   {n:'Star glasses',cost:50,mk:G=>{addM(G,new THREE.CylinderGeometry(.09,.09,.02,5),Lm(0xff4fd8),-.1,1.47,.44,Math.PI/2);addM(G,new THREE.CylinderGeometry(.09,.09,.02,5),Lm(0xff4fd8),.1,1.47,.44,Math.PI/2)}}],
+ ride:[{n:'Walk',cost:0},{n:'Bike',cost:0,kind:'bike'},{n:'Dog',cost:0,kind:'dog'},{n:'Horse',cost:0,kind:'horse'}],
  cape:[{n:'No cape',cost:0},{n:'Hero red cape',cost:40,col:0xd62828},{n:'Royal blue cape',cost:40,col:0x2e4fd8},{n:'Gold cape',req:{wins:10},col:0xffc300,glow:true},{n:'Rainbow cape',req:{lv:15},rainbow:true}]};
 COS.cape.forEach(c=>{if(c.cost===0)return;c.mk=G=>{let mat;if(c.rainbow){const cv=document.createElement('canvas');cv.width=64;cv.height=8;const x=cv.getContext('2d');['#e63946','#f4a261','#ffd23f','#2a9d8f','#3a86ff','#8a4fff'].forEach((s,i)=>{x.fillStyle=s;x.fillRect(0,i*8/6,64,8/6+1)});mat=new THREE.MeshLambertMaterial({map:new THREE.CanvasTexture(cv),side:THREE.DoubleSide})}else mat=new THREE.MeshLambertMaterial({color:c.col,emissive:c.glow?0x443300:0,side:THREE.DoubleSide});addM(G,new THREE.PlaneGeometry(.95,1.15),mat,0,.62,-.5,.12)}});
-const CATS=['fur','hat','glasses','cape'];
-var EQ=Object.assign({fur:0,hat:0,glasses:0,cape:0},LS.get('equip',{})||{});
+const CATS=['fur','hat','glasses','cape','ride'];
+var EQ=Object.assign({fur:0,hat:0,glasses:0,cape:0,ride:0},LS.get('equip',{})||{});
 CATS.forEach(k=>{if(!COS[k][EQ[k]])EQ[k]=0});
 const cosIdx=()=>CATS.map(k=>EQ[k]|0);
 function dress(g,cs,keepFur){cs=(Array.isArray(cs)?cs:[0,0,0,0]).map(v=>v|0);const key=cs.join(',');if(g.csKey===key)return;g.csKey=key;
-  if(g.cosG)g.remove(g.cosG);const G=new THREE.Group();g.cosG=G;g.add(G);
+  if(g.cosG)g.remove(g.cosG);const G=new THREE.Group(),W=new THREE.Group();G.add(W);g.cosG=G;g.add(G);
   const f=COS.fur[cs[0]]||COS.fur[0];if(!keepFur){g.rainbow=f.c<0;g.col=f.c<0?0xff3399:f.c;if(!g.it)g.userData.fur.color.setHex(g.col)}
-  [['hat',1],['glasses',2],['cape',3]].forEach(([k,i])=>{const it=COS[k][cs[i]];if(it&&it.mk)it.mk(G)});
+  [['hat',1],['glasses',2],['cape',3]].forEach(([k,i])=>{const it=COS[k][cs[i]];if(it&&it.mk)it.mk(W)});
+  const rd=COS.ride[cs[4]|0];g.rideA=null;if(rd&&rd.kind){const R=new THREE.Group();g.rideA=RIDES[rd.kind](R);R.scale.setScalar(g.rideA.sc);G.add(R)}if(g.userData.ll){g.userData.ll.visible=g.userData.lr.visible=!g.rideA}
+  const lift=g.rideA?g.rideA.lift:0;W.position.y=lift;for(const c of g.children){if(c===G||c.renderOrder===-1)continue;if(c.userData.y0==null)c.userData.y0=c.position.y;c.position.y=c.userData.y0+lift}
 }
 
 // hats that spin, rainbow fur
@@ -1138,13 +1179,13 @@ function closeStyle(){$('style').style.display='none'}
 function buildStyle(){const el=$('style');
   el.innerHTML='<div class="box"><div class="row" style="justify-content:space-between"><h2>🎩 Style</h2><button data-a="close" class="sec">✕</button></div>'+
   '<div class="row" style="align-items:flex-start;flex-wrap:nowrap"><canvas id="prevC" width="170" height="190"></canvas><div id="prof" style="flex:1;min-width:0"></div></div>'+
-  '<div class="row tabs">'+CATS.map(k=>'<button data-a="tab" data-v="'+k+'">'+{fur:'🎨 Fur',hat:'🎩 Hats',glasses:'🕶 Glasses',cape:'🦸 Capes'}[k]+'</button>').join('')+'</div><div id="items" class="grid"></div>'+
+  '<div class="row tabs">'+CATS.map(k=>'<button data-a="tab" data-v="'+k+'">'+{fur:'🎨 Fur',hat:'🎩 Hats',glasses:'🕶 Glasses',cape:'🦸 Capes',ride:'🐴 Ride'}[k]+'</button>').join('')+'</div><div id="items" class="grid"></div>'+
   '<p class="mut">Everyone you play with sees your look.</p></div>';
   el.onclick=e=>{if(e.target===el){closeStyle();return}const b=e.target.closest('button');if(!b)return;const a=b.dataset.a,v=b.dataset.v;
     if(a==='close')closeStyle();else if(a==='tab'){styleTab=v;paintStyle()}
     else if(a==='item'){EQ[styleTab]=+v;LS.set('equip',EQ);paintMe();paintStyle()}}}
 function paintStyle(){const el=$('style');if(!el.firstChild||el.style.display==='none')return;
-  $('prof').innerHTML='<div style="font-size:22px;font-weight:800">'+myName+'</div><div class="mut">Pick a fur colour, hat, glasses and cape. Your choice is saved on this device.</div>';
+  $('prof').innerHTML='<div style="font-size:22px;font-weight:800">'+myName+'</div><div class="mut">Pick a fur colour, hat, glasses, cape and something to ride (R hops on/off). Your choice is saved on this device.</div>';
   el.querySelectorAll('[data-a="tab"]').forEach(x=>x.className=x.dataset.v===styleTab?'':'sec');
   $('items').innerHTML=COS[styleTab].map((it,i)=>{const eq=EQ[styleTab]===i;
     const sw=styleTab==='fur'?'<span class="sw" style="background:'+(it.c<0?'linear-gradient(90deg,#e63946,#ffd23f,#2a9d8f,#8a4fff)':'#'+it.c.toString(16).padStart(6,'0'))+'"></span>':'';
@@ -1218,7 +1259,7 @@ cv.addEventListener('touchmove',e=>{if(sbs.on)return;for(const t of e.changedTou
 const lookEnd=e=>{for(const t of e.changedTouches)if(t.identifier===lookId)lookId=null};cv.addEventListener('touchend',lookEnd);cv.addEventListener('touchcancel',lookEnd);
 
 // input and menu
-addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'){if(e.code==='Enter')sendChat();if(e.code==='Escape'){$('ci').blur();$('chat').style.display='none'}return}if(e.code==='KeyJ'&&pendingInvite){acceptInvite();return}if(e.code==='KeyF'&&started&&standalone){openSocial();return}if(e.code==='KeyV'&&started){micOn?listenOff():listenOn();return}if(e.code==='Enter'&&started){openChat();e.preventDefault();return}if(e.code==='KeyC'&&started){startCam();return}if(e.code==='KeyO'&&started){openSettings();return}if(e.code==='KeyH'&&started){$('style').style.display==='flex'?closeStyle():openStyle();return}if(e.code==='Escape'){closeStyle()}keys[e.code]=true;if(e.code==='Space'||e.code.startsWith('Arrow'))e.preventDefault()});
+addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'){if(e.code==='Enter')sendChat();if(e.code==='Escape'){$('ci').blur();$('chat').style.display='none'}return}if(e.code==='KeyJ'&&pendingInvite){acceptInvite();return}if(e.code==='KeyF'&&started&&standalone){openSocial();return}if(e.code==='KeyV'&&started){micOn?listenOff():listenOn();return}if(e.code==='Enter'&&started){openChat();e.preventDefault();return}if(e.code==='KeyC'&&started){startCam();return}if(e.code==='KeyO'&&started){openSettings();return}if(e.code==='KeyR'&&started){if(EQ.ride){EQ.lastRide=EQ.ride;EQ.ride=0}else EQ.ride=EQ.lastRide||3;LS.set('equip',EQ);paintMe();note(EQ.ride?'🐴 Riding the '+COS.ride[EQ.ride].n.toLowerCase()+'! (R to hop off)':'Walking',1200);return}if(e.code==='KeyH'&&started){$('style').style.display==='flex'?closeStyle():openStyle();return}if(e.code==='Escape'){closeStyle()}keys[e.code]=true;if(e.code==='Space'||e.code.startsWith('Arrow'))e.preventDefault()});
 addEventListener('keyup',e=>{if(e.target.tagName!=='INPUT')keys[e.code]=false});
 let drag=false;renderer.domElement.addEventListener('mousedown',()=>drag=true);addEventListener('mouseup',()=>drag=false);
 addEventListener('mousemove',e=>{if(!started||!(drag||document.pointerLockElement))return;yaw-=e.movementX*.0035*SET.sens;pitch=Math.max(-1.4,Math.min(1.4,pitch-e.movementY*.0035*SET.sens*(SET.invY?-1:1)))});
