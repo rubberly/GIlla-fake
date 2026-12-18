@@ -655,19 +655,32 @@ function onHitMsg(d,peerId){const g=friends.get(peerId),by=String(d.n||(g&&g.nm)
   if(d.t===myUid)damageMe(by);else if(typeof d.t==='string'&&/^b\d+$/.test(d.t)&&botHost())damageBot(bots[+d.t.slice(1)],by)}
 // a hit from a bot (host decides): on me, on another bot, or sent to the friend it hit
 function botHit(target,b){if(target===me)damageMe(b.nm);else if(bots.includes(target))damageBot(target,b.nm);else if(target.isFriend&&p2p&&p2p.ht&&target.uid)p2p.ht.send({t:target.uid,n:b.nm},{target:target.pid}).catch(()=>{})}
-function blastBot(b,i,dt,ents,mr,src){if(b.it){b.visible=false;return}const now=performance.now();
+// how good each personality is with a blaster (aim and reaction), so they play like different people
+const BOT_SKILL={zoom:{aim:.8,react:.7},sneak:{aim:1.05,react:1.1},goofy:{aim:.5,react:1.3},brave:{aim:.85,react:.8},explore:{aim:.75,react:1}};
+function blastBot(b,i,dt,ents,mr,src){if(b.it){b.visible=false;return}const now=performance.now(),sk=BOT_SKILL[b.pe&&b.pe.k]||{aim:.8,react:1};
   // get back inside the storm first
   const r=Math.hypot(b.position.x,b.position.z);if(r>BL.R-3){steer(b,0,0,3.6,dt);return}
-  b.seeT=(b.seeT||0)-dt;if(b.seeT<=0){b.seeT=.25;let best=null,bd=1e9;for(const o of ents){if(o===b||o.it||o.visible===false)continue;const v=perceive(b,o);if(v&&v<bd&&v<32){bd=v;best=o}}
-    if(best){b.chase=best;b.mem={x:best.position.x,z:best.position.z,t:now};b.search=null}else b.chase=null}
+  b.seeT=(b.seeT||0)-dt;if(b.seeT<=0){b.seeT=.3+Math.random()*.2;let best=null,bd=1e9;
+    for(const o of ents){if(o===b||o.it||o.visible===false)continue;const v=perceive(b,o);if(!v||v>24)continue;let sc=v+(o===me?3:0)+Math.random()*4;if(o===b.chase)sc-=5;if(sc<bd){bd=sc;best=o}}
+    // people lose track of targets sometimes
+    if(best&&b.chase===best&&Math.random()<.06)best=null;
+    if(best){if(best!==b.chase){b.react=(.6+Math.random()*.7)*sk.react;b.shots=0}b.chase=best;b.mem={x:best.position.x,z:best.position.z,t:now};b.search=null}else b.chase=null}
   const t=b.chase&&!b.chase.it&&b.chase.visible!==false?b.chase:null;
   if(!t){b.fireT=.5;searchFor(b,dt,mr,src);return}
-  const dx=t.position.x-b.position.x,dz=t.position.z-b.position.z,d=Math.hypot(dx,dz);b.rotation.y=Math.atan2(dx,dz);
-  if(d>13){const u=cellOf(t.position.z)*N+cellOf(t.position.x),nx=nextCell(mr,src,u);if(nx>=0&&!los(b.position,t.position)){const c=cc(nx);steer(b,c[0],c[1],3.2,dt)}else steer(b,t.position.x,t.position.z,3.2,dt)}
-  else{const s=(i%2?1:-1)*Math.sign(Math.sin(now/900+i));steer(b,b.position.x-dz/d*s*2,b.position.z+dx/d*s*2,2.2,dt)}
-  b.fireT=(b.fireT==null?.8:b.fireT)-dt;if(b.fireT<=0){b.fireT=.55+Math.random()*.6;
-    const hit=Math.random()<Math.max(.18,.72-d*.022)*(t===me&&Math.hypot(vel.x,vel.z)>6?.7:1),a=new THREE.Vector3(b.position.x,b.position.y+1.4,b.position.z),e=new THREE.Vector3(t.position.x+(hit?0:(Math.random()-.5)*2.5),t.position.y+1.2+(hit?0:(Math.random()-.5)*1.5),t.position.z+(hit?0:(Math.random()-.5)*2.5));
-    tracer(a,e,0xff8a5a);if(Math.hypot(a.x-rig.position.x,a.z-rig.position.z)<30)pew(620,.02);if(hit)botHit(t,b)}}
+  const dx=t.position.x-b.position.x,dz=t.position.z-b.position.z,d=Math.hypot(dx,dz);
+  // turn toward the target over time instead of snapping
+  let dy=Math.atan2(dx,dz)-b.rotation.y;dy=Math.atan2(Math.sin(dy),Math.cos(dy));b.rotation.y+=dy*Math.min(1,dt*4);
+  let moving=false;
+  if(d>13){moving=true;const u=cellOf(t.position.z)*N+cellOf(t.position.x),nx=nextCell(mr,src,u);if(nx>=0&&!los(b.position,t.position)){const c=cc(nx);steer(b,c[0],c[1],3,dt)}else steer(b,t.position.x,t.position.z,3,dt)}
+  else if(Math.sin(now/1400+i*1.7)>.2){moving=true;const s=(i%2?1:-1)*Math.sign(Math.sin(now/900+i));steer(b,b.position.x-dz/d*s*2,b.position.z+dx/d*s*2,2,dt)}
+  if(b.react>0){b.react-=dt;return}
+  if(b.reload>0){b.reload-=dt;return}
+  b.fireT=(b.fireT==null?1:b.fireT)-dt;if(b.fireT<=0){b.fireT=.8+Math.random()*.7;b.shots=(b.shots||0)+1;
+    // aim: worse far away, worse on a moving target, worse while walking, first couple of shots are sighters
+    const tsp=t===me?Math.hypot(vel.x,vel.z):(t._gs||0);let p=Math.max(.06,.5-d*.022)*sk.aim;if(tsp>6)p*=.5;else if(tsp>2)p*=.72;if(moving)p*=.7;if(b.shots<=2)p*=.55;if(Math.abs(dy)>.35)p*=.4;
+    const hit=Math.random()<p,a=new THREE.Vector3(b.position.x,b.position.y+1.4,b.position.z),m=hit?0:1,e=new THREE.Vector3(t.position.x+(Math.random()-.5)*3*m,t.position.y+1.2+(Math.random()-.5)*1.8*m,t.position.z+(Math.random()-.5)*3*m);
+    tracer(a,e,0xff8a5a);if(Math.hypot(a.x-rig.position.x,a.z-rig.position.z)<30)pew(620,.02);if(hit)botHit(t,b);
+    if(b.shots%(5+(i%3))===0){b.reload=1.6+Math.random()*1.2;if(Math.random()<.5)say(b,['reloading!','hold on…','out of darts!'][Math.floor(Math.random()*3)],900)}}}
 // round start: full health, everyone back in, storm resets, spread out
 function blastRound(){myHP=MAX_HP;paintHP();bots.forEach(b=>{b.hp=MAX_HP;b.visible=true;b.chase=null});BL.R0=Math.max(30,ext*1.05);BL.R=BL.R0;BL.end=performance.now()+Math.max(60000,(typeof roundT==='number'?roundT:120)*1000);
   const a=(parseInt(String(myUid).replace(/\W/g,''),36)%628)/100;const rr=half*.6;rig.position.set(Math.cos(a)*rr,0,Math.sin(a)*rr);vel.set(0,0,0)}
@@ -1094,12 +1107,12 @@ function updBots(dt,t){
       // look and listen a few times a second; only chase someone you can actually see or hear
       b.seeT=(b.seeT||0)-dt;if(b.seeT<=0){b.seeT=.22+Math.random()*.08;let best=null,bd=1e9;
         for(const o of ents){if(o===b||o.it||o.visible===false)continue;if(b.pe.k==='goofy'&&b.tg&&o!==b.tg&&!b.tg.it)continue;const v=perceive(b,o);if(!v)continue;let d=v;if(b.pe.k==='explore'&&bots.includes(o))d+=6;if(d<bd){bd=d;best=o}}
-        if(best){if(!b.chase&&best===me)say(b,['I see you!','found you!','there you are!','got eyes on you'][Math.floor(Math.random()*4)],1200);b.chase=best;b.mem={x:best.position.x,z:best.position.z,t:performance.now()};b.search=null}
+        if(best){if(best!==b.chase)b.react=.35+Math.random()*.45;if(!b.chase&&best===me)say(b,['I see you!','found you!','there you are!','got eyes on you'][Math.floor(Math.random()*4)],1200);b.chase=best;b.mem={x:best.position.x,z:best.position.z,t:performance.now()};b.search=null}
         else if(b.chase){b.chase=null}}
       if(b.chase&&b.chase.it)b.chase=null;
       if(b.pe.k==='goofy'){b.tgT=(b.tgT||0)-dt;if(b.tgT<=0||!b.tg||b.tg.it){const c=ents.filter(o=>o!==b&&!o.it);b.tg=c[Math.floor(Math.random()*c.length)];b.tgT=4}}
-      let tgt=b.chase;
-      if(!tgt){searchFor(b,dt,mr,src)}
+      let tgt=b.chase;if(b.react>0){b.react-=dt;if(tgt){let ry=Math.atan2(tgt.position.x-b.position.x,tgt.position.z-b.position.z)-b.rotation.y;ry=Math.atan2(Math.sin(ry),Math.cos(ry));b.rotation.y+=ry*Math.min(1,dt*5)}tgt=null}
+      if(!tgt&&!(b.react>0)){searchFor(b,dt,mr,src)}
       if(tgt){const lead=b.pe.k==='sneak'?1.1:.35,tx=tgt.position.x+(tgt===me?vel.x*lead:0),tz=tgt.position.z+(tgt===me?vel.z*lead:0),u=cellOf(tz)*N+cellOf(tx),nx=nextCell(mr,src,u),cs=b.pe.k==='zoom'?3.9:3.6;
         if(nx>=0&&!los(b.position,tgt.position)){const c=cc(nx);steer(b,c[0],c[1],cs,dt)}else steer(b,tx,tz,cs,dt)}
       if(b.cool<=0&&!noTag())for(const o of ents){if(o===b||o.it||o.isFriend)continue;if(Math.hypot(o.position.x-b.position.x,o.position.z-b.position.z)<.9&&Math.abs(o.position.y-b.position.y)<1.6){setIt(o,true);say(b,['gotcha!','tag!','too slow lol'][Math.floor(Math.random()*3)]);b.cool=.8;o.cool=1.2;if(o===me)note('Tagged! You’re lava now.');break}}
