@@ -60,6 +60,8 @@ html,body,canvas{touch-action:none;-webkit-user-select:none;user-select:none}
 #settings label{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:12px 0}#settings input[type=range]{flex:1;max-width:220px}#settings select{font:inherit;padding:6px;border-radius:8px}
 #fpsBox{position:fixed;left:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));background:rgba(0,0,0,.55);color:#fff;font:600 12px monospace;padding:4px 8px;border-radius:6px;z-index:4;display:none;pointer-events:none}
 #danger{position:fixed;inset:0;pointer-events:none;z-index:3;opacity:0;background:radial-gradient(ellipse at center,rgba(0,0,0,0) 55%,rgba(255,40,20,.6) 100%)}
+#blind{position:fixed;inset:0;z-index:7;display:none;align-items:center;justify-content:center;background:rgba(4,6,10,.94);color:#fff;font:800 28px system-ui,sans-serif;text-align:center;padding:20px;pointer-events:none}
+#camoTag{position:fixed;left:50%;bottom:calc(120px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:rgba(20,40,25,.8);color:#9dffb0;font:700 15px system-ui,sans-serif;padding:6px 12px;border-radius:999px;z-index:4;display:none;pointer-events:none}
 #styleBtn2{position:fixed;top:calc(150px + env(safe-area-inset-top,0px));right:calc(12px + env(safe-area-inset-right,0px));display:none;margin:0;padding:8px 14px;z-index:4}
 #camBtn2{position:fixed;top:calc(196px + env(safe-area-inset-top,0px));right:calc(12px + env(safe-area-inset-right,0px));display:none;margin:0;padding:8px 14px;z-index:4}
 #camBtn,#styleBtn,#handBtn,#sbsBtn{order:-1}#camBtn{background:#7cff4f}
@@ -90,12 +92,12 @@ body.sbs::after{content:"";position:fixed;top:0;bottom:0;left:50%;width:2px;marg
 <h1>🦍 Gorilla Backrooms</h1>
 <p>Friendly tag in a big maze. One gorilla starts as lava (red). Touch someone to pass it on. The red tagger can’t go through walls and always takes the shortest way around, so use corners, crates and ledges to lose it. Bounce off walls to fly across rooms. Some walls have windows up high: jump up the ledges and wall-jump through to the next room. Every room also has a doorway. The round ends when everyone’s lava or time runs out.</p>
 <p><b>VR:</b> Push your hands against the carpet, walls and crates and swing your arms like a gorilla to run, climb and leap.</p>
-<p><b>Camera arms (no headset):</b> tap the 📷 button and stand back so the webcam sees your shoulders and arms. Your gorilla arms copy your real arms. Pump your arms or run in place to run, turn your shoulders (or lean) left or right to turn, and hop (or push both hands down fast) to jump. Your on-screen arms are extra long so you can see your elbows bend, and all five fingers on each hand copy your real fingers. In VR, the trigger and grip curl your gorilla fingers. In VR and camera mode, other players see your real arm moves.</p><p><b>Desktop:</b> W A S D or arrow keys to move, mouse to look (click and drag), Space to jump.</p><p><b>Grab &amp; throw:</b> hold <b>E</b> or right-click (or the GRAB button) near a ball, a bot or a friend, then let go to throw. In VR squeeze the grip; with camera arms make a fist. 🔴 <b>Dodgeball Court</b>: hit people with balls, get hit and you’re out. 🧪 Host a <b>sandbox</b> in 👥 Friends to just play with no tag.</p><p><b>Phone headset (split screen):</b> tap 🥽 to split the screen into two pictures, one per eye, for a phone headset like Cardboard. Turn your head to look around. Hand mode turns on too, so the back camera sees your hands in front of you. Take the phone out and tap ✕ at the top to exit.</p><p><b>Phone hand mode:</b> tap ✋ and hold your hands behind the phone (prop it up, or hold it in one hand and use the other). The back camera watches your hands but nothing is shown on screen. Your gorilla hands copy yours. Make a fist or pump your hands to run, move your hands to the left or right to turn, and flick your hand up to jump.</p><p><b>Phone:</b> left stick to move, drag anywhere else to look, tap JUMP (tap it again against a wall to wall-jump). Landscape works best.</p><p><b>Talk:</b> press Enter (or tap Talk) and type. The gorillas answer you, and friends see what you say. The mic turns on when you press Play (tap the mic button or press V to turn it off). What you say is turned into text that friends in the room see and hear, and nearby gorillas answer. Try saying “follow me” or “dance”.</p>
+<p><b>Camera arms (no headset):</b> tap the 📷 button and stand back so the webcam sees your shoulders and arms. Your gorilla arms copy your real arms. Pump your arms or run in place to run, turn your shoulders (or lean) left or right to turn, and hop (or push both hands down fast) to jump. Your on-screen arms are extra long so you can see your elbows bend, and all five fingers on each hand copy your real fingers. In VR, the trigger and grip curl your gorilla fingers. In VR and camera mode, other players see your real arm moves.</p><p><b>Desktop:</b> W A S D or arrow keys to move, mouse to look (click and drag), Space to jump.</p><p><b>Grab &amp; throw:</b> hold <b>E</b> or right-click (or the GRAB button) near a ball, a bot or a friend, then let go to throw. In VR squeeze the grip; with camera arms make a fist. 🦎 <b>Chameleon Warehouse</b>: hide &amp; seek. The seeker counts to 25 while everyone hides; stand still to blend into whatever you’re next to; found hiders become seekers. 🧪 Host a <b>sandbox</b> in 👥 Friends to just play with no tag.</p><p><b>Phone headset (split screen):</b> tap 🥽 to split the screen into two pictures, one per eye, for a phone headset like Cardboard. Turn your head to look around. Hand mode turns on too, so the back camera sees your hands in front of you. Take the phone out and tap ✕ at the top to exit.</p><p><b>Phone hand mode:</b> tap ✋ and hold your hands behind the phone (prop it up, or hold it in one hand and use the other). The back camera watches your hands but nothing is shown on screen. Your gorilla hands copy yours. Make a fist or pump your hands to run, move your hands to the left or right to turn, and flick your hand up to jump.</p><p><b>Phone:</b> left stick to move, drag anywhere else to look, tap JUMP (tap it again against a wall to wall-jump). Landscape works best.</p><p><b>Talk:</b> press Enter (or tap Talk) and type. The gorillas answer you, and friends see what you say. The mic turns on when you press Play (tap the mic button or press V to turn it off). What you say is turned into text that friends in the room see and hear, and nearby gorillas answer. Try saying “follow me” or “dance”.</p>
 <p style="font-size:13px" id="inviteTxt">Play with friends: invite them from the Share menu and have them open this page. Everyone shows up as a gorilla, and the bots stay.</p><input id="nm" maxlength="14" placeholder="Your name" style="font:inherit;padding:8px 12px;border-radius:8px;border:0;margin:6px"><p id="mp" style="font-size:13px;opacity:.8">Solo</p><p style="font-size:13px;margin:6px 0 2px"><b>Map</b> (rotates every 2 min, or pick one)</p><div id="maps" style="display:flex;flex-wrap:wrap;justify-content:center;gap:4px;max-width:420px"></div><button id="copyBtn" style="display:none;font-size:14px;padding:10px 16px">👥 Host a game · Join with code · Friends</button>
 <button id="playBtn">Play on screen</button><button id="vrBtn">Enter VR</button><button id="camBtn">📷 Play with camera arms (no headset)</button><button id="sbsBtn" style="display:none">🥽 Phone headset view (split screen)</button><button id="handBtn" style="display:none;background:#21e6ff">✋ Phone: play with your hands (back camera)</button><button id="styleBtn" class="sec" style="background:rgba(255,255,255,.14);color:var(--fg)">🎩 Style</button><button id="setBtn" class="sec" style="background:rgba(255,255,255,.14);color:var(--fg)">⚙️ Settings</button>
 </div></div>
 <div id="touch"><div id="joy"><div id="knob"></div></div><button id="jump">JUMP</button><button id="grabB">GRAB</button></div>
-<button id="chatBtn">💬 Talk</button><button id="micBtn">🎤 Speak</button><button id="socBtn">👥 Friends</button><button id="styleBtn2">🎩 Style</button><button id="camBtn2">📷 Cam</button><button id="setBtn2">⚙️</button><div id="settings"></div><div id="fpsBox"></div><div id="danger"></div><button id="sbsBtn2">🥽 Headset</button>
+<button id="chatBtn">💬 Talk</button><button id="micBtn">🎤 Speak</button><button id="socBtn">👥 Friends</button><button id="styleBtn2">🎩 Style</button><button id="camBtn2">📷 Cam</button><div id="blind"></div><div id="camoTag"></div><button id="setBtn2">⚙️</button><div id="settings"></div><div id="fpsBox"></div><div id="danger"></div><button id="sbsBtn2">🥽 Headset</button>
 <div id="social"></div><div id="invite"></div>
 <div id="chat"><input id="ci" maxlength="140" placeholder="Say something to the gorillas…"><button id="mic">🎤</button><button id="send">Send</button></div>
 <div id="log"></div>
@@ -145,9 +147,10 @@ const MAPS=[
  {id:'skate',name:'Skate Park',sky:0xffc48a,fog:[25,110],hemi:[0xfff1e0,0x8a7a70,1],sun:.6,floor:{base:'#a3a3a3',line:'#8c8c8c',grid:true,step:64,lw:2,noise:400,speck:'rgba(40,40,40,.18)'},
    wall:{base:'#9a9a9a',draw:x=>{const C=['#ff2bd6','#21e6ff','#fff23a','#7cff4f','#ff6b2b','#8a5cff'];for(let i=0;i<26;i++){x.fillStyle=C[i%6];x.globalAlpha=.85;x.beginPath();x.ellipse(Math.random()*128,40+Math.random()*80,6+Math.random()*16,4+Math.random()*10,Math.random()*3,0,7);x.fill()}x.globalAlpha=1;x.font='bold 18px sans-serif';const W=['GORILLA','SK8','OOH OOH','TAG!','BANANA'];for(let i=0;i<5;i++){x.fillStyle=C[(i+2)%6];x.fillText(W[i],Math.random()*70,50+i*15)}}},
    crates:[0xd94f3d,0x3d7fd9,0xe8c547],wallP:.12,winP:.5,pillars:0,boxes:4,pads:6,padCol:0x7cff4f,trees:0,g:22,grip:.7,roof:false,cap:8.2,props:'skate'},
- {id:'dodge',name:'Dodgeball Court',mode:'dodge',sky:0xe6e9f0,fog:[22,100],hemi:[0xffffff,0xc7a06a,1.05],floor:{base:'#c99a5c',brick:'#b3864c',noise:120,speck:'rgba(110,70,20,.12)'},
-   wall:{base:'#d7dbe3',draw:x=>{x.fillStyle='#c4c9d2';for(let r=0;r<12;r++)for(let k=0;k<8;k++)x.fillRect(((k*16)+(r%2)*8)%128,r*8,15,7);x.fillStyle='#b3261e';x.fillRect(0,100,128,28);x.fillStyle='#ffffff';x.fillRect(0,96,128,4)}},
-   ceil:0xa3abb5,light:0xffffff,crates:[0x2b62c4,0xd9534f],wallP:0,winP:0,pillars:0,boxes:0,smalls:0,pads:0,trees:0,g:22,grip:1,roof:true,noHalls:true,props:'dodge'}];
+ {id:'hide',name:'Chameleon Warehouse',mode:'hide',sky:0x2a2f3a,fog:[18,85],hemi:[0xffffff,0x6a6f7a,1.05],
+   floor:{base:'#5b6b7d',draw:x=>{const C=['#5b6b7d','#4f8a5b','#8a5b9e','#c2843a'];for(let i=0;i<4;i++)for(let j=0;j<4;j++){x.fillStyle=C[(i+j*2)%4];x.fillRect(i*32,j*32,32,32)}x.strokeStyle='rgba(0,0,0,.25)';x.lineWidth=2;for(let i=0;i<=4;i++){x.beginPath();x.moveTo(i*32,0);x.lineTo(i*32,128);x.stroke();x.beginPath();x.moveTo(0,i*32);x.lineTo(128,i*32);x.stroke()}}},
+   wall:{base:'#e0a23a',draw:x=>{const C=['#e0a23a','#3aa0e0','#e04a6a','#5bc26b','#9a6be0'];for(let i=0;i<8;i++){x.fillStyle=C[i%5];x.fillRect(i*16,0,16,128)}x.fillStyle='rgba(0,0,0,.18)';x.fillRect(0,100,128,28)}},
+   ceil:0x3a4050,light:0xfff3d0,crates:[0xe0a23a,0x3aa0e0,0xe04a6a,0x5bc26b,0x9a6be0,0x5b6b7d,0xc2843a,0xffffff],wallP:.5,winP:.25,pillars:14,boxes:46,smalls:34,pads:0,trees:0,g:22,grip:1,roof:true}];
 const ROUND_MS=120000,mapLock=(()=>{try{const v=new URLSearchParams(location.search).get('map');return MAPS.findIndex(m=>m.id===v)}catch(e){return -1}})();
 let lockedMap=mapLock,TH=MAPS[0],curMap=-1,pads=[],matCache={};
 const mapNow=()=>lockedMap>=0?lockedMap:Math.floor(Date.now()/ROUND_MS)%MAPS.length;
@@ -201,14 +204,6 @@ const PROPS={
   for(const sg of [-1,1])bleachers(sg*(half-1.6),0,2*half-14,'z',-sg,6,[0xe63946,0xf1faee,0x457b9d]);
   for(let i=0;i<6;i++)addBox((i-2.5)*3,-W*.45,.45,.55,.45,M(0xff7a1a));
   makeBall({r:.46,bounce:.55,fric:.4,x:0,z:0,goals,paint:x=>{x.fillStyle='#fff';x.fillRect(0,0,128,64);x.fillStyle='#111';for(let i=0;i<10;i++){x.beginPath();x.arc((i%5)*28+10+(i>4?14:0),i>4?46:18,7,0,7);x.fill()}}})},
- dodge(){
-  const L=half-2,W=half-3;
-  flat(2*W,.2,0xffffff,0,0);for(const sg of [-1,1]){flat(.2,2*L,0xffffff,sg*W,0);flat(2*W,.2,0xffffff,0,sg*L);flat(2*W,.12,0xffd23f,0,sg*3.5)}ring(2.4,2.6,0xffffff,0,0);
-  for(const sg of [-1,1]){bleachers(sg*(half-1.6),0,2*half-12,'z',-sg,4,[0xb3261e,0xd7dbe3]);
-    // a little cover on each side
-    [[-6,7],[6,7],[0,11]].forEach(([x,z])=>addBox(x,sg*z,2.6,1.15,.7,M(0x2b62c4)))}
-  const C=['#e23b3b','#8a3be2','#e2a13b','#3bb0e2'];
-  for(let i=0;i<8;i++)makeBall({r:.3,bounce:.6,fric:.5,x:(i-3.5)*2.4,z:0,y:.3,dodge:true,paint:x=>{x.fillStyle=C[i%4];x.fillRect(0,0,128,64);x.fillStyle='rgba(255,255,255,.25)';for(let k=0;k<6;k++){x.beginPath();x.arc(k*24+8,32,5,0,7);x.fill()}}})},
  skate({spot,k2}){
   const ramp=(x,z,dx,dz,w)=>{for(let i=0;i<7;i++){const h=.34*(7-i),o=i*.55;if(dx)addBox(x+dx*o,z,.56,h,w,M(0xb0b4b8));else addBox(x,z+dz*o,w,h,.56,M(0xb0b4b8))}};
   const e=half-.8;ramp(-e+.3,-half*.4,1,0,8);ramp(e-.3,half*.4,-1,0,8);ramp(-half*.4,-e+.3,0,1,8);ramp(half*.4,e-.3,0,-1,8);
@@ -242,7 +237,7 @@ const cols=[],worldObjs=[];
 function addBox(cx,cz,w,h,d,color,round){
   const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),color.isMaterial?color:M(color));
   m.position.set(cx,h/2,cz);scene.add(m);worldObjs.push(m);
-  const col={a:cx-w/2,b:cx+w/2,c:cz-d/2,e:cz+d/2,top:h};cols.push(col);m.col=col;return m;
+  const col={a:cx-w/2,b:cx+w/2,c:cz-d/2,e:cz+d/2,top:h,m};cols.push(col);m.col=col;return m;
 }
 // raised box (floor slab / hallway ceiling): its underside is at col.bot
 function addDeck(x0,x1,z0,z1,bot,top,mat){const m=new THREE.Mesh(new THREE.BoxGeometry(x1-x0,top-bot,z1-z0),mat||wallMat);m.position.set((x0+x1)/2,(bot+top)/2,(z0+z1)/2);scene.add(m);worldObjs.push(m);
@@ -449,6 +444,8 @@ function makeGorilla(){
   g.blinkT=Math.random()*4;g.scale.setScalar(1.25);scene.add(g);return g}
 // idle life: breathing, blinking, and looking at you
 function animGorilla(g,t,dt){const u=g.userData;if(!u.body)return;const id=g.id||0;
+  if(!g.isFriend&&g!==previewG&&botHost()){const mv=g._lx==null?0:Math.hypot(g.position.x-g._lx,g.position.z-g._lz)/Math.max(dt,1e-3);g.camo=HIDE()&&!g.it&&mv<.35?Math.min(1,(g.camo||0)+dt/1.2):Math.max(0,(g.camo||0)-dt*3)}
+  if(g!==previewG)applyCamo(g,HIDE()?g.camo||0:0);
   if(g.rideA){const sp=g._lx==null?0:Math.hypot(g.position.x-g._lx,g.position.z-g._lz)/Math.max(dt,1e-3);g._rs=(g._rs||0)+(sp-(g._rs||0))*.2;animRide(g.rideA,t,dt,g._rs)}g._lx=g.position.x;g._lz=g.position.z;
   u.body.scale.set(1,1+Math.sin(t*2.2+id)*.022,1+Math.sin(t*2.2+id)*.012);
   g.blinkT-=dt;const bl=g.blinkT<.12&&g.blinkT>0;u.eyes.forEach(e=>e.scale.y=bl?.12:1);if(g.blinkT<=0)g.blinkT=2+Math.random()*4;
@@ -508,7 +505,7 @@ function botWalls(b){const p=b.position;b.blk=0;for(const k of cols){if(k.top<=p
 // ---------- bot senses ----------
 // sight: within 34 m, roughly in front of the bot (runners look all around), nothing solid in between. hearing: within 4 m (6 m if you're running fast)
 function perceive(b,o,allRound){const dx=o.position.x-b.position.x,dz=o.position.z-b.position.z,d=Math.hypot(dx,dz);if(Math.abs(o.position.y-b.position.y)>5.5)return 0;
-  const loud=o===me?Math.hypot(vel.x,vel.z)>7:false;if(d<(loud?6:4))return d||.01;if(d>34)return 0;
+  const cm=camoOf(o),loud=o===me?Math.hypot(vel.x,vel.z)>7:false;if(d<(loud?6:4)*(1-cm*.4))return d||.01;if(d>34*(1-cm*.86))return 0;
   if(!allRound){const f=b.rotation.y,dot=(dx*Math.sin(f)+dz*Math.cos(f))/(d||1);if(dot<-.1)return 0}
   return los({x:b.position.x,y:b.position.y,z:b.position.z},o.position)?d:0}
 // lost you: go to where you were last seen, then check the rooms around it, then roam
@@ -558,6 +555,43 @@ function rideNow(){const it=COS.ride[EQ.ride|0];return it&&it.kind?it.kind:null}
 function updMyRide(){const k=rideNow();if(myRide&&myRide.kind===k)return;if(myRide){rig.remove(myRide.G);myRide=null}
   if(k){const G=new THREE.Group();const A=RIDES[k](G);G.rotation.y=Math.PI;G.scale.setScalar(1.25*A.sc);G.position.y=-A.lift*1.25;G.traverse(o=>{if(o.userData.fpHide)o.visible=false});rig.add(G);myRide={kind:k,G,A}}}
 const rideSpd=()=>myRide?myRide.A.spd:1,rideJump=()=>myRide?myRide.A.jump:1;
+
+// ================= hide & seek (Chameleon Warehouse) =================
+function HIDE(){return !!(TH&&TH.mode==='hide')&&!SANDBOX()}
+const HIDE_MS=25000,hidePhase=()=>HIDE()&&performance.now()-roundStart<HIDE_MS,noTag=()=>noIt()||hidePhase();
+var myCamo=0;const HS={frozen:null,tinted:false,colT:0,col:new THREE.Color()};
+const camoOf=o=>o===me?myCamo:(o&&o.camo)||0;
+const _hexC=h=>new THREE.Color(String(h||'#888888'));
+// the colour of what you're standing on or right up against
+function surfColor(x,y,z,out){let best=null,bd=1.1;for(const k of cols){if(!k.m)continue;const inX=x>k.a-.05&&x<k.b+.05,inZ=z>k.c-.05&&z<k.e+.05;
+    if(inX&&inZ&&Math.abs(k.top-y)<.25){best=k;bd=-1;break}
+    if(k.top>y+1&&(k.bot||0)<y+1.5){const dx=Math.max(k.a-x,0,x-k.b),dz=Math.max(k.c-z,0,z-k.e),d=Math.hypot(dx,dz);if(d<bd){bd=d;best=k}}}
+  if(best){const m=best.m.material;if(m&&m.map&&TH.wall)return out.set(TH.wall.base);if(m&&m.color)return out.copy(m.color)}
+  return out.set(TH.floor&&TH.floor.base||'#777777')}
+// blend a gorilla into its surroundings: one see-through material in the colour around it
+function applyCamo(g,a){if(a>.05){if(!g.camoMat){g.camoMat=new THREE.MeshLambertMaterial({transparent:true,depthWrite:false})}
+    if((g.camoT=(g.camoT||0)-1)<=0){g.camoT=20;surfColor(g.position.x,g.position.y,g.position.z,HS.col);g.camoMat.color.lerp(HS.col,g.camoOn?.3:1)}
+    g.camoMat.opacity=1-a*.88;g.traverse(o=>{if(o.isMesh&&o.renderOrder!==-1&&o.material!==g.camoMat){o.userData.cm0=o.material;o.material=g.camoMat}if(o.isSprite||o.renderOrder===-1)o.visible=a<.5});g.camoOn=true}
+  else if(g.camoOn){g.camoOn=false;g.traverse(o=>{if(o.isMesh&&o.userData.cm0){o.material=o.userData.cm0;delete o.userData.cm0}if(o.isSprite||o.renderOrder===-1)o.visible=true})}}
+function hideTick(dt){
+  if(!HIDE()){$('blind').style.display='none';$('camoTag').style.display='none';if(myCamo>0){myCamo=0}if(HS.tinted){HS.tinted=false;paintMe()}HS.frozen=null;return}
+  const ph=hidePhase(),left=Math.max(0,Math.ceil((HIDE_MS-(performance.now()-roundStart))/1000));
+  // the seeker can't see or move while everyone hides
+  if(started&&me.it&&ph){if(!HS.frozen)HS.frozen=rig.position.clone();rig.position.copy(HS.frozen);vel.set(0,0,0);$('blind').style.display='flex';$('blind').textContent='🙈 You’re the seeker. Counting… '+left}
+  else{HS.frozen=null;$('blind').style.display='none'}
+  // stand still to blend in; moving breaks it
+  const sp=Math.hypot(vel.x,vel.z);if(started&&!me.it&&sp<.4&&grounded)myCamo=Math.min(1,myCamo+dt/1.2);else myCamo=Math.max(0,myCamo-dt*3);
+  if(myCamo>.05){if((HS.colT-=dt)<=0){HS.colT=.3;surfColor(rig.position.x,rig.position.y,rig.position.z,HS.col)}armMat.color.lerp(HS.col,.15);HS.tinted=true}else if(HS.tinted){HS.tinted=false;paintMe()}
+  const tg=$('camoTag');if(started&&!me.it){const n=[me,...bots.filter(b=>b.visible),...friends.values()].filter(e=>!e.it).length;tg.style.display='block';tg.textContent=(myCamo>.05?'🦎 Camouflaged '+Math.round(myCamo*100)+'% · stay still':'🦎 Stand still to blend in')+' · '+n+' hiding'+(ph?' · seeker in '+left+'s':'')}
+  else if(started&&me.it&&!ph){const n=[...bots.filter(b=>b.visible),...friends.values()].filter(e=>!e.it).length;tg.style.display='block';tg.textContent='🙈 Seeking · '+n+' still hiding'}else tg.style.display='none'}
+// hider bots: pick a spot next to a crate or wall away from the seeker, go there, and freeze
+function hideBot(b,dt,mr,src){
+  if(!b.hideSpot){const far=[];for(let u=0;u<N*N;u++)if(mr.d[u]>=1&&mr.d[u]<=5)far.push(u);const u=far.length?far[Math.floor(Math.random()*far.length)]:src,c=cc(u);
+    const near=cols.filter(k=>k.m&&k.top>.6&&k.top<4&&Math.abs((k.a+k.b)/2-c[0])<cell/2&&Math.abs((k.c+k.e)/2-c[1])<cell/2);
+    if(near.length){const k=near[Math.floor(Math.random()*near.length)],sd=Math.floor(Math.random()*4),cx=(k.a+k.b)/2,cz=(k.c+k.e)/2;b.hideSpot=[[k.a-.7,cz],[k.b+.7,cz],[cx,k.c-.7],[cx,k.e+.7]][sd]}
+    else b.hideSpot=[c[0]+(Math.random()-.5)*cell*.6,c[1]+(Math.random()-.5)*cell*.6]}
+  const [tx,tz]=b.hideSpot,d=Math.hypot(tx-b.position.x,tz-b.position.z);if(d<.6){b.modeT=0;return}
+  const u=cellOf(tz)*N+cellOf(tx),nx=nextCell(mr,src,u);if(nx>=0&&d>cell*.6){const c=cc(nx);steer(b,c[0],c[1],3.2,dt)}else steer(b,tx,tz,3.2,dt)}
 // ================= grabbing: balls, bots and other players =================
 function SANDBOX(){try{return roomName!=='lobby'&&roomName.startsWith('SB')}catch(e){return /[?&]room=SB/i.test(location.search)}}
 function DODGE(){return TH&&TH.mode==='dodge'}
@@ -663,7 +697,7 @@ renderer.setAnimationLoop(()=>{
   const dt=Math.min(clock.getDelta(),.05),t=clock.elapsedTime;camTick();
   if(started){if(flash>0){flash-=dt;if(flash<=0)drawPanel()}
     renderer.xr.isPresenting?moveVR(dt):moveDesk(dt);
-    pushOut();settle();if(grounded&&onPad(rig.position)){vel.y=TH.g<15?13:21;grounded=false;rig.position.y+=.05}updBots(dt,t);updGrab(dt);updStyle(dt,t);if(renderer.xr.isPresenting){updArms();updVRHands()}updFp(t);updFriends(dt,t);updBall(dt)}
+    pushOut();settle();if(grounded&&onPad(rig.position)){vel.y=TH.g<15?13:21;grounded=false;rig.position.y+=.05}updBots(dt,t);updGrab(dt);hideTick(dt);updStyle(dt,t);if(renderer.xr.isPresenting){updArms();updVRHands()}updFp(t);updFriends(dt,t);updBall(dt)}
   {const k=1+Math.sin(clock.elapsedTime*6)*.12;for(const d of pads){d.r.scale.setScalar(k);d.r.position.y=.14+(k-1)*.8}}tickMap();renderView()});
 drawPanel();
 
@@ -735,8 +769,8 @@ function syncPeer(p){if(p.isMe||p.kind!=='viewer')return;const pr=p.presence||{}
   if(Number.isInteger(pr.cm)&&pr.cm>=0&&pr.cm<MAPS.length&&Number.isInteger(pr.mn)&&pr.mn>=3&&pr.mn<=12)g.lead={m:pr.cm,n:pr.mn,t:performance.now()};
   if(typeof pr.rs==='number'){seenSeq=Math.max(seenSeq,pr.rs);if(pr.rs>roundSeq&&mpOn()&&g.uid===leaderUid()){roundSeq=pr.rs;roundItu=String(pr.itu||'');startRound(roundItu===myUid)}}g.tx=pr.x;g.tz=pr.z;g.ty=typeof pr.y==='number'?pr.y:0;
   const nm=clean(pr.name)||'Friend';if(nm!==g.nm){g.nm=nm;if(g.tag)g.remove(g.tag);g.tag=nameTag(nm,g.col);g.add(g.tag)}
-  syncExtra(g,pr);const it=!!pr.it;if(it!==g.it)setIt(g,it);
-  if(Array.isArray(pr.bt)&&mpOn()&&g.uid===leaderUid()&&!botHost())pr.bt.slice(0,bots.length).forEach((q,i)=>{if(!Array.isArray(q)||!q.slice(0,4).every(Number.isFinite))return;const b=bots[i];b.sx=q[0];b.sy=q[1];b.sz=q[2];b.sr=q[3];const bi=!!q[4];if(bi!==b.it)setIt(b,bi)});
+  syncExtra(g,pr);g.camo=Math.max(0,Math.min(1,(+pr.ca||0)/100));const it=!!pr.it;if(it!==g.it)setIt(g,it);
+  if(Array.isArray(pr.bt)&&mpOn()&&g.uid===leaderUid()&&!botHost())pr.bt.slice(0,bots.length).forEach((q,i)=>{if(!Array.isArray(q)||!q.slice(0,4).every(Number.isFinite))return;const b=bots[i];b.sx=q[0];b.sy=q[1];b.sz=q[2];b.sr=q[3];b.camo=Math.max(0,Math.min(1,(+q[5]||0)/100));const bi=!!q[4];if(bi!==b.it)setIt(b,bi)});
   if(pr.mid!==g.mid){g.mid=pr.mid;if(typeof pr.msg==='string'&&pr.msg){const m=pr.msg.replace(/[<>]/g,'').slice(0,100);say(g,m,4500);addLog(g.nm,m);if(!(pr.v&&voiceIn.has(p.peer)))speak(m,9)}}}
 function updFriends(dt,t){
   const now=performance.now();
@@ -870,7 +904,7 @@ function myArmPose(){const a=myYaw(),c=Math.cos(a),s=Math.sin(a),P=rig.position,
       const q=cq.clone().multiply(cam.hq[k]).premultiply(qy);hq.push(q.x,q.y,q.z,q.w);fc.push(...cam.curl[k].flat())}}
   else return null;
   return {ap:ap.map(n=>+n.toFixed(2)),hq:hq.map(n=>+n.toFixed(2)),fc:fc.map(n=>+Math.max(0,Math.min(2,n)).toFixed(1))}}
-function extraPresence(){const o={ry:+myYaw().toFixed(2),cs:cosIdx(),mc:[lockedMap,mapPickT],cm:curMap,mn:N};if(mpOn()&&botHost()&&bots.length)o.bt=bots.map(b=>[+b.position.x.toFixed(2),+b.position.y.toFixed(2),+b.position.z.toFixed(2),+b.rotation.y.toFixed(2),b.it?1:0]);const a=myArmsLocal();if(a)o.ar=a;const ah=myArmPose();if(ah){o.ap=ah.ap;o.hq=ah.hq;o.fc=ah.fc}return o}
+function extraPresence(){const o={ca:Math.round(myCamo*100),ry:+myYaw().toFixed(2),cs:cosIdx(),mc:[lockedMap,mapPickT],cm:curMap,mn:N};if(mpOn()&&botHost()&&bots.length)o.bt=bots.map(b=>[+b.position.x.toFixed(2),+b.position.y.toFixed(2),+b.position.z.toFixed(2),+b.rotation.y.toFixed(2),b.it?1:0,Math.round((b.camo||0)*100)]);const a=myArmsLocal();if(a)o.ar=a;const ah=myArmPose();if(ah){o.ap=ah.ap;o.hq=ah.hq;o.fc=ah.fc}return o}
 function syncExtra(g,pr){if(typeof pr.ry==='number')g.ry=pr.ry;
   g.arm=Array.isArray(pr.ar)&&pr.ar.length===6&&pr.ar.every(v=>Number.isFinite(v)&&Math.abs(v)<4)?pr.ar:null;
   const okA=(v,n,m)=>Array.isArray(v)&&v.length===n&&v.every(x=>Number.isFinite(x)&&Math.abs(x)<=m);
@@ -899,7 +933,7 @@ function friendExtra(g,dt,t){
     g.handsW=hw}
   // a friend who is lava tags you with their body or a tracked hand
   const P=rig.position,hd=Math.hypot(P.x-g.position.x,P.z-g.position.z);
-  if(started&&!noIt()&&g.it&&!me.it&&me.cool<=0&&((hd<.9&&Math.abs(P.y-g.position.y)<1.6)||(g.handsW&&g.handsW.some(h=>h.distanceTo(tmp.set(P.x,P.y+1,P.z))<.75)))){setIt(me,true);me.cool=1.2;note('Tagged by '+g.nm+'!')}}
+  if(started&&!noTag()&&g.it&&!me.it&&me.cool<=0&&((hd<.9&&Math.abs(P.y-g.position.y)<1.6)||(g.handsW&&g.handsW.some(h=>h.distanceTo(tmp.set(P.x,P.y+1,P.z))<.75)))){setIt(me,true);me.cool=1.2;note('Tagged by '+g.nm+'!')}}
 const DOWN=new THREE.Vector3(0,-1,0);
 function paintMe(){try{updMyRide()}catch(e){}const fc=COS.fur[EQ.fur]||COS.fur[0];const c=me.it?0xff3b1a:(fc.c<0?0xff66aa:fc.arm||fc.c);armMat.color.setHex(c);hands.forEach(h=>h.c.children[0].material.color.setHex(c))}
 // ---------- cosmetics ----------
@@ -948,13 +982,13 @@ function updBots(dt,t){
   if(!botHost()){const P=rig.position,k=Math.min(1,dt*10);bots.forEach((b,i)=>{if(b.sx==null)return;const ox=b.position.x,oz=b.position.z;b.position.x+=(b.sx-ox)*k;b.position.y+=(b.sy-b.position.y)*k;b.position.z+=(b.sz-oz)*k;
       let d=b.sr-b.rotation.y;d=Math.atan2(Math.sin(d),Math.cos(d));b.rotation.y+=d*k;const sp=Math.hypot(b.position.x-ox,b.position.z-oz)/Math.max(dt,1e-3),w=sp>.5?Math.sin(t*9+i):0;
       b.userData.l.rotation.x=w;b.userData.r.rotation.x=-w;b.userData.ll.rotation.x=-w*.5;b.userData.lr.rotation.x=w*.5;
-      if(!noIt()&&b.it&&!me.it&&me.cool<=0&&Math.hypot(P.x-b.position.x,P.z-b.position.z)<.9&&Math.abs(P.y-b.position.y)<1.6){setIt(me,true);me.cool=1.2;say(b,['gotcha!','tag!','too slow lol'][Math.floor(Math.random()*3)]);note('Tagged! You’re lava now.')}});
+      if(!noTag()&&b.it&&!me.it&&me.cool<=0&&Math.hypot(P.x-b.position.x,P.z-b.position.z)<.9&&Math.abs(P.y-b.position.y)<1.6){setIt(me,true);me.cool=1.2;say(b,['gotcha!','tag!','too slow lol'][Math.floor(Math.random()*3)]);note('Tagged! You’re lava now.')}});
     return}
   const ents=[me,...bots,...friends.values()],P=rig.position;
   bots.forEach((b,i)=>{
     b.cool=Math.max(0,b.cool-dt);b.rt=(b.rt||0)-dt;b.modeT=(b.modeT||0)-dt;b.stun=(b.stun||0)-dt;
     const pr=cellOf(b.position.z),pc=cellOf(b.position.x),src=pr*N+pc,mr=bfs(pr,pc);
-    if(b.grabbed){b.stun=.3}else if(DODGE()&&!SANDBOX())dodgeBot(b,i,dt,ents,mr,src);else if(b.it){
+    if(b.it&&hidePhase()){b.stun=.3;b.position.x=b.position.x}else if(b.grabbed){b.stun=.3}else if(DODGE()&&!SANDBOX())dodgeBot(b,i,dt,ents,mr,src);else if(b.it){
       // look and listen a few times a second; only chase someone you can actually see or hear
       b.seeT=(b.seeT||0)-dt;if(b.seeT<=0){b.seeT=.22+Math.random()*.08;let best=null,bd=1e9;
         for(const o of ents){if(o===b||o.it||o.visible===false)continue;if(b.pe.k==='goofy'&&b.tg&&o!==b.tg&&!b.tg.it)continue;const v=perceive(b,o);if(!v)continue;let d=v;if(b.pe.k==='explore'&&bots.includes(o))d+=6;if(d<bd){bd=d;best=o}}
@@ -966,10 +1000,10 @@ function updBots(dt,t){
       if(!tgt){searchFor(b,dt,mr,src)}
       if(tgt){const lead=b.pe.k==='sneak'?1.1:.35,tx=tgt.position.x+(tgt===me?vel.x*lead:0),tz=tgt.position.z+(tgt===me?vel.z*lead:0),u=cellOf(tz)*N+cellOf(tx),nx=nextCell(mr,src,u),cs=b.pe.k==='zoom'?3.9:3.6;
         if(nx>=0&&!los(b.position,tgt.position)){const c=cc(nx);steer(b,c[0],c[1],cs,dt)}else steer(b,tx,tz,cs,dt)}
-      if(b.cool<=0&&!noIt())for(const o of ents){if(o===b||o.it||o.isFriend)continue;if(Math.hypot(o.position.x-b.position.x,o.position.z-b.position.z)<.9&&Math.abs(o.position.y-b.position.y)<1.6){setIt(o,true);say(b,['gotcha!','tag!','too slow lol'][Math.floor(Math.random()*3)]);b.cool=.8;o.cool=1.2;if(o===me)note('Tagged! You’re lava now.');break}}
+      if(b.cool<=0&&!noTag())for(const o of ents){if(o===b||o.it||o.isFriend)continue;if(Math.hypot(o.position.x-b.position.x,o.position.z-b.position.z)<.9&&Math.abs(o.position.y-b.position.y)<1.6){setIt(o,true);say(b,['gotcha!','tag!','too slow lol'][Math.floor(Math.random()*3)]);b.cool=.8;o.cool=1.2;if(o===me)note('Tagged! You’re lava now.');break}}
     }else{
       // runners only run from a lava monkey they can see or hear (and remember it for a few seconds)
-      b.fleeT=(b.fleeT||0)-dt;if(b.fleeT<=0){b.fleeT=.3;let th=null,td=1e9;for(const o of ents){if(!o.it||o===b)continue;const v=perceive(b,o,true);if(v&&v<td){td=v;th=o}}if(th){b.thr=th;b.thrT=performance.now()}}
+      b.fleeT=(b.fleeT||0)-dt;if(b.fleeT<=0){b.fleeT=.3;let th=null,td=1e9;for(const o of ents){if(!o.it||o===b)continue;const v=perceive(b,o,true);if(v&&v<td&&(!HIDE()||v<8)){td=v;th=o}}if(th){b.thr=th;b.thrT=performance.now();b.hideSpot=null}}
       let thr=b.thr&&b.thr.it&&performance.now()-b.thrT<4000?b.thr:null,td=thr?Math.hypot(thr.position.x-b.position.x,thr.position.z-b.position.z):1e9;
       if(b.modeT>0&&b.mode==='dance'){b.rotation.y+=dt*7}else if(b.modeT>0&&(b.mode==='follow'||b.mode==='chase')){const u=cellOf(me.position.z)*N+cellOf(me.position.x),nx=nextCell(mr,src,u),dm=Math.hypot(me.position.x-b.position.x,me.position.z-b.position.z),ch=b.mode==='chase',ds=ch?1.2:2.5,sp=ch?5.5:4;if(dm>ds){if(nx>=0){const c=cc(nx);steer(b,c[0],c[1],sp,dt)}else steer(b,me.position.x,me.position.z,sp,dt)}}else if(thr){
         if(b.rt<=0||b.dest==null){const pe=b.pe;b.rt=pe.rt[0]+Math.random()*pe.rt[1];const tr=bfs(cellOf(thr.position.z),cellOf(thr.position.x));let best=src,bs=-1e9;b.seen=b.seen||{};if(Object.keys(b.seen).length>N*N*.7)b.seen={};
@@ -983,6 +1017,7 @@ function updBots(dt,t){
           b.dest=best;b.seen[best]=1;if(pe.k==='brave'&&Math.random()<.3)say(b,pe.lines[Math.floor(Math.random()*pe.lines.length)],1200)}
         const nx=nextCell(mr,src,b.dest);
         if(nx>=0){const c=cc(nx);steer(b,c[0],c[1],3.4,dt)}else{const dx=b.position.x-thr.position.x,dz=b.position.z-thr.position.z,d=Math.hypot(dx,dz)||1;steer(b,b.position.x+dx/d,b.position.z+dz/d,3.4,dt)}}
+      else if(HIDE()){hideBot(b,dt,mr,src)}
       else{if(b.rt<=0||b.dest==null){b.rt=2+Math.random()*3;b.dest=Math.floor(Math.random()*N*N)}const nx=nextCell(mr,src,b.dest);if(nx>=0){const c=cc(nx);steer(b,c[0],c[1],2.2,dt)}}
     }
     b.kx=(b.kx||0)*Math.exp(-3*dt);b.kz=(b.kz||0)*Math.exp(-3*dt);b.position.x+=b.kx*dt;b.position.z+=b.kz*dt;
@@ -995,12 +1030,12 @@ function updBots(dt,t){
     {const dxp=b.position.x-P.x,dzp=b.position.z-P.z,dp=Math.hypot(dxp,dzp)||.01;let hit=dp<1&&Math.abs(P.y-b.position.y)<1.6,hs=Math.min(16,5+Math.hypot(vel.x,vel.z)*.8),ux=dxp/dp,uz=dzp/dp;
       (myHandsWorld()||[]).forEach(hw=>{if(Math.hypot(hw.x-b.position.x,hw.z-b.position.z)<.6&&Math.abs(hw.y-(b.position.y+.9))<1){hit=true;hs=9;const hx=b.position.x-hw.x,hz=b.position.z-hw.z,hl=Math.hypot(hx,hz)||1;ux=hx/hl;uz=hz/hl}});
       if(hit&&!(b.pushCool>0)){b.kx=ux*hs;b.kz=uz*hs;b.stun=.45;b.pushCool=.6;if(b.ground)b.vy=Math.max(b.vy,5);say(b,['hey!','rude!','haha!','whoa!'][Math.floor(Math.random()*4)],1000)}}
-    const dn=b.modeT>0&&b.mode==='dance',w=dn?Math.sin(t*12):Math.sin(t*(7+b.spd*2)+i);b.userData.l.rotation.x=dn?-2.4+w*.5:w*1;b.userData.r.rotation.x=dn?-2.4-w*.5:-w*1;if(!b.it&&!(b.modeT>0)&&Math.random()<dt*.015*b.pe.dance){b.mode=Math.random()<.5?'dance':'hop';b.modeT=b.mode==='dance'?2.5:.2;if(b.mode==='hop')b.hv=9}if(Math.random()<dt*.04)say(b,b.pe.lines[Math.floor(Math.random()*b.pe.lines.length)]);b.userData.ll.rotation.x=-w*.5;b.userData.lr.rotation.x=w*.5});
-  if(!noIt()&&me.it&&me.cool<=0){const pts=myHandsWorld()||[];
+    const dn=b.modeT>0&&b.mode==='dance',w=dn?Math.sin(t*12):Math.sin(t*(7+b.spd*2)+i);b.userData.l.rotation.x=dn?-2.4+w*.5:w*1;b.userData.r.rotation.x=dn?-2.4-w*.5:-w*1;if(!b.it&&!HIDE()&&!(b.modeT>0)&&Math.random()<dt*.015*b.pe.dance){b.mode=Math.random()<.5?'dance':'hop';b.modeT=b.mode==='dance'?2.5:.2;if(b.mode==='hop')b.hv=9}if(Math.random()<dt*.04)say(b,b.pe.lines[Math.floor(Math.random()*b.pe.lines.length)]);b.userData.ll.rotation.x=-w*.5;b.userData.lr.rotation.x=w*.5});
+  if(!noTag()&&me.it&&me.cool<=0){const pts=myHandsWorld()||[];
     bots.forEach(b=>{if(b.it)return;const hd=Math.hypot(P.x-b.position.x,P.z-b.position.z);
       const hit=(hd<1&&Math.abs(P.y-b.position.y)<1.6)||pts.some(p=>p.distanceTo(tmp.set(b.position.x,b.position.y+1,b.position.z))<.7);
       if(hit){setIt(b,true);b.cool=1.2;note('Tagged one!',900)}})}
-  if(!noIt())friends.forEach(g=>{if(!g.it)return;bots.forEach(b=>{if(b.it||b.cool>0)return;if(Math.hypot(g.position.x-b.position.x,g.position.z-b.position.z)<1&&Math.abs(g.position.y-b.position.y)<1.6){setIt(b,true);b.cool=1.2}})});
+  if(!noTag())friends.forEach(g=>{if(!g.it)return;bots.forEach(b=>{if(b.it||b.cool>0)return;if(Math.hypot(g.position.x-b.position.x,g.position.z-b.position.z)<1&&Math.abs(g.position.y-b.position.y)<1.6){setIt(b,true);b.cool=1.2}})});
   roundCheck(ents)}
 function spawnMe(){if(!mpOn()){rig.position.set(0,0,8);return}const ids=[myUid,...[...friends.values()].map(g=>g.uid).filter(Boolean)].sort(),a=ids.indexOf(myUid)/ids.length*Math.PI*2;rig.position.set(Math.cos(a)*5,0,8+Math.sin(a)*5)}
 function leaderUid(){let l=myUid;friends.forEach(g=>{if(g.uid&&g.uid<l)l=g.uid});return l}
@@ -1013,10 +1048,10 @@ function startRound(itMe){ending=false;roundStart=performance.now();
     if(itMe&&!noIt())setIt(me,true)}
   else if(!noIt()){const r=Math.floor(rnd()*(bots.length+1));if(r===bots.length)setIt(me,true);else setIt(bots[r],true)}
   if(DODGE())balls.forEach(b=>{if(b.held)dropBall(b);b.x=b.hx;b.z=b.hz;b.y=b.hy;b.vx=b.vy=b.vz=0;b.hot=false;b.owner=''});
-  roundT=msToNext()/1000;survived=0;setScore(0);spawnMe();vel.set(0,0,0);respawnBots();me.cool=1.5;bots.forEach(b=>{b.cool=1.5;b.chase=null;b.mem=null;b.search=null;b.thr=null});
-  note(SANDBOX()?'🧪 Sandbox: grab (E / right-click / GRAB) and throw stuff!':DODGE()?'🔴 Dodgeball! Grab a ball and throw it. Get hit = you’re out.':me.it?'You’re IT! Tag everyone!':'Run! Red gorilla is lava!',2800)}
+  roundT=msToNext()/1000;survived=0;setScore(0);spawnMe();vel.set(0,0,0);respawnBots();me.cool=1.5;myCamo=0;bots.forEach(b=>{b.cool=1.5;b.chase=null;b.mem=null;b.search=null;b.thr=null;b.hideSpot=null;b.camo=0});
+  note(HIDE()?(me.it?'🙈 You’re the seeker! Count to 25, then find everyone.':'🦎 Hide! Stand still to blend in. Seeker comes in 25 s.'):SANDBOX()?'🧪 Sandbox: grab (E / right-click / GRAB) and throw stuff!':DODGE()?'🔴 Dodgeball! Grab a ball and throw it. Get hit = you’re out.':me.it?'You’re IT! Tag everyone!':'Run! Red gorilla is lava!',2800)}
 function roundCheck(ents){if(SANDBOX())return;const all=mpOn()?[me,...friends.values(),...bots]:ents;if(mpOn()&&(leaderUid()!==myUid||performance.now()-roundStart<3000))return;
-  const alive=all.filter(e=>!e.it);if(DODGE()?(all.length>1&&alive.length<=1&&performance.now()-roundStart>3000):all.every(e=>e.it)){if(!ending){ending=true;note(DODGE()?(alive[0]?(alive[0]===me?'🏆 You win!':'🏆 '+(alive[0].nm||'Someone')+' wins!'):'Round over!'):'Round over!');setTimeout(()=>startRound(),2500)}}else if(roundT<=0&&!ending)startRound()}
+  const alive=all.filter(e=>!e.it);if(DODGE()?(all.length>1&&alive.length<=1&&performance.now()-roundStart>3000):all.every(e=>e.it)){if(!ending){ending=true;note(HIDE()?'🙈 Seekers found everyone!':DODGE()?(alive[0]?(alive[0]===me?'🏆 You win!':'🏆 '+(alive[0].nm||'Someone')+' wins!'):'Round over!'):'Round over!');setTimeout(()=>startRound(),2500)}}else if(roundT<=0&&!ending){if(HIDE())note('🦎 Time’s up: hiders win!',2500);startRound()}}
 // ---------- first-person arms: camera tracking, emotes, swing ----------
 // camera mode draws a jointed arm (shoulder -> elbow -> wrist -> five-finger hand), longer than real life so the elbow shows on screen
 const ARM_S=1.85,HAND_S=1.75,CAM_SH=[new THREE.Vector3(-.3,-.35,-.4),new THREE.Vector3(.3,-.35,-.4)];
