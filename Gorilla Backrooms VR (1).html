@@ -255,11 +255,11 @@ function windowize(W,tp){for(const key in W){const i=+key.split(',')[0];if(i<1||
   if(tp==='H'){addBox(x,z+sg*1.4,2.4,3.4,2.4,crateCol());addBox(x,z+sg*3.8,2.4,1.8,2.4,crateCol())}else{addBox(x+sg*1.4,z,2.4,3.4,2.4,crateCol());addBox(x+sg*3.8,z,2.4,1.8,2.4,crateCol())}}}
 const ceil=new THREE.Mesh(new THREE.PlaneGeometry(90,90),new THREE.MeshLambertMaterial({color:0xb5ad82,side:THREE.DoubleSide}));ceil.rotation.x=Math.PI/2;ceil.position.y=10;scene.add(ceil);
 const panelMat=new THREE.MeshBasicMaterial({color:0xfff7c0});
-const sizeFor=n=>TH.size||(n<=1?6:n===2?7:n<=4?8:n<=6?9:10);
+const sizeFor=n=>TH.size||(n<=1?8:n===2?9:n<=4?10:n<=6?11:12);
 let roomH=10;const L2B=6.9,L2T=7.3; // second floor: underside / walking height
 function buildWorld(n){
   worldObjs.forEach(o=>scene.remove(o));worldObjs.length=0;cols.length=0;for(const k in WH)delete WH[k];for(const k in WV)delete WV[k];
-  N=n;half=N*cell/2;roomH=TH.h||(TH.two?2*L2T:10);ceil.position.y=roomH;const mt=themeMats(TH);wallMat=mt.wall;ground.material=mt.floor;s=7+curMap*1013;pads=[];ball=null;balls=[];
+  N=n;half=N*cell/2;worldVer=(worldVer|0)+1;roomH=TH.h||(TH.two?2*L2T:10);ceil.position.y=roomH;const mt=themeMats(TH);wallMat=mt.wall;ground.material=mt.floor;s=7+curMap*1013;pads=[];ball=null;balls=[];
   scene.background.setHex(TH.sky);scene.fog.color.setHex(TH.sky);scene.fog.near=TH.fog[0];scene.fog.far=TH.fog[1];hemi.color.setHex(TH.hemi[0]);hemi.groundColor.setHex(TH.hemi[1]);hemi.intensity=TH.hemi[2];sun.intensity=TH.sun||.25;
   ceil.visible=!!TH.roof;if(TH.roof)ceil.material.color.setHex(TH.ceil);panelMat.color.setHex(TH.light||0xffffff);
 const A=2*half-4,k2=(N/5)**2,sc=(2*half+20)/90;
@@ -460,9 +460,9 @@ function makeGorillaOld(){
   part(.3,.5,.3,-.28,.25,0,dark);part(.3,.5,.3,.28,.25,0,dark);
   const mk=x=>{const p=new THREE.Group();p.position.set(x,1.4,0);g.add(p);part(.28,1,.28,0,-.45,0,dark,p);return p};
   g.userData.l=mk(-.65);g.userData.r=mk(.65);g.scale.setScalar(1.2);scene.add(g);return g}
-const bots=[...Array(8)].map(()=>makeGorilla()),allBots=bots.slice();let botsOn=true;
-const botsFor=n=>n<=1?8:Math.max(0,7-n); // 1 player: 8 bots, 2: 5, 3: 4, 4: 3, 5: 2, 6: 1, 7+: none
-function setBots(k){k=k===true?8:k===false?0:k;botsOn=k>0;bots.length=0;allBots.forEach((b,i)=>{const on=i<k;b.visible=on;if(on)bots.push(b);else setIt(b,false)})}
+const bots=[...Array(12)].map(()=>makeGorilla()),allBots=bots.slice();let botsOn=true;
+const botsFor=n=>n<=1?12:Math.max(0,12-2*n); // 1 player: 12 bots, 2: 8, 3: 6, 4: 4, 5: 2, 6+: none // 1 player: 8 bots, 2: 5, 3: 4, 4: 3, 5: 2, 6: 1, 7+: none
+function setBots(k){k=k===true?12:k===false?0:k;botsOn=k>0;bots.length=0;allBots.forEach((b,i)=>{const on=i<k;b.visible=on;if(on)bots.push(b);else setIt(b,false)})}
 function respawnBots(){bots.forEach((b,i)=>{const a=i*(6.283/Math.max(1,bots.length))+rnd()*.5;b.position.set(Math.cos(a)*half*.63,0,Math.sin(a)*half*.63)})}respawnBots();
 
 // bananas
@@ -498,7 +498,13 @@ function nbrs(r,c){const o=[],ow=(W,k)=>!W[k]||W[k].win;if(r>0&&ow(WH,r+','+c))o
 function bfs(r0,c0){const d=new Array(N*N).fill(-1),pv=new Array(N*N).fill(-1),q=[r0*N+c0];d[q[0]]=0;for(let h=0;h<q.length;h++){const u=q[h];for(const [a,b] of nbrs((u/N)|0,u%N)){const v=a*N+b;if(d[v]<0){d[v]=d[u]+1;pv[v]=u;q.push(v)}}}return{d,pv}}
 function nextCell(res,src,dst){if(dst===src||res.d[dst]<0)return -1;let v=dst;while(res.pv[v]!==src)v=res.pv[v];return v}
 function steer(b,tx,tz,sp,dt){const dx=tx-b.position.x,dz=tz-b.position.z,d=Math.hypot(dx,dz);if(d<.05||b.stun>0)return;b.pause=(b.pause||0)-dt;if(b.pause<-1&&Math.random()<dt*.5)b.pause=.3+Math.random()*.4;const k=Math.min(sp*(b.spd||1)*(b.pause>0?.15:1)*dt,d);b.position.x+=dx/d*k;b.position.z+=dz/d*k;b.rotation.y=Math.atan2(dx,dz)}
-function los(a,b2){const dx=b2.x-a.x,dz=b2.z-a.z,n=Math.max(2,Math.ceil(Math.hypot(dx,dz)/1.2));for(let i=1;i<n;i++){const x=a.x+dx*i/n,z=a.z+dz*i/n;for(const k of cols)if(k.top>a.y+1.5&&(k.bot||0)<a.y+1.5&&x>k.a-.3&&x<k.b+.3&&z>k.c-.3&&z<k.e+.3)return false}return true}
+// spatial index of the world's boxes (4 m buckets) so bots' line-of-sight checks stay fast on big maps
+var worldVer;const CG={v:-1,n:-1,m:new Map()},CG_S=4,CG_E=[];
+function colsAt(x,z){if(CG.v!==worldVer||CG.n!==cols.length){CG.v=worldVer;CG.n=cols.length;CG.m.clear();
+    for(const k of cols){const x0=Math.floor((k.a-.3)/CG_S),x1=Math.floor((k.b+.3)/CG_S),z0=Math.floor((k.c-.3)/CG_S),z1=Math.floor((k.e+.3)/CG_S);
+      for(let i=x0;i<=x1;i++)for(let j=z0;j<=z1;j++){const key=i*100003+j;let a=CG.m.get(key);if(!a)CG.m.set(key,a=[]);a.push(k)}}}
+  return CG.m.get(Math.floor(x/CG_S)*100003+Math.floor(z/CG_S))||CG_E}
+function los(a,b2){const dx=b2.x-a.x,dz=b2.z-a.z,n=Math.max(2,Math.ceil(Math.hypot(dx,dz)/1.2));for(let i=1;i<n;i++){const x=a.x+dx*i/n,z=a.z+dz*i/n;for(const k of colsAt(x,z))if(k.top>a.y+1.5&&(k.bot||0)<a.y+1.5&&x>k.a-.3&&x<k.b+.3&&z>k.c-.3&&z<k.e+.3)return false}return true}
 function botWalls(b){const p=b.position;b.blk=0;for(const k of cols){if(k.top<=p.y+.4||(k.bot&&k.bot>p.y+1))continue;if(p.x>k.a-.4&&p.x<k.b+.4&&p.z>k.c-.4&&p.z<k.e+.4){const o=[p.x-(k.a-.4),(k.b+.4)-p.x,p.z-(k.c-.4),(k.e+.4)-p.z],m=Math.min(...o);b.blk=Math.max(b.blk,k.top);if(m===o[0])p.x=k.a-.4;else if(m===o[1])p.x=k.b+.4;else if(m===o[2])p.z=k.c-.4;else p.z=k.e+.4}}}
 
 
@@ -713,7 +719,11 @@ const PERS=[
  {k:'explore',nm:'Wanderoo',col:0x2fd6c8,spd:1.7,rt:[2,2],jit:1.5,lines:['ooh what’s this','exploring!','hello?','nice map'],dance:.6},
  {k:'zoom',nm:'Bonobro',col:0xf2e14c,spd:2,rt:[.5,.6],jit:1.2,lines:['vroom!','later!','can’t touch this'],dance:.4},
  {k:'sneak',nm:'Peekaboo',col:0x8b6b4a,spd:1.6,rt:[1,1],jit:1.4,lines:['peekaboo!','I’m not here','...shh'],dance:.2},
- {k:'brave',nm:'SirSwings',col:0xff5fa2,spd:1.8,rt:[.5,.4],jit:.9,lines:['come at me!','too easy','try harder!'],dance:1.2}];
+ {k:'brave',nm:'SirSwings',col:0xff5fa2,spd:1.8,rt:[.5,.4],jit:.9,lines:['come at me!','too easy','try harder!'],dance:1.2},
+ {k:'goofy',nm:'Bananarama',col:0xfff176,spd:1.55,rt:[.3,.5],jit:5,lines:['banana time!','woohoo!','tee hee'],dance:4},
+ {k:'explore',nm:'Treetop',col:0x6d8b3a,spd:1.7,rt:[2,2],jit:1.6,lines:['what’s over here?','ooh, a hallway','exploring!'],dance:.5},
+ {k:'zoom',nm:'Dashy',col:0x00bcd4,spd:2.15,rt:[.5,.5],jit:1,lines:['nyoom!','too quick!','see ya!'],dance:.3},
+ {k:'sneak',nm:'Shadow',col:0x37474f,spd:1.6,rt:[1.2,1],jit:1.3,lines:['...','you can’t see me','*whispers*'],dance:.1}];
 const fc=PERS.map(p=>p.col);
 const nm=PERS.map(p=>p.nm);
 bots.forEach((b,i)=>{b.pe=PERS[i];b.col=fc[i];b.cool=0;b.spd=PERS[i].spd;b.userData.fur.color.setHex(b.col);
@@ -1234,7 +1244,7 @@ function prevLoop(){if(!prevR||$('style').style.display==='none')return;previewG
   prevR.render(prevS,prevS.userData.cam);requestAnimationFrame(prevLoop)}
 
 // ---------- wire-up ----------
-allBots.forEach((b,i)=>{b.nm=nm[i];dress(b,[0,[1,3,8,2,6,4,5,7][i],[0,2,1,1,0,2,0,1][i],[0,0,1,0,1,1,0,0][i]],true)});
+allBots.forEach((b,i)=>{b.nm=nm[i];dress(b,[0,[1,3,8,2,6,4,5,7,3,1,6,0][i],[0,2,1,1,0,2,0,1,0,3,4,1][i],[0,0,1,0,1,1,0,0,2,0,0,1][i]],true)});
 paintMe();setCamBtns();
 startRound();
 
